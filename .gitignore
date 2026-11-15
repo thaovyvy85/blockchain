@@ -1,0 +1,9 @@
+.env
+results/raw/*
+!results/raw/.gitkeep
+.venv/
+__pycache__/
+.build/
+*.pyc
+.pytest_cache/
+.hypothesis/

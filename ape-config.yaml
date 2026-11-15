@@ -1,0 +1,11 @@
+name: result-registry
+
+plugins:
+  - name: vyper
+  - name: foundry   # Anvil local node
+
+ethereum:
+  local:
+    default_provider: foundry
+  sepolia:
+    default_transaction_type: 0

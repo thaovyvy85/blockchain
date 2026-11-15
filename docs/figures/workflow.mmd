@@ -1,0 +1,26 @@
+%% Workflow 10 bước (khớp Week 3, mục 2.3). Render: https://mermaid.live hoặc extension Mermaid của VS Code.
+%% Đây là bản nguồn nháp dựng lại từ mô tả bước; sơ đồ nộp báo cáo vẽ riêng bằng draw.io.
+flowchart LR
+  subgraph OFF["Off-chain (Python, Docker)"]
+    D[("SmartBugs-Curated<br/>143 .sol + vulnerabilities.json")] --> S1["1 Prepare data"]
+    S1 -- "contracts.csv<br/>ground_truth.csv" --> S3
+    T["Tool versions 2024 / 2026<br/>(+ Aderyn)"] --> S2["2 Tool environment<br/>I1, I2"]
+    S2 -- "configs + images<br/>tool_versions.csv" --> S3["3 Run SmartBugs<br/>1h timeout, 3 runs"]
+    S3 -- "raw reports<br/>result.json" --> S4["4 Parse + normalise"]
+    S4 -- "findings.csv<br/>status.csv" --> S5["5 Taxonomy mapping<br/>RQ1"]
+    R1[("Li 2024<br/>taxonomy + mapping")] --> S5
+    S5 -- "mapped_findings.csv<br/>coverage.csv" --> S6["6 Matching + metrics<br/>RQ2, RQ3"]
+    S1 -- "ground_truth.csv" --> S6
+    S4 -- "status.csv" --> S6
+    S6 -- "metrics.csv" --> S7["7 Compare 2026 vs 2024<br/>vs Li 2024"]
+    S7 -- "comparison.csv + png" --> S8["8 Hash SHA-256<br/>I4"]
+    S8 -- "manifest.json" --> S9
+  end
+  subgraph ON["On-chain (Vyper, Ape)"]
+    S9["9 register()<br/>ResultRegistry.vy"] --> C[("Records + ResultRegistered event")]
+  end
+  subgraph OFF2["Off-chain"]
+    U["Downloaded result file"] --> S10["10 Verify<br/>sha256 -> verify / get_record"]
+  end
+  C -. "view call, no gas" .-> S10
+  S10 --> V["true + record / false"]

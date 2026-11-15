@@ -1,0 +1,167 @@
+# Kế hoạch kiểm thử (đăng ký trước)
+
+> **Trạng thái: bản nháp cho báo cáo Week 4.** Mọi kết quả ở đây là **dự kiến**, chưa có lần chạy nào. Các mục đánh dấu **[CHỐT]** là đề xuất cần cả nhóm thống nhất trước mốc M2. Từ tuần 5 nhóm chạy đúng các kịch bản và số lượt ghi ở đây; thay đổi nào cũng phải ghi lại trong báo cáo cuối kỳ.
+
+Nguồn: đề cương và báo cáo Week 3 (mục 2.2 và 2.6, thí nghiệm E0–E7), yêu cầu Week 4. Mã cải tiến I1–I4 và RQ1–RQ3 xem [README](../README.md).
+
+## 1. Giả thuyết
+
+| ID | Gắn với | Giả thuyết (có thể sai) | Độ đo chính | Dự kiến và căn cứ | Điều kiện bác bỏ |
+|---|---|---|---|---|---|
+| H0 | Baseline (E0) | Pipeline tái lập đúng bài gốc khi chạy cùng phiên bản 2024 | Coverage, success rate, thời gian/contract | Coverage **đúng** 43 / 17 / 14 trên 45 (Slither / Mythril / SmartCheck), vì chỉ phụ thuộc bảng ánh xạ. Success rate và thời gian cùng bậc với bài gốc (Slither ≈ 97%, ≈ 17 s; Mythril ≈ 75%, ≈ 579 s). Căn cứ: số liệu Li et al. 2024 | Coverage lệch bất kỳ giá trị nào; hoặc success rate lệch > 10 điểm % **[CHỐT]**. Lệch thì tìm nguyên nhân (143 vs 788 file, máy khác, timeout) trước khi chạy tiếp |
+| H1 | RQ1, I1 (E1) | Bản 2026 của Slither và Mythril có coverage ≥ bản 2024; SmartCheck không đổi | Δ coverage (số loại / 45) | Δ ≥ 0 với công cụ còn được bảo trì; Δ = 0 với SmartCheck. Có kiểm tra riêng Slither đã hỗ trợ Integer Overflow/Underflow và TOD chưa. Căn cứ: bài gốc nêu Slither thiếu hai loại này; chưa có số dự kiến cho Δ | Bản 2026 có coverage thấp hơn bản 2024, hoặc SmartCheck có Δ ≠ 0 (báo lỗi quy trình ánh xạ) |
+| H2 | RQ2, I1 (E2) | Slither giữ Recall cao trên Reentrancy ở cả hai bản; Precision có thể thay đổi | ΔRecall, ΔPrecision, ΔF1 mức hàm (bản 2026 − 2024) | Slither bản 2024 có Recall cao trên Reentrancy (bài gốc: 85,63% detection rate theo hạng mục; [3]: bắt đủ reentrancy được tiêm). Không giả định chiều của ΔPrecision. Tập nhỏ (31 file, 32 lỗ hổng) nên khoảng tin cậy sẽ rộng | Khoảng bootstrap 95% của ΔRecall nằm hoàn toàn dưới 0. Với ΔPrecision / ΔF1 chỉ kết luận "có khác biệt" khi khoảng tin cậy 95% không chứa 0 |
+| H3 | RQ3, I1 (E3) | Công cụ phân tích tĩnh (Slither, SmartCheck) vẫn nhanh (vài giây đến vài chục giây/contract); Mythril vẫn chậm hơn ít nhất một bậc | Thời gian trung bình / contract (3 lượt); success rate; số timeout; số lỗi biên dịch | Căn cứ: bài gốc (Slither 16,6 s; SmartCheck 112,7 s; Mythril 579,0 s) và Durieux 2020 (Slither 5 s). 142/143 file dùng solc 0.4.x nên lỗi biên dịch là rủi ro chính, hướng thay đổi giữa hai bản chưa biết | Mythril 2026 nhanh hơn Slither 2026; hoặc thứ tự tốc độ Slither < SmartCheck < Mythril bị đảo |
+| H4 | I2 (E4, tuỳ chọn) | Aderyn chạy được trên contract solc 0.4.x | Success rate, coverage, R/P/F1 Reentrancy | Không giả định hướng; chỉ ghi nhận | Success rate < 50% thì ghi kết luận "không phù hợp với code cũ" và dừng I2 |
+| H5 | I3 (E5) | Hai lần chạy toàn bộ độc lập cho kết quả giống nhau | Chênh lệch coverage, TP/FP/FN, R/P/F1; thời gian | Coverage, TP/FP/FN, R/P/F1 **giống hệt**; thời gian trung bình lệch trong ±10%. Phân tích tĩnh có tính tất định; Mythril có thể không tất định | Bất kỳ khác biệt nào ở TP/FP/FN. Ghi tên công cụ không tất định, không coi là lỗi pipeline |
+| H6 | I4 (E6) | Registry xử lý đúng mọi ca chức năng và ca bị từ chối | Tỉ lệ ca có kết quả đúng | 100%: file gốc → `true`; bản sửa và hash ngẫu nhiên → `false`; đăng ký trùng và gọi bởi non-owner → revert | Có ≥ 1 ca sai kết quả |
+| H7 | I4 (E7) | Gas mỗi lần `register` gần hằng số và cùng bậc 10⁵; độ trễ Sepolia 1–2 block | Gas/lần gọi, tổng gas, độ trễ trung vị và p95 | Gas: tính từ bảng phí EVM trước khi đo (số slot mới × 22.100 + 21.000 + calldata + event), **ước lượng cụ thể sẽ ghi ở báo cáo Week 4**. Độ trễ: block ≈ 12 s, trung vị ≈ 7–15 s, p95 ≈ 24–36 s (ví dụ trong yêu cầu Week 4) | Gas đo trên Anvil lớn hơn 2 lần ước tính (dấu hiệu thiết kế lưu trữ có vấn đề); `verify` tốn gas với người gọi ngoài (phải là view) |
+
+Nếu một giả thuyết bị bác bỏ, nhóm báo cáo trung thực kết quả âm tính và phân tích nguyên nhân (phiên bản, cấu hình, lỗi biên dịch, quy tắc ánh xạ), không chạy lại để chọn lần đẹp nhất.
+
+## 2. Các nhóm kịch bản
+
+| Nhóm | Nội dung trong dự án | Chạy ở | Số kịch bản tối thiểu |
+|---|---|---|---|
+| T1 | Thí nghiệm chính: bản 2026 vs bản 2024 (baseline) cho từng công cụ, cùng 143 file, máy, timeout; Aderyn so với Slither (tuỳ chọn) | Docker (SmartBugs) | 1 cho mỗi cải tiến: I1 (H0–H3), I2 (H4), I3 (H5) |
+| T2 | Ablation / độ nhạy | Python | 1 (xem T2-01) |
+| T3 | Chức năng `ResultRegistry` | Anvil | 2 ca mỗi hàm external |
+| T4 | Bảo mật / lạm dụng registry | Anvil | ≥ 5 |
+| T5 | Gas và độ trễ | Anvil (gas), Sepolia (độ trễ) | mọi hàm ghi |
+| T6 | Đầu–cuối: dữ liệu thô → on-chain → verify | Anvil rồi Sepolia | 2 |
+| T7 | Độ bền / tổng quát hoá (khuyến khích, không bắt buộc) | tuỳ | 1 (xem T7-01) |
+
+## 3. Thẻ kịch bản
+
+### T1-01 · Tái lập baseline 2024 (E0)
+- **Mục tiêu:** kiểm tra pipeline trước mọi so sánh (H0).
+- **Điều kiện trước:** bước 1–6 chạy được; image ghim digest cho Slither 0.9.3, Mythril 0.23.15, SmartCheck 2.0.
+- **Dữ liệu vào:** 143 file SmartBugs-Curated (commit `230e649`), solc theo `versions.csv`, timeout 3.600 s.
+- **Các bước:** (1) `make run` cho 3 phiên bản 2024 × 3 lượt; (2) parse, ánh xạ, tính metric; (3) so với bài gốc.
+- **Kết quả mong đợi:** như H0.
+- **Tiêu chí đạt:** coverage đúng 43 / 17 / 14; success rate trong ±10 điểm % **[CHỐT]**; mọi chênh lệch còn lại có giải thích bằng văn bản.
+- **Số lượt, nơi chạy:** 3 lượt × 143 file × 3 công cụ = 1.287 task; Docker.
+
+### T1-02 · Tiến hoá công cụ: coverage (E1, I1)
+- **Mục tiêu:** H1. **Trước:** `detector_mapping.csv` cho cả hai bản, hai thành viên ánh xạ độc lập rồi đối chiếu.
+- **Các bước:** liệt kê detector từng bản (`slither --list-detectors`, module Mythril, luật SmartCheck); ánh xạ detector mới/đổi tên vào 45 loại; tính Coverage = số loại hỗ trợ / 45; liệt kê loại được thêm/bỏ.
+- **Kết quả mong đợi / đạt:** như H1; bảng Δ coverage và danh sách loại thay đổi.
+- **Lượt, nơi chạy:** tất định, 1 lượt; Python.
+
+### T1-03 · Tiến hoá công cụ: Reentrancy (E2, I1)
+- **Mục tiêu:** H2. **Dữ liệu vào:** 31 file Reentrancy, `ground_truth.csv` mức hàm.
+- **Các bước:** lấy finding từ lượt r1; ánh xạ mỗi finding vào (file, contract, function); TP = |R ∩ G|, FP = |R \ G|, FN = |G \ R|; contract không phân tích được tính là FN; kiểm tra r2, r3 cho cùng finding; khoảng tin cậy Wilson cho Recall/Precision và bootstrap cho ΔF1; xem tay một mẫu FP/FN **[CHỐT cỡ mẫu]** để giải thích khác biệt.
+- **Kết quả mong đợi / đạt:** như H2.
+- **Lượt, nơi chạy:** 3 lượt (chỉ dùng r1 để tính, r2–r3 để kiểm tra ổn định); Python.
+
+### T1-04 · Tiến hoá công cụ: hiệu năng và độ bền (E3, I1)
+- **Mục tiêu:** H3. **Các bước:** từ `status.csv` phân loại success / timeout (≥ 3.600 s) / lỗi biên dịch / lỗi khác; tính success rate = số task thành công / 143, thời gian trung bình qua 3 lượt.
+- **Kết quả mong đợi / đạt:** như H3; ghi cấu hình máy (CPU, RAM, OS).
+- **Lượt:** 3; Docker, Python.
+
+### T1-05 · Aderyn (E4, I2, tuỳ chọn)
+- **Mục tiêu:** H4. **Các bước:** viết parser Aderyn, ánh xạ detector, chạy 143 file × 3 lượt, tính cùng bộ metric; so với Slither 2026 và Slither 2024 trong bài gốc.
+- **Điều kiện dừng:** Aderyn không tích hợp được vào SmartBugs kịp hạn, hoặc success rate < 50% (xem H4). I2 bỏ không ảnh hưởng RQ1–RQ3.
+
+### T1-06 · Tái lập pipeline (E5, I3)
+- **Mục tiêu:** H5. **Các bước:** từ bản clone sạch chạy `make all` hai lần độc lập; đếm số bước thủ công, đo tổng thời gian, so metric hai lần.
+- **Đạt:** một lệnh; metric đúng H5. **Lượt:** 2 lần chạy đầy đủ.
+
+### T2-01 · Độ nhạy của cách khớp finding
+- **Mục tiêu:** xem kết luận H2 có phụ thuộc quy tắc khớp không. **Biến đổi:** (a) khớp mức hàm (mặc định); (b) khớp mức dòng như Durieux 2020; (c) chỉ tính finding có detector ánh xạ đúng loại Reentrancy so với tính mọi finding trong hàm. **Đạt:** báo cáo ΔF1 theo cả ba cách; kết luận chỉ "vững" khi cùng chiều ở cả ba. **Lượt:** tất định trên cùng finding; Python.
+
+### T3 · Chức năng `ResultRegistry`
+Tên hàm, tham số và thông báo lỗi dưới đây là **đề xuất**, sẽ chốt khi viết contract. Test: `tests/test_registry_functional.py`.
+
+| Hàm | Ca hợp lệ | Ca bị từ chối (revert mong đợi) |
+|---|---|---|
+| `register(hash, label, uri)` | owner đăng ký hash mới → lưu record, phát `ResultRegistered`, đếm bản ghi +1 | non-owner → revert "Only owner"; hash đã tồn tại → revert "Already registered"; hash = 0x00…00 → revert "Empty hash" |
+| `verify(hash)` | hash đã đăng ký → `True`; hash chưa đăng ký → `False` (không revert) | – (view; kiểm tra thêm: không cần quyền, không tốn gas với người gọi ngoài) |
+| `get_record(hash)` | hash đã đăng ký → submitter, timestamp, label, URI đúng | hash chưa đăng ký → revert "Not registered" |
+| `deploy` / constructor | owner = người deploy, count = 0 | – |
+
+### T4 · Bảo mật và lạm dụng
+Test: `tests/test_registry_security.py` (Hypothesis).
+
+| Mã | Kịch bản | Mong đợi |
+|---|---|---|
+| T4-01 | Non-owner gọi `register` | revert, trạng thái không đổi |
+| T4-02 | Đăng ký trùng hash (kể cả label/URI khác) | revert, record gốc không bị ghi đè |
+| T4-03 | Biên: hash toàn 0, label/URI dài đúng giới hạn (`String[64]`, `String[128]`) và vượt giới hạn 1 ký tự | hash 0 bị từ chối; vượt giới hạn bị từ chối; đúng giới hạn thành công |
+| T4-04 | Sửa 1 byte của file đã đăng ký rồi `verify` | `False` |
+| T4-05 | Thuộc tính (Hypothesis, ≥ 200 hash ngẫu nhiên): hash chưa đăng ký luôn `verify = False`; đăng ký xong luôn `True`; số bản ghi = số lần đăng ký thành công | luôn đúng |
+| T4-06 | *(rìa thiết kế, **không chặn được**)* Lộ khoá owner | kẻ tấn công đăng ký hash tuỳ ý; registry không phát hiện. Giới hạn: tin vào owner |
+| T4-07 | *(rìa thiết kế, **không chặn được**)* Owner đăng ký hash của file sai/đã chỉnh trước khi công bố | registry chứng minh "tồn tại tại thời điểm T", không chứng minh kết quả đúng |
+| T4-08 | *(rìa thiết kế, **không chặn được**)* File ở URI bị xoá hoặc đổi | hash vẫn còn on-chain nên bản sao đúng vẫn kiểm chứng được, nhưng contract không giữ file |
+
+Reentrancy: không áp dụng vì contract không nhận hay chuyển ETH. Replay chữ ký: không áp dụng vì không dùng chữ ký off-chain.
+
+### T5 · Gas và độ trễ
+- **T5-01 Gas (Anvil):** `register` đo ở ≥ 3 độ dài label/URI (ví dụ rỗng, 32, giới hạn tối đa); mỗi cấu hình 10 lần gọi với hash khác nhau; so với ước tính EVM. Báo cáo trung bình, min/max.
+- **T5-02 Độ trễ (Sepolia):** 30 giao dịch `register`, chia ≥ 2 khung giờ khác nhau; thời gian từ lúc gửi đến khi có receipt; báo cáo trung vị và p95. Nếu kết luận dựa vào p95 thì cần ≈ 100 giao dịch (xem mục 5, rủi ro faucet).
+- **T5-03 Chi phí:** đổi gas × giá gas Sepolia lúc đo ra ETH; `verify`/`get_record` là view nên không tốn phí.
+- Dữ liệu ghi vào `results/final/registry_log.csv` (file, sha256, tx_hash, block, gas_used, latency_s).
+
+### T6 · Đầu–cuối
+- **T6-01 (Anvil):** môi trường mới, deploy lại, chạy `make all`, đăng ký mọi file trong `manifest.json`; kiểm tra số bản ghi on-chain = số file, mọi hash on-chain = hash trong manifest, `verify` trên mọi file gốc là `True`, trên bản sửa là `False`. **3 lượt.**
+- **T6-02 (Sepolia):** như trên trên mạng thật, **1 lượt** đầy đủ sau khi T6-01 đạt; ghi địa chỉ contract và tx hash.
+- **Đạt:** `verify_test.csv` có cột `correct` = đúng ở mọi dòng.
+
+### T7-01 · Độ bền theo cấu hình (tuỳ chọn)
+Chạy lại Slither/SmartCheck với timeout ngắn hơn (ví dụ 300 s) và/hoặc trên máy thứ hai để xem metric nào nhạy với môi trường. Chỉ làm nếu còn thời gian dự phòng; **không** thuộc phạm vi đã cam kết nếu mục này bị bỏ, và báo cáo cuối kỳ sẽ nêu rõ.
+
+## 4. Số lượt chạy và lập luận
+
+| Kịch bản | Một "lượt" là | Số lượt | Lý do | Tổng hợp |
+|---|---|---|---|---|
+| T1 (I1) | một lần chạy toàn bộ 143 file với một phiên bản công cụ | 3 | Giống bài gốc để so sánh được; đo ổn định thời gian | Thời gian: trung bình ± độ lệch chuẩn; metric chính: giá trị r1 và kiểm tra r2–r3 |
+| T1 (R/P/F1) | một bộ finding của lượt r1 trên 31 file | 1 (+2 kiểm tra) | Công cụ tĩnh gần như tất định; sai số chủ yếu đến từ cỡ mẫu nhỏ, không phải từ lượt chạy | Wilson 95% cho Recall/Precision; bootstrap 95% cho ΔF1 **[CHỐT: 1.000 lần lấy mẫu lại]** |
+| T2 | một cách khớp finding | 3 cách | Xem độ nhạy | Bảng ΔF1 |
+| T3 | một ca | 1 tất định | Chứng minh từng ca | Đạt/không đạt |
+| T4 | một ca; mỗi bộ input ngẫu nhiên là một lượt với T4-05 | 1; ≥ 200 | Hypothesis tìm biên chưa nghĩ tới | Đạt/không đạt; số ví dụ chạy |
+| T5 gas | một lần gọi | 3 kích thước × 10 lần | Gas tất định, khác biệt đến từ kích thước input và slot mới/ghi đè | Trung bình, min, max |
+| T5 độ trễ | một giao dịch | 30 (≈ 100 nếu cần p95) | Phân phối lệch phải; p95 của 30 mẫu chỉ dựa trên 2–3 giá trị lớn nhất | Trung vị, p95, min/max |
+| T6 | một lần chạy toàn bộ quy trình trên môi trường mới | 3 (Anvil) + 1 (Sepolia) | Phát hiện lỗi phụ thuộc trạng thái cũ | Đạt/không đạt mỗi lượt |
+
+Khoảng tin cậy 95% của trung bình n lượt: x̄ ± t(0,975; n−1) · s/√n. Với n = 3, t = 4,303, nên nửa độ rộng = 4,303 · s/√3 ≈ 2,48 s; chỉ đáng tin khi độ lệch chuẩn thời gian giữa các lượt nhỏ. Vì vậy H5 yêu cầu thời gian lệch trong ±10% chứ không đòi bằng nhau, và Mythril được theo dõi riêng vì có thể không tất định.
+
+## 5. Ước lượng thời lượng
+
+Ước tính từ số liệu **bài gốc** (chưa đo trên máy nhóm): thời gian một lượt chạy 143 file tuần tự = thời gian trung bình/contract × 143.
+
+| Công cụ | Thời gian/contract (bài gốc) | Một lượt tuần tự | 3 lượt |
+|---|---|---|---|
+| Slither | 16,6 s | ≈ 40 phút | ≈ 2 giờ |
+| SmartCheck | 112,7 s | ≈ 4,5 giờ | ≈ 13,5 giờ |
+| Mythril | 579,0 s | ≈ 23 giờ | ≈ 69 giờ |
+
+Mythril có hai phiên bản nên tuần tự có thể vượt 130 giờ máy; kế hoạch là chạy song song bằng SmartBugs và bắt đầu từ sớm. Trường hợp xấu nhất mỗi task timeout là 1 giờ. **[CHỐT]** sau khi đo thử 1 lượt trên máy nhóm.
+
+Kiểm thử registry trên Anvil: viết test mất nhiều thời gian hơn chạy test, ước tính theo số ca (T3 + T4 ≈ 20–25 ca).
+Sepolia: 30 giao dịch × ≈ 15 s ≈ 8 phút mỗi hàm chính, chia 2 khung giờ; cộng 1–2 ngày dự phòng xin ETH faucet.
+Ngân sách ETH = tổng gas × số lượt × giá gas dự kiến; so với lượng nhóm xin được, nếu thiếu thì giảm số lượt trên Sepolia và ghi vào kế hoạch.
+
+## 6. Lịch và mốc
+
+Dự án 10 tuần (10/2026–12/2026). Lịch theo tuần dựa trên kế hoạch ở đề cương; **người phụ trách và ngày cụ thể: [CHỐT]**. Dành ≥ 20% thời gian làm dự phòng.
+
+| Tuần | Công việc | Kịch bản | Mốc |
+|---|---|---|---|
+| 4–5 | Cài SmartBugs + Docker cho các phiên bản; bước 1; ánh xạ detector; viết và test `ResultRegistry.vy` trên Anvil | T1-02, T3 | **M1** Cài xong: contract và pipeline chạy được trên Anvil; mọi T3 đạt |
+| 5–6 | Chạy thử 1 lượt đo thời gian; **chốt cấu hình** | T1-01 (thử) | **M2** Chốt cấu hình: commit đánh dấu; từ đây không chỉnh theo kết quả |
+| 6–7 | Chạy đầy đủ 3 lượt cho mọi phiên bản; parser; Aderyn nếu kịp | T1-01, T1-04, T1-05 | |
+| 7–8 | Nhãn mức hàm, metric R/P/F1, phân tích FP/FN; T4; T5 gas | T1-03, T2-01, T4, T5-01 | |
+| 8–9 | Sepolia: độ trễ, đầu–cuối; kiểm tra tái lập | T5-02, T6, T1-06 | **M3** Chạy xong T1–T6 với số lượt đã đăng ký; có CSV/log thô cho mỗi kịch bản |
+| 9–10 | So sánh với bài gốc, báo cáo, slide, demo | – | **M4** Bản nháp báo cáo cuối kỳ |
+
+## 7. Rủi ro
+
+| Rủi ro | Khả năng | Ảnh hưởng | Dự phòng |
+|---|---|---|---|
+| Công cụ bản mới không biên dịch được solc 0.4.x (142/143 file) | Cao | RQ2, RQ3: success rate thấp, F1 thấp do FN | Dùng image đã ghim của SmartBugs; báo cáo success rate riêng với các chỉ số tính trên file phân tích được |
+| Mythril quá chậm (≈ 579 s/contract theo bài gốc) | Cao | Trễ T1 | Chạy song song, bắt đầu sớm; nếu cần, giảm số lượt Mythril xuống 1 và ghi lại |
+| Aderyn không tích hợp được hoặc không đọc được code cũ | Trung bình | Mất I2 | Bỏ I2 theo kế hoạch, không ảnh hưởng RQ1–RQ3 |
+| Faucet Sepolia hết ETH hoặc RPC giới hạn request | Trung bình | T5-02, T6-02 | Làm T5/T6 chủ yếu trên Anvil; báo cáo độ trễ Sepolia với số mẫu nhỏ hơn và nêu rõ là hạn chế |
+| Nhãn ground truth thiếu (207 nhãn của tác giả vs 257 nhãn mức hàm của Li et al.) làm FP bị tính quá tay | Trung bình | Precision thấp giả | Đối chiếu nhãn của Li et al.; xem tay mẫu FP; nêu trong hạn chế |
+| Tập Reentrancy nhỏ (31 file, 32 lỗ hổng) nên khoảng tin cậy rộng | Chắc chắn | Khó kết luận về chênh lệch nhỏ | Báo khoảng tin cậy; kết luận thận trọng; không diễn giải khác biệt nhỏ |
+| Thiếu người / trễ lịch | Trung bình | Dồn kiểm thử vào cuối | Dự phòng ≥ 20%; ưu tiên T1-01…T1-04, T3, T4 |
