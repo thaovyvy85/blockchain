@@ -1,8 +1,4 @@
-# Week 4 · Section 1.2 · Steps 3–4 (owner: Nguyễn Trương Yến Nhi)
-
-Step cards for the Week 4 report (template section 1.2). Same text as pasted into the group report.
-Code: `pipeline/run_smartbugs.sh` (Step 3), `pipeline/parse_results.py` (Step 4), tests in `tests/test_parse_results.py`.
-Values in `[ ]` are filled after the full run.
+# Week 4 Report · Section 1.2 · Steps 3–4
 
 ## Step 3 · Batch execution with SmartBugs 2.2.0
 
@@ -20,7 +16,7 @@ Values in `[ ]` are filled after the full run.
 | Est. run time | Estimated from the per-contract times of [1] (16.6 s Slither, 579.0 s Mythril, 112.7 s SmartCheck): one run of 5 versions = 143 × (2 × 16.6 + 2 × 579.0 + 112.7) s ≈ 51.8 h sequential, ≈ 13 h with P = 4; 3 runs ≈ 39 h. Mythril is about 89% of it. To be replaced by pilot measurements (Section 2.5). |
 | Improvement | I1 (both versions run on the same files, machine, solc, timeout and P); I3 (one command). |
 
-Pseudo-code (Step 3):
+**Pseudo-code (Step 3)**
 
 ```
 1. T ← smartbugs_id column of tools/tool_versions.csv;  V ← |T|
@@ -51,7 +47,7 @@ Pseudo-code (Step 3):
 | Est. run time | Estimated under 2 min for 2,574 task folders (3 runs × 858 tasks); to be measured in the pilot. |
 | Improvement | I3 (automatic, repeatable normalisation and status labels). |
 
-Pseudo-code (Step 4):
+**Pseudo-code (Step 4)**
 
 ```
 1.  names ← tools/tool_versions.csv (smartbugs_id → tool, version);  F ← data/functions.csv
