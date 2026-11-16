@@ -92,17 +92,23 @@ Option chosen for on-chain/off-chain rubric: **(b) add tiny on-chain step** (has
 
 ---
 
-## 5. Method — 10 steps (match Figure 1)
-1. **Dataset prep** (off-chain) — contracts.csv (file, category, solc, md5); Reentrancy line labels → (file, contract, function) via Slither Python API; cross-check vs [1] labels. –
-2. **Tool environment** — Docker images per tool-version, SmartBugs config.yaml, all security detectors, pinned digests, tool_versions.csv. I1, I2
-3. **Batch execution (SmartBugs 2.0)** — every tool-version × contract, 1-h timeout, 3 runs (r1–r3); e.g. 143×7 = 1,001 tasks/run. I1, I3
-4. **Parse & normalise** — findings.csv (tool, version, run, file, contract, function, line, detector); status.csv (success/timeout/compile fail/other, time). I3
-5. **Taxonomy mapping (RQ1)** — detector → 45 types (start from [1]'s mapping; 2 members map new detectors independently); Coverage = supported/45. I1, I2
-6. **Matching & metrics (RQ2, RQ3)** — unit (file, contract, function); TP=|R∩G|, FP=|R\G|, FN=|G\R|; R, P, F1; findings from r1, r2/r3 stability; failed scans = no findings (→FN); success rate, avg time. I3
-7. **Comparison with [1]** — Δm = m(2026) − m(2024); sanity vs [1]; charts (matplotlib). I1
-8. **Hashing** — SHA-256 per result file, manifest.json (file, sha256, label, uri). –
-9. **Result registration (ON-CHAIN)** — Ape script calls `register()`; local network then Sepolia; log gas, tx hash, block, latency. I4
-10. **Verification** — any reader re-hashes file, calls `verify()`/`get_record()` (view, free). evaluates I4
+## 5. Method — 10 steps (match Figure 1 = `docs/figures/workflow_week4.png`, updated Week 4)
+Figure legend: yellow = step with improvement (I1–I3), orange = on-chain step (I4), white = standard step, red arrow = off-chain ↔ on-chain flow, dashed black = data reused by a later step. Steps 1–8 and 10 sit in the OFF-CHAIN box ("local machine; Python, Docker, SmartBugs 2.0; **one command: `make all`**"); only Step 9 is in the ON-CHAIN box.
+
+**INPUT:** SmartBugs-Curated (143 .sol) + vulnerabilities.json (line labels) + *(optional)* small set of recent-Solidity contracts for Aderyn + 45-type taxonomy, detector mapping, labels and numbers of [1].
+
+1. **Dataset prep** (off-chain) — solc version per file → contract list + solc versions (CSV); Reentrancy line labels → function-level labels via Slither Python API (file, contract, function); cross-check vs [1] labels. Outputs `function-level ground truth (CSV)` → goes **directly to Step 6**. –
+2. **Tool environment** — Docker images: Slither, Mythril, SmartCheck at **2024 (versions of [1])** + **2026 (latest)**; Aderyn (optional); SmartBugs config.yaml, all security detectors, pinned digests, tool_versions.csv. Output: tool configs (YAML) + Docker images. I1, I2
+3. **Batch execution (SmartBugs 2.0)** — every tool-version × contract, 1-h timeout, 3 runs (r1–r3); e.g. 143×7 = 1,001 tasks/run; **Aderyn also runs on the recent-Solidity set (optional)**. Output: raw reports + run metadata (JSON). I1, I3
+4. **Parse & normalise** — findings.csv (file, function, line, detector, + tool/version/run); status.csv (success/timeout/compile fail/other, time) → **status.csv goes directly to Step 6**. I3
+5. **Taxonomy mapping (RQ1)** — detector IDs → 45 types (starts from **detector mapping of [1]**, which is fed in from INPUT; 2 members map new detectors independently); Coverage = supported/45. Outputs mapped_findings.csv + coverage.csv. I1, I2
+6. **Matching & metrics (RQ2, RQ3)** — inputs: mapped_findings.csv + coverage.csv, status.csv, function-level ground truth. RQ2: unit (file, contract, function); TP=|R∩G|, FP=|R\G|, FN=|G\R|; Recall/Precision/F1 **+ 95% CI (Wilson)** (Reentrancy, function level). RQ3: time & success rate. Findings from r1, r2/r3 stability; failed scans = no findings (→FN). Output: metrics.csv (per tool-version, with CI). I3
+7. **Comparison with [1]** — delta tables (2026 − 2024) **with CI**, + charts (matplotlib); uses **reference numbers of [1]** (from INPUT) for sanity check. I1
+8. **Hashing** — SHA-256 of each final result file (CSV/PNG) + manifest.json (file, sha256, label, uri). Standard step. –
+9. **Result registration (ON-CHAIN)** — Ape script calls `register(fileHash, label, uri)` on `ResultRegistry.vy` (local devnet, then Sepolia); stores Record, emits `ResultRegistered`; log gas, tx hash, block, latency. **Owner account** signs the tx (private key kept locally, never on-chain). Receives "SHA-256 hash, label, URI (signed tx)" from Step 8. I4
+10. **Verification** — result files are published first (GitHub release); any reader re-hashes the downloaded file and calls `verify(hash)` → true/false + Record (view, free). Evaluates I4
+
+**OUTPUT:** result tables & charts for RQ1–RQ3 (2024 vs 2026 vs [1]) + on-chain integrity proof (**tx hash + `ResultRegistered` event, block number** — flows from Step 9 straight to OUTPUT); verified tables & charts come from Step 10.
 
 ### `ResultRegistry.vy` interface
 - `owner: public(address)` (deployer)
@@ -147,7 +153,7 @@ Computed from repo, commit `230e649` (16 Jun 2024), Apache-2.0, https://github.c
 - 1.2 Study cards [1]–[4] + 150–250 word summaries ✅ (verified)
 - 1.3 Comparison table (Table 1) incl. "Ours" row ✅
 - 1.4 Gap paragraphs + G1–G4 table ✅
-- 2.1 Overview paragraph + **Figure 1** (`Figure1_workflow.png` / `.dot`, Graphviz) ✅
+- 2.1 Overview paragraph + **Figure 1** (`Figure1_workflow.png` / `.dot`, Graphviz) ✅ — **superseded by the Week 4 version `docs/figures/workflow_week4.png`** (see §5 for what changed); replace the figure in the docx and re-check that §2.1/2.3/2.5 text matches it (data-flow labels, Wilson CI, status.csv/ground-truth → Step 6, Aderyn recent-Solidity set, owner account).
 - 2.2 Improvements table I1–I4 ✅
 - 2.3 Step-by-step Steps 1–10 + pseudo-code + contract interface ✅
 - 2.4 Dataset card + Table 2 samples + **Figure 2** (`Figure2_dataset_distribution.png`) + Figure 3 screenshot ✅
@@ -171,7 +177,8 @@ Every ref must be cited in text and vice versa; drop [5]/[6]/[12] if uncited. (N
 
 ## 10. Next steps (weeks 4–5) & risks
 - Set up SmartBugs 2.0 + Docker images (2024 & 2026 Slither/Mythril/SmartCheck); run Step 1 ground truth; detector mapping (Steps 1, 2, 5); one member writes + unit-tests `ResultRegistry.vy` with Ape locally.
-- Open questions: do 2026 tool versions still handle solc 0.4.x? Can Aderyn analyse 0.4.x at all?
+- Repo progress (git log): `ca3d96e` "Steps 5-6: taxonomy coverage, function-level matching, Wilson/bootstrap CIs, unit tests" — `pipeline/metrics.py` already has Wilson CIs (per-version R/P/F1, success rate) and paired cluster bootstrap over files (F1 and 2026−2024 deltas → `reentrancy_delta.csv`). The workflow figure's "Wilson" label covers the per-version CI; delta CI in Step 7 = paired bootstrap.
+- Open questions: do 2026 tool versions still handle solc 0.4.x? Can Aderyn analyse 0.4.x at all? → Week 4 design answer: run Aderyn on a separate small **recent-Solidity set** (optional, INPUT + Step 3), not on SmartBugs-Curated only.
 - Risks/backups: old-version Docker failures → pinned images from SmartBugs/[1]; Mythril slow (~579 s/contract) → parallelise, start RQ3 runs early; Aderyn fails → drop I2; Sepolia ETH/RPC issues → local-only E6/E7, note limitation.
 - Timeline (proposal): W1–2 survey/design; W3–6 build pipeline + data; W7–8 test/evaluate; W9–10 report, slides, demo. Deliverables: demo code, technical report, presentation.
 
@@ -179,7 +186,7 @@ Every ref must be cited in text and vice versa; drop [5]/[6]/[12] if uncited. (N
 
 ## 11. Cautions for the next chat
 - Don't invent numbers; experiment cells (gas, latency, 2026 metrics) stay placeholders until measured.
-- Only ONE dataset (SmartBugs-Curated). [1]'s taxonomy/labels = reference data, not a dataset.
+- Only ONE dataset (SmartBugs-Curated). [1]'s taxonomy/labels = reference data, not a dataset. The Week 4 figure adds an *optional* small recent-Solidity contract set used only for Aderyn — describe it as a supplementary/optional test set (no metrics vs ground truth unless labelled), and keep dataset card / "ONE dataset" statements consistent with it (or drop it if Aderyn is dropped).
 - Use 93% (not 97%) for [2] SB Wild; 47,518 (not 47,587) contracts.
 - Verify CLI flags (SmartBugs, Slither, Mythril) against current repo READMEs before running.
 - User prefers concise, direct, informal answers.
