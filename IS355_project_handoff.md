@@ -190,3 +190,35 @@ Every ref must be cited in text and vice versa; drop [5]/[6]/[12] if uncited. (N
 - Use 93% (not 97%) for [2] SB Wild; 47,518 (not 47,587) contracts.
 - Verify CLI flags (SmartBugs, Slither, Mythril) against current repo READMEs before running.
 - User prefers concise, direct, informal answers.
+
+---
+
+## 12. Progress log (each member appends after finishing a task)
+
+### 16/11/2026 · Yến Nhi · Steps 3, 4, 7, 8 (Week 4 tasks: Steps 3–4, Steps 7–8, pilot, §2.4)
+**Done (code, unit-tested, not yet run on real SmartBugs output):**
+- `pipeline/run_smartbugs.sh` (Step 3): reads `smartbugs_id` from `tools/tool_versions.csv`, copies repo tool folders into SmartBugs, runs runs 1–3 with `--timeout 3600 --processes 4 --mem-limit 4g --json`, results to `results/raw/${TOOL}/${RUNID}/${RELDIR}/${FILENAME}`, writes `run_log.csv` + `env.json`, checks 143 × V task logs per run.
+- `pipeline/parse_results.py` (Step 4) → `results/findings.csv` (`tool,version,run,file,contract,function,line,detector`) and `results/status.csv` (`tool,version,run,file,status,time_s,exit_code,tool_timeout,fails`). Line → function lookup from `data/functions.csv` if present, else parsed from the .sol file (checked on all 222 labelled lines: 220 land in a function, 2 are state-variable lines; all 32 Reentrancy lines map to a function). Tests: `tests/test_parse_results.py` (6).
+- `pipeline/hash_results.py` (Step 8) → `results/final/manifest.json` (`bytes,file,label,sha256,uri`; label ≤ 64, uri ≤ 128 chars). Tests: `tests/test_hash_results.py` (5, incl. SHA-256 empty-file vector).
+- `tools/slither-0.9.3/` SmartBugs tool folder (copied from SmartBugs' slither-0.10.0, Dockerfile `pip install slither-analyzer==0.9.3`, image `smartbugs/slither:0.9.3` built locally).
+- Week 4 report text for Steps 3, 4, 7, 8 and §2.4 drafted (English step cards) in the shared doc "Week 4 – Hướng dẫn task của Yến Nhi".
+
+**Facts found in SmartBugs 2.2.0 source (commit a2460036, 27/10/2026):**
+- Ships `slither-0.11.6` (latest Slither tag), `mythril-0.23.15` (= paper version), `mythril-0.24.8` (latest Mythril tag v0.24.8), `smartcheck` (untagged image → pin digest), `aderyn-0.6.8`. → `tools/mythril-0.23.15/config.yaml` stub is not needed.
+- solc = newest release matching the pragma (simple_dao.sol: 0.4.26, `versions.csv` says 0.4.2).
+- Timeout → exit code null + fail `DOCKER_TIMEOUT`; OOM → exit 137 `DOCKER_KILL_OOM`; Mythril gets `--execution-timeout` = 80% of timeout.
+- Aderyn 0.6.8 parser comment: solc AST of all Solidity 0.4.x does not fit Aderyn → expect failures on SmartBugs-Curated.
+
+**Needs others:**
+- **Vy (Steps 1–2):** fill `tools/tool_versions.csv` (`tool,version,smartbugs_id,image,digest`); decide V = 5 or 6 (Week 3 says 143 × 7, list has 6); use the pragma-newest solc rule in Step 1; export `data/functions.csv` (`file,contract,function,start_line,end_line`, all 143 files); use relative paths (`reentrancy/x.sol`) in `contracts.csv` / `ground_truth.csv`.
+- **Nguyên (Steps 5–6):** `metrics.py` uses `Path(file).name` → change to the relative path (duplicate file name `0x627fa62c…839.sol` in reentrancy/ and unchecked_low_level_calls/, different content). Status values now also include `out_of_memory` (counted as other fail – fine). Confirm E0 tolerances used in Step 7 / Table 4.
+- **Ý (Step 9):** confirm `label: String[64]`, `uri: String[128]` (hash_results.py enforces these).
+
+- `pipeline/compare.py` (Step 7) → `results/final/comparison.csv` (`tool,metric,v_2024,value_2024,v_2026,value_2026,delta,ci_lo,ci_hi,clear_change,li2024,dev_from_li2024,within_tolerance`) + 3 PNG charts. Reads Nguyên's `reentrancy_metrics.csv`, `reentrancy_delta.csv`, `efficiency.csv`, `coverage.csv`; paper numbers in `data/reference_li2024/li2024_numbers.csv` (coverage 43/17/14, success 97.34/74.87/100 %, time 16.6/579.0/112.7 s). E0 tolerances: coverage equal, success ±10 pp (as test-plan H0), time 0.5×–2×. Tests: `tests/test_compare.py` (4, made-up inputs).
+
+- `.gitattributes` (`*.csv -text`, `*.json -text`) so hashed files keep the same bytes on Windows/Linux; `data/reference_li2024/li2024_numbers.csv` (paper numbers used by Step 7).
+- Week 4 §2.4 table aligned with `docs/test-plan.md` §4 (T6 = 3 Anvil + 1 Sepolia, T2 = 3 matching rules). Open: test-plan says bootstrap 1,000 [CHỐT] but `metrics.py` uses B = 10,000 → pick one.
+
+**Pilot run 16/11/2026 (Nhi's laptop, WSL2 Ubuntu + Docker Desktop, SmartBugs 2.2.0 a2460036, dataset 230e649):** Slither 0.9.3 and 0.11.6 on the 31 Reentrancy files, 1 run, timeout 3,600 s, P = 2 → 62 tasks, all task logs present. Slither 0.9.3: 31/31 success. Slither 0.11.6: 29 success, 2 failures (`reentrancy_bonus.sol`, `reentrancy_cross_function.sol`): solc compiled with only a warning, then Slither 0.11.6 crashed with `AssertionError` in `expression_to_slithir.py` (`assert isinstance(right, TupleVariable)`) on the 0.4.x pattern `(bool success, ) = recipient.call.value(x)("")`. → a 2026-version regression on old code (relevant to H3/E3). First parse labelled these compile_fail; `parse_results.py` fixed the same day so solc warnings no longer count as compile errors (now other_error + `crash=yes`), with regression tests.
+
+**Not done yet:** full pilot (Mythril, SmartCheck, Aderyn) (cloud sandbox had no Docker/PyPI; must run on a member's machine with WSL2 + Docker; kit = `is355-pilot-kit.zip`). No measured numbers exist yet — §2.4 times are estimates from [1].

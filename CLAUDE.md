@@ -21,12 +21,12 @@ make all        # setup run metrics register verify
 
 Tests (pytest + hypothesis):
 ```bash
-pytest tests/test_pipeline_unit.py                      # Steps 5–6 unit tests (the only non-empty test file so far)
+pytest tests/test_pipeline_unit.py tests/test_parse_results.py tests/test_compare.py tests/test_hash_results.py   # Steps 4–8 unit tests
 pytest tests/test_pipeline_unit.py::test_wilson_known_value   # single test
 ape test tests/test_registry_functional.py              # registry tests need Ape + Foundry/Anvil
 ```
 
-Config: `ape-config.yaml` (vyper + foundry plugins; `local` = Anvil, `sepolia`), `.env` with `RPC_URL`, `PRIVATE_KEY`, `ETHERSCAN_API_KEY` (copy `.env.example`; never commit). SmartBugs 2.0 needs Docker.
+Config: `ape-config.yaml` (vyper + foundry plugins; `local` = Anvil, `sepolia`), `.env` with `RPC_URL`, `PRIVATE_KEY`, `ETHERSCAN_API_KEY` (copy `.env.example`; never commit). SmartBugs 2.2.0 needs Docker (on Windows: WSL2 + Docker Desktop).
 
 ## Architecture
 
@@ -56,7 +56,17 @@ Data flow that isn't obvious from the sequence: Step 6 reads ground truth direct
 
 ## State of the repo (check before assuming a file works)
 
-Most files are still **empty stubs**: all of `prepare_data.py`, `parse_results.py`, `compare.py`, `hash_results.py`, `run_smartbugs.sh`, `scripts/*`, `contracts/ResultRegistry.vy`, `tests/test_registry_*.py`, the `tools/*/config.yaml` files, and `data/*.csv`. Only `map_taxonomy.py`, `metrics.py` and `tests/test_pipeline_unit.py` are implemented. `tools/detector_map.csv` (input to Steps 5–6) and the SmartBugs-Curated submodule (`data/smartbugs-curated`) are not committed. README.md says Makefile targets print `TODO`; they are actually wired to the scripts above, which mostly do nothing yet. `make run` does not invoke `prepare_data.py` (Step 1).
+Still **empty stubs**: `prepare_data.py`, `scripts/*`, `contracts/ResultRegistry.vy`, `tests/test_registry_*.py`, `tools/slither-2026/` and `tools/mythril-0.23.15/` config.yaml, `tools/tool_versions.csv`, and `data/*.csv`. Implemented: `map_taxonomy.py`, `metrics.py` (Steps 5–6, tests in `tests/test_pipeline_unit.py`); `run_smartbugs.sh`, `parse_results.py`, `compare.py`, `hash_results.py` (Steps 3, 4, 7, 8, tests in `tests/test_parse_results.py`, `tests/test_compare.py`, `tests/test_hash_results.py`; written 16/11 but **not yet run on real SmartBugs output**); `tools/slither-0.9.3/` (SmartBugs tool folder + Dockerfile, since SmartBugs 2.2.0 does not ship 0.9.3). `tools/detector_map.csv` and the SmartBugs-Curated submodule (`data/smartbugs-curated`) are not committed. `make run` does not invoke `prepare_data.py` (Step 1).
+
+### Step 3–4 conventions (pipeline/parse_results.py docstring is authoritative)
+- SmartBugs **2.2.0** (commit `a2460036`), checked out next to the repo (`SMARTBUGS_DIR`, default `../smartbugs`). It ships `slither-0.11.6`, `mythril-0.23.15`, `mythril-0.24.8`, `smartcheck`, `aderyn-0.6.8`; not `slither-0.9.3`.
+- `tools/tool_versions.csv` columns: `tool,version,smartbugs_id,image,digest` (`run_smartbugs.sh` reads `smartbugs_id`).
+- Raw results: `results/raw/<smartbugs_id>/<run>/<category>/<file>/` with `smartbugs.json`, `result.json`, `result.log`, `result.tar`; run ids are `1`, `2`, `3`.
+- `file` column = path relative to `dataset/` (e.g. `reentrancy/simple_dao.sol`), because `0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol` exists in both `reentrancy/` and `unchecked_low_level_calls/` with different content. `metrics.py` still uses `Path(file).name` → must switch to the relative path, and `ground_truth.csv` must use the same form.
+- Status: timeout (exit code null) > out_of_memory (DOCKER_KILL_OOM) > compile_fail > other_error > success. SmartBugs gives Mythril `--execution-timeout` = 80% of the task timeout, so Mythril usually exits normally; `tool_timeout=yes` flags successful Mythril tasks that ran ≥ 2,880 s.
+- SmartBugs picks the **newest solc matching the pragma** (e.g. `simple_dao.sol` `^0.4.2` → 0.4.26), not `versions.csv` (0.4.2). Step 1 must use the same rule.
+- Step 7 (`compare.py`): 2024 = versions in `map_taxonomy.EXPECTED_2024`, all others = 2026; paper numbers in `data/reference_li2024/li2024_numbers.csv`; E0 tolerances = coverage equal, success rate ±10 pp (test-plan H0), time 0.5×–2×; output `results/final/comparison.csv` + `coverage.png`, `rpf1_reentrancy.png`, `time_success.png` (saved without PNG metadata so re-runs are byte-stable).
+- SmartBugs' Aderyn 0.6.8 parser notes that solc's AST for Solidity 0.4.x does not fit Aderyn's AST types, i.e. Aderyn is expected to fail on 142/143 files → supports running Aderyn only on the recent-Solidity set (I2).
 
 ## Project rules that affect code and writing
 

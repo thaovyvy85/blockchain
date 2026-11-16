@@ -1,0 +1,3 @@
+# Hashed result files must keep the same bytes on Windows and Linux (Step 8)
+*.csv -text
+*.json -text
