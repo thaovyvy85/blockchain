@@ -1,0 +1,97 @@
+# tool version: aderyn-0.6.8
+# image: smartbugs/aderyn:0.6.8 (sha256:86d47a5c963c587fdd680eb0ccafa99a605d9aa345f7ae04691ae80b34bae6d8)
+# command: aderyn registry all
+# generated: 2026-11-18
+# columns: name - title, grouped by rating (as printed)
+Detector Registry
+Name                             Title (Rating)
+Low
+assert-state-change            - State change in `assert()` statement
+block-timestamp-deadline       - Using `block.timestamp` for swap deadline offers no protection
+boolean-equality               - Boolean equality is not required
+builtin-symbol-shadowing       - Builtin Symbol Shadowing
+centralization-risk            - Centralization Risk
+constant-function-contains-assembly - Constant Function Contains Assembly
+costly-loop                    - Costly operations inside loop
+dead-code                      - Dead Code
+delegatecall-in-loop           - `delegatecall` in loop
+deprecated-oz-function         - Deprecated OpenZeppelin Function
+division-before-multiplication - Incorrect Order of Division and Multiplication
+ecrecover                      - `ecrecover` Signature Malleability
+empty-block                    - Empty Block
+empty-require-revert           - Empty `require()` / `revert()` Statement
+function-initializing-state    - Function Used to Initialize State Variable
+function-pointer-in-constructor - Function Pointer in Constructor
+inconsistent-type-names        - Inconsistent uint256/uint (or) int256/int types
+incorrect-use-of-modifier      - Incorrect Use Of Modifier
+internal-function-used-once    - Internal Function Used Only Once
+large-numeric-literal          - Large Numeric Literal
+literal-instead-of-constant    - Literal Instead of Constant
+local-variable-shadowing       - Local Variable Shadows State Variable
+missing-inheritance            - Missing Inheritance
+modifier-used-only-once        - Modifier Invoked Only Once
+multiple-placeholders          - Multiple Placeholders in Modifier
+non-reentrant-not-first        - `nonReentrant` is Not the First Modifier
+push-zero-opcode               - PUSH0 Opcode
+redundant-statement            - Redundant Statement
+require-revert-in-loop         - Loop Contains `require`/`revert`
+return-bomb                    - Return Bomb
+solmate-safe-transfer-lib      - Solmate's SafeTransferLib
+state-change-without-event     - State Change Without Event
+state-no-address-check         - Address State Variable Set Without Checks
+state-variable-could-be-constant - State Variable Could Be Constant
+state-variable-could-be-immutable - State Variable Could Be Immutable
+state-variable-init-order      - State variable's initial value relies on constructor of another contract.
+state-variable-read-external   - State Variable is Read as External
+storage-array-length-not-cached - Storage Array Length not Cached
+todo                           - Contract has TODO Comments
+unchecked-return               - Unchecked Return
+uninitialized-local-variable   - Uninitialized Local Variable
+unsafe-erc20-operation         - Unsafe ERC20 Operation
+unsafe-oz-erc721-mint          - Unsafe `ERC721::_mint()`
+unspecific-solidity-pragma     - Unspecific Solidity Pragma
+unused-error                   - Unused Error
+unused-import                  - Unused Import
+unused-public-function         - Public Function Not Used Internally
+unused-state-variable          - Unused State Variable
+void-constructor               - Void constructor
+High
+abi-encode-packed-hash-collision - `abi.encodePacked()` Hash Collision
+arbitrary-transfer-from        - Arbitrary `from` Passed to `transferFrom`
+constant-function-changes-state - Constant functions changes state
+contract-locks-ether           - Contract locks Ether without a withdraw function
+dangerous-unary-operator       - Dangerous unary operator
+delegate-call-unchecked-address - `delegatecall` to an Arbitrary Address
+delete-nested-mapping          - Deletion from a nested mapping
+dynamic-array-length-assignment - Direct assignment of array length
+enumerable-loop-removal        - EnumerableSet.remove Corrupts Order
+eth-send-unchecked-address     - ETH transferred without address checks
+experimental-encoder           - Experimental ABI Encoder
+function-selector-collision    - Function Selector Collision
+incorrect-caret-operator       - Incorrect use of caret operator
+incorrect-erc20-interface      - Incorrect ERC20 interface
+incorrect-erc721-interface     - Incorrect ERC721 interface
+incorrect-shift-order          - Incorrect Assembly Shift Parameter Order
+misused-boolean                - Misused boolean with logical operators
+msg-value-in-loop              - Loop contains `msg.value`
+multiple-constructors          - Contract Has Multiple Constructors
+nested-struct-in-mapping       - Nested Structs in Mappings pre-0.5.0
+out-of-order-retryable         - Out of Order Retryable Transaction
+pre-declared-local-variable-usage - Usage of variable before declaration
+reentrancy-state-change        - Reentrancy: State change after external call
+reused-contract-name           - Contract Name Reused in Different Files
+rtlo                           - RTLO character detected in file: \u{202e}
+selfdestruct                   - `selfdestruct` is Deprecated
+signed-integer-storage-array   - Signed integer array in storage (solc `<0.5.10`)
+state-variable-shadowing       - Shadowed State Variable
+storage-array-memory-edit      - Storage Array Edited with Memory
+strict-equality-contract-balance - Dangerous strict equality checks on contract balances
+tautological-compare           - Tautological comparison
+tautology-or-contradiction     - Tautology or Contradiction in comparison
+tx-origin-used-for-auth        - Use of `tx.origin` for authentication
+unchecked-low-level-call       - Unchecked Low level calls
+unchecked-send                 - Unchecked `bool success` value for ETH send
+unprotected-initializer        - Unprotected initializer
+unsafe-casting                 - Unsafe Casting of integers
+weak-randomness                - Weak Randomness
+yul-return                     - Yul block contains `return`

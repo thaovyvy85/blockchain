@@ -52,12 +52,12 @@ Với bước 3: mỗi lượt có 143 × (số phiên bản công cụ) task, t
 
 | Công cụ | Bản 2024 (như bài gốc) | Bản 2026 |
 |---|---|---|
-| Slither | 0.9.3 | bản mới nhất (ghi vào `tools/tool_versions.csv`) |
-| Mythril | 0.23.15 | bản mới nhất |
+| Slither | 0.9.3 | 0.11.6 |
+| Mythril | 0.23.15 | 0.24.8 |
 | SmartCheck | 2.0 | không đổi (đối chứng) |
-| Aderyn (tuỳ chọn) | – | bản mới nhất |
+| Aderyn (nhóm quyết định giữ, 17/11/2026) | – | 0.6.8 |
 
-Thư mục `tools/` hiện có `slither-0.9.3`, `slither-2026`, `mythril-0.23.15`, `aderyn-2026`; các thư mục còn thiếu (Mythril 2026, SmartCheck) sẽ thêm khi cấu hình SmartBugs.
+Phiên bản "2026" là bản mới nhất mà SmartBugs 2.2.0 đóng gói; cần đối chiếu lại với trang phát hành của từng công cụ ngày chốt cấu hình (M2). Chỉ `tools/slither-0.9.3` nằm trong repo (SmartBugs không có bản này; thư mục gồm Dockerfile). Các bản còn lại dùng thư mục công cụ có sẵn của SmartBugs 2.2.0; image và digest của cả 6 phiên bản ghi trong `tools/tool_versions.csv`, danh sách detector trong `tools/detectors/`.
 
 **Dữ liệu:** [SmartBugs-Curated](https://github.com/smartbugs/smartbugs-curated), ghim commit `230e649` (16/06/2024), Apache-2.0. 143 file Solidity, 207 lỗ hổng được tác giả gán nhãn theo dòng trong 10 hạng mục DASP, gần như toàn bộ dùng solc 0.4.x (142/143 file). RQ2 chỉ dùng tập Reentrancy: 31 file, 32 lỗ hổng. Nhãn dòng được đổi sang mức hàm ở bước 1 và đối chiếu với nhãn do Li et al. công bố.
 
@@ -90,7 +90,7 @@ git -C data/smartbugs-curated checkout 230e649
 ```
 README.md  Makefile  requirements.txt  ape-config.yaml  .env.example  .gitignore
 data/        smartbugs-curated/ (submodule), contracts.csv, ground_truth.csv, reference_li2024/
-tools/       slither-0.9.3, slither-2026, mythril-0.23.15, aderyn-2026, tool_versions.csv
+tools/       slither-0.9.3 (Dockerfile + config), tool_versions.csv, detectors/, detector_map.csv
 pipeline/    prepare_data, run_smartbugs, parse_results, map_taxonomy, metrics, compare, hash_results
 contracts/   ResultRegistry.vy
 scripts/     deploy, register_results, verify_result  (Ape)

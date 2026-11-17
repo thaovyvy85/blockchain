@@ -22,7 +22,8 @@ Rules
   crash   = "yes" if result.log holds a Python traceback / Rust panic / segfault
                             success
   tool_timeout = "yes" for a successful Mythril task that ran >= 80% of the timeout
-            (SmartBugs gives Mythril --execution-timeout = 80% of the task timeout)
+            (SmartBugs gives Mythril --execution-timeout = 80% of the task timeout for mythril-0.23.15,
+            90% for mythril-0.24.8; the 80% threshold is used for both)
   findings are kept only for status = success; exact duplicates are removed
   function: Mythril signature "withdraw(uint256)" -> "withdraw"; missing -> looked up by line;
             line outside every function -> "<none>" (same convention as metrics.py)
