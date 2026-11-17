@@ -34,7 +34,7 @@ A linear 10-step pipeline where each step's output files are the next step's inp
 
 | Step | Code | Notes |
 |---|---|---|
-| 1 | `pipeline/prepare_data.py` | → `data/contracts.csv`, `data/ground_truth.csv` (line labels → (file, contract, function) via Slither API) |
+| 1 | `pipeline/prepare_data.py` | → `data/contracts.csv`, `data/functions.csv`, `data/ground_truth.csv` (MD5, pragma → solc by SmartBugs' rule, line labels → (file, contract, function) via Slither 0.9.3 API) |
 | 2 | `tools/<tool>-<version>/config.yaml`, `tools/tool_versions.csv` | one SmartBugs config + pinned Docker image per tool-version |
 | 3 | `pipeline/run_smartbugs.sh` | every tool-version × contract, 1 h timeout, 3 runs → `results/raw/<tool-version>/<run>/<file>/` |
 | 4 | `pipeline/parse_results.py` | → `results/findings.csv`, `results/status.csv` |
@@ -56,13 +56,13 @@ Data flow that isn't obvious from the sequence: Step 6 reads ground truth direct
 
 ## State of the repo (check before assuming a file works)
 
-Still **empty stubs**: `prepare_data.py`, `scripts/*`, `contracts/ResultRegistry.vy`, `tests/test_registry_*.py`, `tools/slither-2026/` and `tools/mythril-0.23.15/` config.yaml, `tools/tool_versions.csv`, and `data/*.csv`. Implemented: `map_taxonomy.py`, `metrics.py` (Steps 5–6, tests in `tests/test_pipeline_unit.py`); `run_smartbugs.sh`, `parse_results.py`, `compare.py`, `hash_results.py` (Steps 3, 4, 7, 8, tests in `tests/test_parse_results.py`, `tests/test_compare.py`, `tests/test_hash_results.py`; written 16/11 but **not yet run on real SmartBugs output**); `tools/slither-0.9.3/` (SmartBugs tool folder + Dockerfile, since SmartBugs 2.2.0 does not ship 0.9.3). `tools/detector_map.csv` and the SmartBugs-Curated submodule (`data/smartbugs-curated`) are not committed. `make run` does not invoke `prepare_data.py` (Step 1).
+Still **empty stubs**: `scripts/*`, `contracts/ResultRegistry.vy`, `tests/test_registry_*.py`, `tools/slither-2026/` and `tools/mythril-0.23.15/` config.yaml, and `tools/tool_versions.csv`. Implemented: `prepare_data.py` (Step 1, tests in `tests/test_prepare_data.py`; `data/{contracts,functions,ground_truth}.csv` generated from commit 230e649: 143 files, 1,062 functions, 32 labels = 31 units); `map_taxonomy.py`, `metrics.py` (Steps 5–6, tests in `tests/test_pipeline_unit.py`); `run_smartbugs.sh`, `parse_results.py`, `compare.py`, `hash_results.py` (Steps 3, 4, 7, 8, tests in `tests/test_parse_results.py`, `tests/test_compare.py`, `tests/test_hash_results.py`; written 16/11 but **not yet run on real SmartBugs output**); `tools/slither-0.9.3/` (SmartBugs tool folder + Dockerfile, since SmartBugs 2.2.0 does not ship 0.9.3). `tools/detector_map.csv` and the SmartBugs-Curated submodule (`data/smartbugs-curated`) are not committed. `make run` now starts with `make data` (Step 1).
 
 ### Step 3–4 conventions (pipeline/parse_results.py docstring is authoritative)
 - SmartBugs **2.2.0** (commit `a2460036`), checked out next to the repo (`SMARTBUGS_DIR`, default `../smartbugs`). It ships `slither-0.11.6`, `mythril-0.23.15`, `mythril-0.24.8`, `smartcheck`, `aderyn-0.6.8`; not `slither-0.9.3`.
 - `tools/tool_versions.csv` columns: `tool,version,smartbugs_id,image,digest` (`run_smartbugs.sh` reads `smartbugs_id`).
 - Raw results: `results/raw/<smartbugs_id>/<run>/<category>/<file>/` with `smartbugs.json`, `result.json`, `result.log`, `result.tar`; run ids are `1`, `2`, `3`.
-- `file` column = path relative to `dataset/` (e.g. `reentrancy/simple_dao.sol`), because `0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol` exists in both `reentrancy/` and `unchecked_low_level_calls/` with different content. `metrics.py` still uses `Path(file).name` → must switch to the relative path, and `ground_truth.csv` must use the same form.
+- `file` column = path relative to `dataset/` (e.g. `reentrancy/simple_dao.sol`), because `0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol` exists in both `reentrancy/` and `unchecked_low_level_calls/` with different content. `metrics.py` (`norm_file`) and `ground_truth.csv` use this same form.
 - Status: timeout (exit code null) > out_of_memory (DOCKER_KILL_OOM) > compile_fail > other_error > success. SmartBugs gives Mythril `--execution-timeout` = 80% of the task timeout, so Mythril usually exits normally; `tool_timeout=yes` flags successful Mythril tasks that ran ≥ 2,880 s.
 - SmartBugs picks the **newest solc matching the pragma** (e.g. `simple_dao.sol` `^0.4.2` → 0.4.26), not `versions.csv` (0.4.2). Step 1 must use the same rule.
 - Step 7 (`compare.py`): 2024 = versions in `map_taxonomy.EXPECTED_2024`, all others = 2026; paper numbers in `data/reference_li2024/li2024_numbers.csv`; E0 tolerances = coverage equal, success rate ±10 pp (test-plan H0), time 0.5×–2×; output `results/final/comparison.csv` + `coverage.png`, `rpf1_reentrancy.png`, `time_success.png` (saved without PNG metadata so re-runs are byte-stable).
