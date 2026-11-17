@@ -85,19 +85,24 @@ def _fake_indexer(sol, solc):
     return [("SimpleDAO", "constructor", 3, 4), ("SimpleDAO", "withdraw", 6, 12)]
 
 
-def _build(tmp_path, monkeypatch, labels, indexer=_fake_indexer):
+def _no_fallback(sol):
+    return []
+
+
+def _build(tmp_path, monkeypatch, labels, indexer=_fake_indexer, fallback=_no_fallback):
     monkeypatch.setattr(pd, "N_FILES", 2)
     files = {"reentrancy/a.sol": "pragma solidity ^0.4.2;\ncontract SimpleDAO {}\n",
              "other/a.sol": "pragma solidity 0.4.24;\ncontract Other {}\n"}   # same basename, other category
     _make_curated(tmp_path, files, labels)
-    return pd.build(tmp_path, AVAIL, get_solc=lambda v: f"solc-{v}", indexer=indexer, log=lambda *a: None)
+    return pd.build(tmp_path, AVAIL, get_solc=lambda v: f"solc-{v}", indexer=indexer, fallback=fallback,
+                    log=lambda *a: None)
 
 
 def test_build_tables(tmp_path, monkeypatch):
     labels = {"reentrancy/a.sol": [{"lines": [9], "category": "reentrancy"},
                                    {"lines": [11], "category": "reentrancy"},     # same function
                                    {"lines": [9], "category": "access_control"}]}  # not Reentrancy
-    contracts, functions, truth = _build(tmp_path, monkeypatch, labels)
+    contracts, functions, truth, fell_back = _build(tmp_path, monkeypatch, labels)
     by_file = {c[0]: c for c in contracts}
     assert by_file["reentrancy/a.sol"][1:4] == ("reentrancy", "^0.4.2", "0.4.26")
     assert by_file["other/a.sol"][3] == "0.4.24"
@@ -106,6 +111,7 @@ def test_build_tables(tmp_path, monkeypatch):
     assert truth == [("reentrancy/a.sol", "SimpleDAO", "withdraw", 9),
                      ("reentrancy/a.sol", "SimpleDAO", "withdraw", 11)]
     assert len({t[:3] for t in truth}) == 1                                          # 2 labels, 1 unit
+    assert fell_back == []
 
 
 def test_label_outside_every_function_is_an_error(tmp_path, monkeypatch):
@@ -121,9 +127,37 @@ def test_slither_failure_is_an_error_not_a_fallback(tmp_path, monkeypatch):
         _build(tmp_path, monkeypatch, {}, indexer=boom)
 
 
-def test_file_without_functions_is_an_error(tmp_path, monkeypatch):
-    with pytest.raises(SystemExit, match="no functions"):
+def test_unlabelled_file_without_slither_positions_uses_the_text_fallback(tmp_path, monkeypatch):
+    # solc 0.4.9 on Linux: Slither returns no positioned functions
+    def empty(sol, solc):
+        return []
+    def text(sol):
+        return [("Wallet", "kill", 5, 8)]
+    contracts, functions, truth, fell_back = _build(tmp_path, monkeypatch, {}, indexer=empty, fallback=text)
+    assert sorted(fell_back) == ["other/a.sol", "reentrancy/a.sol"]
+    assert ("reentrancy/a.sol", "Wallet", "kill", 5, 8) in functions
+    assert truth == []
+
+
+def test_labelled_file_never_uses_the_fallback(tmp_path, monkeypatch):
+    labels = {"reentrancy/a.sol": [{"lines": [6], "category": "reentrancy"}]}
+    with pytest.raises(SystemExit, match="no fallback allowed"):
+        _build(tmp_path, monkeypatch, labels, indexer=lambda sol, solc: [],
+               fallback=lambda sol: [("C", "f", 1, 9)])
+
+
+def test_file_without_functions_anywhere_is_an_error(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit, match="no functions found"):
         _build(tmp_path, monkeypatch, {}, indexer=lambda sol, solc: [])
+
+
+def test_regex_index_on_a_real_snippet(tmp_path):
+    f = tmp_path / "a.sol"
+    src = ["contract A {", "  function A() {}", "  function kill() {", "  }", "  function() payable {}", "}"]
+    f.write_text(chr(10).join(src) + chr(10))
+    rows = pd.regex_index(f)
+    assert ("A", "constructor", 2, 2) in rows and ("A", "kill", 3, 4) in rows
+    assert any(r[1] == "fallback" for r in rows)
 
 
 def test_csv_is_byte_stable(tmp_path):

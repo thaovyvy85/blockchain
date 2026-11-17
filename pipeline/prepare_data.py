@@ -166,6 +166,15 @@ def index_functions(sol_path, solc_path):
     return sorted(set(rows), key=lambda r: (r[2], r[3], r[0], r[1]))
 
 
+def regex_index(sol_path):
+    """Heuristic index from the source text (parse_results.index_source), same row format.
+    Used only when Slither returns functions without source positions (solc 0.4.9 on Linux)."""
+    import parse_results
+    units, _ = parse_results.index_source(sol_path)
+    rows = {(c, "constructor" if fn == c else fn, s, e) for c, fn, s, e in units}
+    return sorted(rows, key=lambda r: (r[2], r[3], r[0], r[1]))
+
+
 def locate(functions, line):
     """Innermost (contract, function) whose range contains `line`, or None."""
     hits = [f for f in functions if f[2] <= line <= f[3]]
@@ -176,8 +185,9 @@ def locate(functions, line):
 
 
 # ---------- build ----------
-def build(curated, available, get_solc=solc_binary, indexer=index_functions, log=print):
-    """-> (contracts, functions, ground_truth) as lists of rows."""
+def build(curated, available, get_solc=solc_binary, indexer=index_functions, fallback=regex_index,
+          log=print):
+    """-> (contracts, functions, ground_truth, fallback_files) as lists of rows / paths."""
     curated = Path(curated)
     dataset = curated / "dataset"
     labels = json.loads((curated / "vulnerabilities.json").read_text(encoding="utf-8"))
@@ -186,7 +196,7 @@ def build(curated, available, get_solc=solc_binary, indexer=index_functions, log
     if len(files) != N_FILES:
         raise SystemExit(f"expected {N_FILES} .sol files in {dataset}, found {len(files)}")
 
-    contracts, functions, truth = [], [], []
+    contracts, functions, truth, fell_back = [], [], [], []
     for sol in files:
         rel = sol.relative_to(dataset).as_posix()
         raw = sol.read_bytes()
@@ -202,23 +212,32 @@ def build(curated, available, get_solc=solc_binary, indexer=index_functions, log
             funcs = indexer(sol, get_solc(version))
         except Exception as e:                      # ground truth must not rest on a fallback
             raise SystemExit(f"{rel}: Slither could not load the file with solc {version}: {e}")
-        if not funcs:                               # never write a file without functions silently
-            raise SystemExit(f"{rel}: Slither returned no functions with solc {version}")
+        reentrancy = [(a, ln) for a in label_by_file.get(rel, {}).get("vulnerabilities", [])
+                      if a["category"] == GT_CATEGORY for ln in a["lines"]]
+        if not funcs:
+            # Slither found no function with a source position. functions.csv may fall back to the
+            # text heuristic, the ground truth never: a labelled file must stop here.
+            if reentrancy:
+                raise SystemExit(f"{rel}: Slither returned no functions with solc {version}, "
+                                 "and the file carries Reentrancy labels (no fallback allowed)")
+            funcs = fallback(sol)
+            if not funcs:
+                raise SystemExit(f"{rel}: no functions found by Slither or by the text fallback")
+            fell_back.append(rel)
+            log(f"  WARNING {rel}: Slither (solc {version}) gave no source positions; "
+                "function ranges come from the text heuristic")
         functions += [(rel, *f) for f in funcs]
 
-        for ann in label_by_file.get(rel, {}).get("vulnerabilities", []):
-            if ann["category"] != GT_CATEGORY:
-                continue
-            for line in ann["lines"]:
-                hit = locate(funcs, line)
-                if hit is None:
-                    raise SystemExit(f"{rel}:{line}: labelled line is outside every function")
-                truth.append((rel, hit[0], hit[1], line))
+        for _, line in reentrancy:
+            hit = locate(funcs, line)
+            if hit is None:
+                raise SystemExit(f"{rel}:{line}: labelled line is outside every function")
+            truth.append((rel, hit[0], hit[1], line))
         log(f"  {rel}: solc {version}, {len(funcs)} functions")
 
     if len({c[4] for c in contracts}) != len(contracts):
         raise SystemExit("duplicate MD5 among dataset files")
-    return contracts, functions, truth
+    return contracts, functions, truth, fell_back
 
 
 def write_csv(path, header, rows):
@@ -254,13 +273,16 @@ def main(argv=None):
 
     check_commit(a.curated)
     t0 = time.time()
-    contracts, functions, truth = build(a.curated, available_solc())
+    contracts, functions, truth, fell_back = build(a.curated, available_solc())
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out / "contracts.csv", ["file", "category", "pragma", "solc_version", "md5"], contracts)
     write_csv(out / "functions.csv", ["file", "contract", "function", "start_line", "end_line"], functions)
     write_csv(out / "ground_truth.csv", ["file", "contract", "function", "line"], truth)
     units = {t[:3] for t in truth}
+    if fell_back:
+        print(f"WARNING: {len(fell_back)} file(s) indexed by the text heuristic instead of Slither: "
+              + ", ".join(fell_back))
     print(f"contracts.csv {len(contracts)} rows | functions.csv {len(functions)} rows | "
           f"ground_truth.csv {len(truth)} labels = {len(units)} units | {time.time() - t0:.0f} s")
 
