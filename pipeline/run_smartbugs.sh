@@ -52,6 +52,8 @@ for t in $TOOLS; do
   if [ -s "$ROOT/tools/$t/config.yaml" ]; then
     rm -rf "$SMARTBUGS_DIR/tools/$t"
     cp -r "$ROOT/tools/$t" "$SMARTBUGS_DIR/tools/$t"
+    # scripts must be executable inside the container (Windows checkouts and git may drop the bit)
+    chmod -R a+rx "$SMARTBUGS_DIR/tools/$t/scripts" 2>/dev/null || true
     if [ -f "$ROOT/tools/$t/docker/Dockerfile" ]; then
       image=$(awk '/^image:/{print $2}' "$ROOT/tools/$t/config.yaml")
       docker image inspect "$image" >/dev/null 2>&1 || docker build -t "$image" "$ROOT/tools/$t/docker"
