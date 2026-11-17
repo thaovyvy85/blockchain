@@ -89,6 +89,24 @@ def test_status_labels(tmp_path):
     assert all(s["status"] for s in status)
 
 
+def test_tool_unsupported_input_in_errors_is_other_error(tmp_path):
+    # Aderyn on Solidity 0.4.x: SmartBugs puts the message in `errors` (not `fails`), exit code 1,
+    # no findings. It must not count as a successful scan (pilot 18/11: 18 of 143 files).
+    dataset, raw = setup(tmp_path)
+    make_task(raw, "aderyn-0.6.8", 1, "reentrancy/simple_dao.sol", 1.0, 1,
+              errors=["EXIT_CODE_1", "unsupported AST: data did not match any variant of untagged enum BlockOrStatement"])
+    make_task(raw, "aderyn-0.6.8", 1, "reentrancy/etherbank.sol", 1.0, 1,
+              errors=["EXIT_CODE_1", "solc too old for aderyn (does not support --allow-paths)"])
+    make_task(raw, "mythril-0.24.8", 1, "reentrancy/simple_dao.sol", 5.0, 1,       # exit 1 with findings is normal
+              findings=[{"name": "State access after external call (SWC 107)", "function": "withdraw",
+                         "contract": "SimpleDAO", "line": 20}], errors=["EXIT_CODE_1"])
+    status, findings, _, _ = run_main(tmp_path, dataset, raw)
+    got = {(s["tool"], s["file"]): s["status"] for s in status}
+    assert got[("aderyn", "reentrancy/simple_dao.sol")] == "other_error"
+    assert got[("aderyn", "reentrancy/etherbank.sol")] == "other_error"
+    assert got[("mythril", "reentrancy/simple_dao.sol")] == "success"
+
+
 def test_findings_only_from_success_and_function_lookup(tmp_path):
     dataset, raw = setup(tmp_path)
     f = "reentrancy/simple_dao.sol"
