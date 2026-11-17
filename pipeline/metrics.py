@@ -37,13 +37,20 @@ SEED = 355
 
 
 # ---------- basic helpers ----------
+def norm_file(file):
+    """Path relative to the dataset folder, forward slashes ('reentrancy/simple_dao.sol').
+    The folder is part of the key: 0x627fa62c...839.sol exists in two categories with different content."""
+    file = file.strip().replace("\\", "/")
+    return file[len("dataset/"):] if file.startswith("dataset/") else file
+
+
 def norm_unit(file, contract, function):
-    file, contract, function = file.strip(), contract.strip(), function.strip()
+    contract, function = contract.strip(), function.strip()
     if function in ("", "()"):
         function = "fallback"
     elif function == contract:
         function = "constructor"
-    return (Path(file).name, contract, function)
+    return (norm_file(file), contract, function)
 
 
 def read_csv(path):
@@ -99,7 +106,7 @@ def percentile(xs, q):
 # ---------- reported set R ----------
 def reported_set(findings, status, tool, version, run, reent_detectors):
     """Units flagged by Reentrancy detectors; findings in failed files are dropped."""
-    ok_files = {Path(s["file"]).name for s in status
+    ok_files = {norm_file(s["file"]) for s in status
                 if s["tool"].lower() == tool and s["version"] == version
                 and str(s["run"]) == str(run) and s["status"].strip().lower() == "success"}
     out = set()
@@ -185,7 +192,7 @@ def main(B=B_DEFAULT):
     findings = read_csv(FINDINGS_CSV)
     status = read_csv(STATUS_CSV)
     reent = mt.reentrancy_detectors(mt.load_map())
-    files = sorted({Path(s["file"]).name for s in status})
+    files = sorted({norm_file(s["file"]) for s in status})
     n_files = len(files)
     tvs = sorted({(s["tool"].lower(), s["version"]) for s in status})
     OUT_DIR.mkdir(parents=True, exist_ok=True)

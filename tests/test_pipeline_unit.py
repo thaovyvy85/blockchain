@@ -37,10 +37,19 @@ def test_wilson_bounds():
 
 
 def test_norm_unit():
+    # the category folder stays in the key, with or without the "dataset/" prefix
     assert m.norm_unit("dataset/reentrancy/simple_dao.sol", "SimpleDAO", "withdraw") == \
-        ("simple_dao.sol", "SimpleDAO", "withdraw")
+        ("reentrancy/simple_dao.sol", "SimpleDAO", "withdraw")
+    assert m.norm_unit("reentrancy\\simple_dao.sol", "SimpleDAO", "withdraw")[0] == "reentrancy/simple_dao.sol"
     assert m.norm_unit("x.sol", "C", "")[2] == "fallback"
     assert m.norm_unit("x.sol", "C", "C")[2] == "constructor"
+
+
+def test_same_basename_in_two_categories_stays_distinct():
+    # 0x627fa62c...839.sol exists in reentrancy/ and unchecked_low_level_calls/
+    a = m.norm_unit("reentrancy/0x627f.sol", "T", "w")
+    b = m.norm_unit("unchecked_low_level_calls/0x627f.sol", "T", "w")
+    assert a != b
 
 
 def _status(file, st, run=1):

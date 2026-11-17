@@ -1,0 +1,7 @@
+tool,version,smartbugs_id,image,digest
+slither,0.9.3,slither-0.9.3,smartbugs/slither:0.9.3,
+slither,0.11.6,slither-0.11.6,smartbugs/slither:0.11.6,
+mythril,0.23.15,mythril-0.23.15,smartbugs/mythril:0.23.15,
+mythril,0.24.8,mythril-0.24.8,smartbugs/mythril:0.24.8,
+smartcheck,2.0,smartcheck,smartbugs/smartcheck,
+aderyn,0.6.8,aderyn-0.6.8,smartbugs/aderyn:0.6.8,
