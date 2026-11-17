@@ -29,7 +29,7 @@ Nếu một giả thuyết bị bác bỏ, nhóm báo cáo trung thực kết qu
 | T4 | Bảo mật / lạm dụng registry | Anvil | ≥ 5 |
 | T5 | Gas và độ trễ | Anvil (gas), Sepolia (độ trễ) | mọi hàm ghi |
 | T6 | Đầu–cuối: dữ liệu thô → on-chain → verify | Anvil rồi Sepolia | 2 |
-| T7 | Độ bền / tổng quát hoá (khuyến khích, không bắt buộc) | tuỳ | 1 (xem T7-01) |
+| T7 | Độ bền / tổng quát hoá (khuyến khích, không bắt buộc) | tuỳ | 1 (xem T7-01, T7-02) |
 
 ## 3. Thẻ kịch bản
 
@@ -75,7 +75,7 @@ Tên hàm, tham số và thông báo lỗi dưới đây là **đề xuất**, s
 
 | Hàm | Ca hợp lệ | Ca bị từ chối (revert mong đợi) |
 |---|---|---|
-| `register(hash, label, uri)` | owner đăng ký hash mới → lưu record, phát `ResultRegistered`, đếm bản ghi +1 | non-owner → revert "Only owner"; hash đã tồn tại → revert "Already registered"; hash = 0x00…00 → revert "Empty hash" |
+| `register(hash, label, uri)` | owner đăng ký hash mới → lưu record, phát `ResultRegistered`, đếm bản ghi +1 | non-owner → revert "Only owner"; hash đã tồn tại → revert "Already registered"; hash = 0x00…00 → revert "Empty hash"; uri rỗng → revert "Empty URI" (label rỗng vẫn được chấp nhận) |
 | `verify(hash)` | hash đã đăng ký → `True`; hash chưa đăng ký → `False` (không revert) | – (view; kiểm tra thêm: không cần quyền, không tốn gas với người gọi ngoài) |
 | `get_record(hash)` | hash đã đăng ký → submitter, timestamp, label, URI đúng | hash chưa đăng ký → revert "Not registered" |
 | `deploy` / constructor | owner = người deploy, count = 0 | – |
@@ -87,7 +87,7 @@ Test: `tests/test_registry_security.py` (Hypothesis).
 |---|---|---|
 | T4-01 | Non-owner gọi `register` | revert, trạng thái không đổi |
 | T4-02 | Đăng ký trùng hash (kể cả label/URI khác) | revert, record gốc không bị ghi đè |
-| T4-03 | Biên: hash toàn 0, label/URI dài đúng giới hạn (`String[64]`, `String[128]`) và vượt giới hạn 1 ký tự | hash 0 bị từ chối; vượt giới hạn bị từ chối; đúng giới hạn thành công |
+| T4-03 | Biên: hash toàn 0, label/URI dài đúng giới hạn (`String[64]`, `String[128]`) và vượt giới hạn 1 ký tự; URI rỗng; label có dấu tiếng Việt < 64 ký tự nhưng > 64 byte | hash 0 bị từ chối; URI rỗng bị từ chối ("Empty URI"); vượt giới hạn (tính theo byte) bị từ chối; đúng giới hạn thành công |
 | T4-04 | Sửa 1 byte của file đã đăng ký rồi `verify` | `False` |
 | T4-05 | Thuộc tính (Hypothesis, ≥ 200 hash ngẫu nhiên): hash chưa đăng ký luôn `verify = False`; đăng ký xong luôn `True`; số bản ghi = số lần đăng ký thành công | luôn đúng |
 | T4-06 | *(rìa thiết kế, **không chặn được**)* Lộ khoá owner | kẻ tấn công đăng ký hash tuỳ ý; registry không phát hiện. Giới hạn: tin vào owner |
@@ -103,12 +103,15 @@ Reentrancy: không áp dụng vì contract không nhận hay chuyển ETH. Repla
 - Dữ liệu ghi vào `results/final/registry_log.csv` (file, sha256, tx_hash, block, gas_used, latency_s).
 
 ### T6 · Đầu–cuối
-- **T6-01 (Anvil):** môi trường mới, deploy lại, chạy `make all`, đăng ký mọi file trong `manifest.json`; kiểm tra số bản ghi on-chain = số file, mọi hash on-chain = hash trong manifest, `verify` trên mọi file gốc là `True`, trên bản sửa là `False`. **3 lượt.**
+- **T6-01 (Anvil):** chain mới + bản clone sạch, dùng lại `results/raw` của T1 (không chạy lại SmartBugs; tái lập bước 3 đã kiểm ở T1-06), chạy bước 4–10, đăng ký mọi file trong `manifest.json`; kiểm tra số bản ghi on-chain = số file, mọi hash on-chain = hash trong manifest, `verify` trên mọi file gốc là `True`, trên bản sửa là `False`. **3 lượt.**
 - **T6-02 (Sepolia):** như trên trên mạng thật, **1 lượt** đầy đủ sau khi T6-01 đạt; ghi địa chỉ contract và tx hash.
 - **Đạt:** `verify_test.csv` có cột `correct` = đúng ở mọi dòng.
 
 ### T7-01 · Độ bền theo cấu hình (tuỳ chọn)
 Chạy lại Slither/SmartCheck với timeout ngắn hơn (ví dụ 300 s) và/hoặc trên máy thứ hai để xem metric nào nhạy với môi trường. Chỉ làm nếu còn thời gian dự phòng; **không** thuộc phạm vi đã cam kết nếu mục này bị bỏ, và báo cáo cuối kỳ sẽ nêu rõ.
+
+### T7-02 · Aderyn trên tập hợp đồng Solidity mới (tuỳ chọn, I2)
+Chỉ làm nếu giữ I2. Aderyn 0.6.8 không đọc được AST của solc 0.4.x nên chạy riêng trên một tập nhỏ hợp đồng pragma ≥ 0.8 ngoài SmartBugs-Curated (nguồn, licence, commit ghim; kích thước **[CHỐT]**). Chạy Aderyn 0.6.8 và Slither 0.11.6, 3 lượt, cùng cấu hình T1; báo cáo success rate, thời gian/contract, số finding theo loại đã ánh xạ. Tập không có nhãn nên không tính R/P/F1. Dừng nếu success rate < 50% ngay cả trên tập này.
 
 ## 4. Số lượt chạy và lập luận
 
