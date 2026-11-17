@@ -1,9 +1,13 @@
-.PHONY: setup run metrics register verify all
+.PHONY: setup data run metrics register verify all
 
 setup:
 	python -m venv .venv && .venv/bin/pip install -r requirements.txt
 
-run:
+# Step 1 (needs data/smartbugs-curated at commit 230e649 and the .venv from `make setup`)
+data:
+	.venv/bin/python pipeline/prepare_data.py
+
+run: data
 	bash pipeline/run_smartbugs.sh
 	python pipeline/parse_results.py
 	python pipeline/map_taxonomy.py

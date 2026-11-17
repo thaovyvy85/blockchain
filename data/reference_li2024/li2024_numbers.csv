@@ -1,0 +1,10 @@
+tool,version,metric,value,unit,note
+slither,0.9.3,coverage_types,43,types of 45,RQ1 coverage
+mythril,0.23.15,coverage_types,17,types of 45,RQ1 coverage
+smartcheck,2.0,coverage_types,14,types of 45,RQ1 coverage
+slither,0.9.3,success_rate,97.34,percent,RQ4 success rate
+mythril,0.23.15,success_rate,74.87,percent,RQ4 success rate
+smartcheck,2.0,success_rate,100,percent,RQ4 success rate
+slither,0.9.3,avg_time_s,16.6,seconds per contract,RQ4 average time per contract
+mythril,0.23.15,avg_time_s,579.0,seconds per contract,RQ4 average time per contract
+smartcheck,2.0,avg_time_s,112.7,seconds per contract,RQ4 average time per contract
