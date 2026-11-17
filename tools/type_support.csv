@@ -1,0 +1,182 @@
+tool,version,type_id,type_name,category,source
+slither,0.9.3,AC1,Arbitrary `from` in transferFrom() without msg.sender Check,Access Control,Li2024 Table 2
+csa,anonymous,AC1,Arbitrary `from` in transferFrom() without msg.sender Check,Access Control,Li2024 Table 2
+slither,0.9.3,AC2,Call to Arbitrary Addresses with Unchecked Calldata,Access Control,Li2024 Table 2
+csa,anonymous,AC2,Call to Arbitrary Addresses with Unchecked Calldata,Access Control,Li2024 Table 2
+securify2,2.0,AC3,Caller Not Checked,Access Control,Li2024 Table 2
+slither,0.9.3,AC3,Caller Not Checked,Access Control,Li2024 Table 2
+csa,anonymous,AC3,Caller Not Checked,Access Control,Li2024 Table 2
+slither,0.9.3,AC4,Logic Contract Could be Destructed,Access Control,Li2024 Table 2
+csa,anonymous,AC4,Logic Contract Could be Destructed,Access Control,Li2024 Table 2
+slither,0.9.3,AC5,Dangerous Immediate Initialization of State Variables,Access Control,Li2024 Table 2
+csa,anonymous,AC5,Dangerous Immediate Initialization of State Variables,Access Control,Li2024 Table 2
+securify2,2.0,AC6,Dangerous Usage of tx.origin,Access Control,Li2024 Table 2
+slither,0.9.3,AC6,Dangerous Usage of tx.origin,Access Control,Li2024 Table 2
+csa,anonymous,AC6,Dangerous Usage of tx.origin,Access Control,Li2024 Table 2
+mythril,0.23.15,AC6,Dangerous Usage of tx.origin,Access Control,Li2024 Table 2
+slither,0.9.3,AC7,Default Function Visibility,Access Control,Li2024 Table 2
+csa,anonymous,AC7,Default Function Visibility,Access Control,Li2024 Table 2
+mythril,0.23.15,AC7,Default Function Visibility,Access Control,Li2024 Table 2
+securify2,2.0,AC8,Initializing Method without Permission Check,Access Control,Li2024 Table 2
+slither,0.9.3,AC8,Initializing Method without Permission Check,Access Control,Li2024 Table 2
+csa,anonymous,AC8,Initializing Method without Permission Check,Access Control,Li2024 Table 2
+securify2,2.0,AC9,Method permit() Used for Arbitrary `from` in transferFrom(),Access Control,Li2024 Table 2
+slither,0.9.3,AC9,Method permit() Used for Arbitrary `from` in transferFrom(),Access Control,Li2024 Table 2
+csa,anonymous,AC9,Method permit() Used for Arbitrary `from` in transferFrom(),Access Control,Li2024 Table 2
+securify2,2.0,AC10,Missing msg.sender Check for transferFrom(),Access Control,Li2024 Table 2
+slither,0.9.3,AC10,Missing msg.sender Check for transferFrom(),Access Control,Li2024 Table 2
+csa,anonymous,AC10,Missing msg.sender Check for transferFrom(),Access Control,Li2024 Table 2
+securify2,2.0,AC11,Missing Input Validation (Call Inject),Access Control,Li2024 Table 2
+slither,0.9.3,AC11,Missing Input Validation (Call Inject),Access Control,Li2024 Table 2
+csa,anonymous,AC11,Missing Input Validation (Call Inject),Access Control,Li2024 Table 2
+mythril,0.23.15,AC11,Missing Input Validation (Call Inject),Access Control,Li2024 Table 2
+securify2,2.0,AC12,Sending Ether to Arbitrary Destinations,Access Control,Li2024 Table 2
+slither,0.9.3,AC12,Sending Ether to Arbitrary Destinations,Access Control,Li2024 Table 2
+csa,anonymous,AC12,Sending Ether to Arbitrary Destinations,Access Control,Li2024 Table 2
+mythril,0.23.15,AC12,Sending Ether to Arbitrary Destinations,Access Control,Li2024 Table 2
+securify2,2.0,AC13,Unprotected Contract Destruction,Access Control,Li2024 Table 2
+slither,0.9.3,AC13,Unprotected Contract Destruction,Access Control,Li2024 Table 2
+smartcheck,2.0,AC13,Unprotected Contract Destruction,Access Control,Li2024 Table 2
+csa,anonymous,AC13,Unprotected Contract Destruction,Access Control,Li2024 Table 2
+manticore,0.3.7,AC13,Unprotected Contract Destruction,Access Control,Li2024 Table 2
+mythril,0.23.15,AC13,Unprotected Contract Destruction,Access Control,Li2024 Table 2
+osiris,d1ecc37,AC13,Unprotected Contract Destruction,Access Control,Li2024 Table 2
+oyente,0.2.7,AC13,Unprotected Contract Destruction,Access Control,Li2024 Table 2
+securify2,2.0,AC14,Unprotected Ether Withdrawal,Access Control,Li2024 Table 2
+slither,0.9.3,AC14,Unprotected Ether Withdrawal,Access Control,Li2024 Table 2
+smartcheck,2.0,AC14,Unprotected Ether Withdrawal,Access Control,Li2024 Table 2
+csa,anonymous,AC14,Unprotected Ether Withdrawal,Access Control,Li2024 Table 2
+manticore,0.3.7,AC14,Unprotected Ether Withdrawal,Access Control,Li2024 Table 2
+mythril,0.23.15,AC14,Unprotected Ether Withdrawal,Access Control,Li2024 Table 2
+securify2,2.0,AC15,Unsafe Delegatecall,Access Control,Li2024 Table 2
+slither,0.9.3,AC15,Unsafe Delegatecall,Access Control,Li2024 Table 2
+smartcheck,2.0,AC15,Unsafe Delegatecall,Access Control,Li2024 Table 2
+csa,anonymous,AC15,Unsafe Delegatecall,Access Control,Li2024 Table 2
+manticore,0.3.7,AC15,Unsafe Delegatecall,Access Control,Li2024 Table 2
+mythril,0.23.15,AC15,Unsafe Delegatecall,Access Control,Li2024 Table 2
+securify2,2.0,AC16,Unused Return Value,Access Control,Li2024 Table 2
+slither,0.9.3,AC16,Unused Return Value,Access Control,Li2024 Table 2
+smartcheck,2.0,AC16,Unused Return Value,Access Control,Li2024 Table 2
+csa,anonymous,AC16,Unused Return Value,Access Control,Li2024 Table 2
+manticore,0.3.7,AC16,Unused Return Value,Access Control,Li2024 Table 2
+mythril,0.23.15,AC16,Unused Return Value,Access Control,Li2024 Table 2
+securify2,2.0,AC17,Usage of Public Mint or Burn,Access Control,Li2024 Table 2
+slither,0.9.3,AC17,Usage of Public Mint or Burn,Access Control,Li2024 Table 2
+smartcheck,2.0,AC17,Usage of Public Mint or Burn,Access Control,Li2024 Table 2
+csa,anonymous,AC17,Usage of Public Mint or Burn,Access Control,Li2024 Table 2
+securify2,2.0,AC18,Write to Arbitrary Storage Location,Access Control,Li2024 Table 2
+slither,0.9.3,AC18,Write to Arbitrary Storage Location,Access Control,Li2024 Table 2
+smartcheck,2.0,AC18,Write to Arbitrary Storage Location,Access Control,Li2024 Table 2
+csa,anonymous,AC18,Write to Arbitrary Storage Location,Access Control,Li2024 Table 2
+mythril,0.23.15,AC18,Write to Arbitrary Storage Location,Access Control,Li2024 Table 2
+securify2,2.0,AR1,Inappropriate Integer Division before Multiplication,Arithmetic,Li2024 Table 2
+slither,0.9.3,AR1,Inappropriate Integer Division before Multiplication,Arithmetic,Li2024 Table 2
+csa,anonymous,AR1,Inappropriate Integer Division before Multiplication,Arithmetic,Li2024 Table 2
+mythril,0.23.15,AR1,Inappropriate Integer Division before Multiplication,Arithmetic,Li2024 Table 2
+osiris,d1ecc37,AR1,Inappropriate Integer Division before Multiplication,Arithmetic,Li2024 Table 2
+securify2,2.0,AR2,Integer Overflow/Underflow,Arithmetic,Li2024 Table 2
+smartcheck,2.0,AR2,Integer Overflow/Underflow,Arithmetic,Li2024 Table 2
+csa,anonymous,AR2,Integer Overflow/Underflow,Arithmetic,Li2024 Table 2
+manticore,0.3.7,AR2,Integer Overflow/Underflow,Arithmetic,Li2024 Table 2
+mythril,0.23.15,AR2,Integer Overflow/Underflow,Arithmetic,Li2024 Table 2
+osiris,d1ecc37,AR2,Integer Overflow/Underflow,Arithmetic,Li2024 Table 2
+oyente,0.2.7,AR2,Integer Overflow/Underflow,Arithmetic,Li2024 Table 2
+securify2,2.0,AR3,Unsafe Array Length Assignment,Arithmetic,Li2024 Table 2
+slither,0.9.3,AR3,Unsafe Array Length Assignment,Arithmetic,Li2024 Table 2
+smartcheck,2.0,AR3,Unsafe Array Length Assignment,Arithmetic,Li2024 Table 2
+csa,anonymous,AR3,Unsafe Array Length Assignment,Arithmetic,Li2024 Table 2
+securify2,2.0,BM1,Dangerous Usage of block.timestamp,Block Manipulation,Li2024 Table 2
+slither,0.9.3,BM1,Dangerous Usage of block.timestamp,Block Manipulation,Li2024 Table 2
+csa,anonymous,BM1,Dangerous Usage of block.timestamp,Block Manipulation,Li2024 Table 2
+manticore,0.3.7,BM1,Dangerous Usage of block.timestamp,Block Manipulation,Li2024 Table 2
+mythril,0.23.15,BM1,Dangerous Usage of block.timestamp,Block Manipulation,Li2024 Table 2
+osiris,d1ecc37,BM1,Dangerous Usage of block.timestamp,Block Manipulation,Li2024 Table 2
+oyente,0.2.7,BM1,Dangerous Usage of block.timestamp,Block Manipulation,Li2024 Table 2
+securify2,2.0,BM2,Transaction Order Dependency,Block Manipulation,Li2024 Table 2
+smartcheck,2.0,BM2,Transaction Order Dependency,Block Manipulation,Li2024 Table 2
+csa,anonymous,BM2,Transaction Order Dependency,Block Manipulation,Li2024 Table 2
+mythril,0.23.15,BM2,Transaction Order Dependency,Block Manipulation,Li2024 Table 2
+osiris,d1ecc37,BM2,Transaction Order Dependency,Block Manipulation,Li2024 Table 2
+oyente,0.2.7,BM2,Transaction Order Dependency,Block Manipulation,Li2024 Table 2
+securify2,2.0,BM3,Weak PRNG (Pseudorandom Number Generator),Block Manipulation,Li2024 Table 2
+slither,0.9.3,BM3,Weak PRNG (Pseudorandom Number Generator),Block Manipulation,Li2024 Table 2
+smartcheck,2.0,BM3,Weak PRNG (Pseudorandom Number Generator),Block Manipulation,Li2024 Table 2
+csa,anonymous,BM3,Weak PRNG (Pseudorandom Number Generator),Block Manipulation,Li2024 Table 2
+manticore,0.3.7,BM3,Weak PRNG (Pseudorandom Number Generator),Block Manipulation,Li2024 Table 2
+securify2,2.0,CR1,Lack of Proper Signature Verification,Cryptographic,Li2024 Table 2
+slither,0.9.3,CR1,Lack of Proper Signature Verification,Cryptographic,Li2024 Table 2
+csa,anonymous,CR1,Lack of Proper Signature Verification,Cryptographic,Li2024 Table 2
+slither,0.9.3,CR2,Signature Malleability,Cryptographic,Li2024 Table 2
+csa,anonymous,CR2,Signature Malleability,Cryptographic,Li2024 Table 2
+securify2,2.0,DS1,transfer() and send() with Hardcoded Gas Amount,Denial of Services,Li2024 Table 2
+slither,0.9.3,DS1,transfer() and send() with Hardcoded Gas Amount,Denial of Services,Li2024 Table 2
+smartcheck,2.0,DS1,transfer() and send() with Hardcoded Gas Amount,Denial of Services,Li2024 Table 2
+csa,anonymous,DS1,transfer() and send() with Hardcoded Gas Amount,Denial of Services,Li2024 Table 2
+securify2,2.0,DS2,Contract Could Lock Ether,Denial of Services,Li2024 Table 2
+slither,0.9.3,DS2,Contract Could Lock Ether,Denial of Services,Li2024 Table 2
+csa,anonymous,DS2,Contract Could Lock Ether,Denial of Services,Li2024 Table 2
+securify2,2.0,DS3,DoS with Block Gas Limit,Denial of Services,Li2024 Table 2
+slither,0.9.3,DS3,DoS with Block Gas Limit,Denial of Services,Li2024 Table 2
+csa,anonymous,DS3,DoS with Block Gas Limit,Denial of Services,Li2024 Table 2
+securify2,2.0,DS4,DoS With Failed Call,Denial of Services,Li2024 Table 2
+slither,0.9.3,DS4,DoS With Failed Call,Denial of Services,Li2024 Table 2
+csa,anonymous,DS4,DoS With Failed Call,Denial of Services,Li2024 Table 2
+mythril,0.23.15,DS4,DoS With Failed Call,Denial of Services,Li2024 Table 2
+osiris,d1ecc37,DS4,DoS With Failed Call,Denial of Services,Li2024 Table 2
+oyente,0.2.7,DS4,DoS With Failed Call,Denial of Services,Li2024 Table 2
+securify2,2.0,DS5,Force Sending Ether with this.balance Check,Denial of Services,Li2024 Table 2
+slither,0.9.3,DS5,Force Sending Ether with this.balance Check,Denial of Services,Li2024 Table 2
+csa,anonymous,DS5,Force Sending Ether with this.balance Check,Denial of Services,Li2024 Table 2
+securify2,2.0,DS6,Unsafe send() in the require() Condition,Denial of Services,Li2024 Table 2
+slither,0.9.3,DS6,Unsafe send() in the require() Condition,Denial of Services,Li2024 Table 2
+smartcheck,2.0,DS6,Unsafe send() in the require() Condition,Denial of Services,Li2024 Table 2
+csa,anonymous,DS6,Unsafe send() in the require() Condition,Denial of Services,Li2024 Table 2
+manticore,0.3.7,DS6,Unsafe send() in the require() Condition,Denial of Services,Li2024 Table 2
+mythril,0.23.15,DS6,Unsafe send() in the require() Condition,Denial of Services,Li2024 Table 2
+securify2,2.0,RE1,Reentrancy Vulnerability with Negative Events,Reentrancy,Li2024 Table 2
+slither,0.9.3,RE1,Reentrancy Vulnerability with Negative Events,Reentrancy,Li2024 Table 2
+csa,anonymous,RE1,Reentrancy Vulnerability with Negative Events,Reentrancy,Li2024 Table 2
+securify2,2.0,RE2,Reentrancy Vulnerability with Transfer,Reentrancy,Li2024 Table 2
+slither,0.9.3,RE2,Reentrancy Vulnerability with Transfer,Reentrancy,Li2024 Table 2
+smartcheck,2.0,RE2,Reentrancy Vulnerability with Transfer,Reentrancy,Li2024 Table 2
+csa,anonymous,RE2,Reentrancy Vulnerability with Transfer,Reentrancy,Li2024 Table 2
+manticore,0.3.7,RE2,Reentrancy Vulnerability with Transfer,Reentrancy,Li2024 Table 2
+mythril,0.23.15,RE2,Reentrancy Vulnerability with Transfer,Reentrancy,Li2024 Table 2
+osiris,d1ecc37,RE2,Reentrancy Vulnerability with Transfer,Reentrancy,Li2024 Table 2
+oyente,0.2.7,RE2,Reentrancy Vulnerability with Transfer,Reentrancy,Li2024 Table 2
+securify2,2.0,RE3,Reentrancy Vulnerability with Same Effect,Reentrancy,Li2024 Table 2
+slither,0.9.3,RE3,Reentrancy Vulnerability with Same Effect,Reentrancy,Li2024 Table 2
+csa,anonymous,RE3,Reentrancy Vulnerability with Same Effect,Reentrancy,Li2024 Table 2
+securify2,2.0,RE4,Reentrancy Vulnerability with Token Transfer,Reentrancy,Li2024 Table 2
+slither,0.9.3,RE4,Reentrancy Vulnerability with Token Transfer,Reentrancy,Li2024 Table 2
+csa,anonymous,RE4,Reentrancy Vulnerability with Token Transfer,Reentrancy,Li2024 Table 2
+manticore,0.3.7,RE4,Reentrancy Vulnerability with Token Transfer,Reentrancy,Li2024 Table 2
+mythril,0.23.15,RE4,Reentrancy Vulnerability with Token Transfer,Reentrancy,Li2024 Table 2
+osiris,d1ecc37,RE4,Reentrancy Vulnerability with Token Transfer,Reentrancy,Li2024 Table 2
+oyente,0.2.7,RE4,Reentrancy Vulnerability with Token Transfer,Reentrancy,Li2024 Table 2
+securify2,2.0,RE5,Reentrancy Vulnerability without Token Transfer,Reentrancy,Li2024 Table 2
+slither,0.9.3,RE5,Reentrancy Vulnerability without Token Transfer,Reentrancy,Li2024 Table 2
+csa,anonymous,RE5,Reentrancy Vulnerability without Token Transfer,Reentrancy,Li2024 Table 2
+slither,0.9.3,SM1,Arbitrary Function Jump via Inline Assembly,Storage & Memory,Li2024 Table 2
+slither,0.9.3,SM2,Bytes Variables Risk,Storage & Memory,Li2024 Table 2
+csa,anonymous,SM2,Bytes Variables Risk,Storage & Memory,Li2024 Table 2
+securify2,2.0,SM3,Dangerous Usage of msg.value inside a Loop,Storage & Memory,Li2024 Table 2
+slither,0.9.3,SM3,Dangerous Usage of msg.value inside a Loop,Storage & Memory,Li2024 Table 2
+csa,anonymous,SM3,Dangerous Usage of msg.value inside a Loop,Storage & Memory,Li2024 Table 2
+securify2,2.0,SM4,Error-prone Assembly Usage,Storage & Memory,Li2024 Table 2
+slither,0.9.3,SM4,Error-prone Assembly Usage,Storage & Memory,Li2024 Table 2
+csa,anonymous,SM4,Error-prone Assembly Usage,Storage & Memory,Li2024 Table 2
+manticore,0.3.7,SM4,Error-prone Assembly Usage,Storage & Memory,Li2024 Table 2
+securify2,2.0,SM5,Memory Manipulation,Storage & Memory,Li2024 Table 2
+slither,0.9.3,SM5,Memory Manipulation,Storage & Memory,Li2024 Table 2
+csa,anonymous,SM5,Memory Manipulation,Storage & Memory,Li2024 Table 2
+securify2,2.0,SM6,Modifying Storage Array by Value,Storage & Memory,Li2024 Table 2
+slither,0.9.3,SM6,Modifying Storage Array by Value,Storage & Memory,Li2024 Table 2
+csa,anonymous,SM6,Modifying Storage Array by Value,Storage & Memory,Li2024 Table 2
+securify2,2.0,SM7,Payable Functions Using delegatecall inside a Loop,Storage & Memory,Li2024 Table 2
+slither,0.9.3,SM7,Payable Functions Using delegatecall inside a Loop,Storage & Memory,Li2024 Table 2
+csa,anonymous,SM7,Payable Functions Using delegatecall inside a Loop,Storage & Memory,Li2024 Table 2
+securify2,2.0,SM8,Uninitialized variable,Storage & Memory,Li2024 Table 2
+slither,0.9.3,SM8,Uninitialized variable,Storage & Memory,Li2024 Table 2
+smartcheck,2.0,SM8,Uninitialized variable,Storage & Memory,Li2024 Table 2
+csa,anonymous,SM8,Uninitialized variable,Storage & Memory,Li2024 Table 2

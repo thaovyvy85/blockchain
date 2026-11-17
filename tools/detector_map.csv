@@ -1,0 +1,220 @@
+tool,version,detector,li_type,category,swc,source
+securify2,2.0,Unrestricted_call_to_selfdestruct,unprotected-destruct,Access Control,SWC-106,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Missing_Input_Validation,Access_Control,Access Control,SWC-102,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Delegatecall_or_callcode_to_unrestricted_address,arbitrary-delegatecall,Access Control,SWC-112,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Possibly_unsafe_usage_of_tx_origin,tx-origin-usage,Access Control,SWC-115,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Unused_Return_Pattern,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,State_variables_default_visibility,function-visibility,Access Control,SWC-108,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Multiplication_after_division,arithmetic-order,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Transaction_Order_Affects_Execution_of_Ether_Transfer,transaction-order-dependency,Block manipulation,SWC-114,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Usage_of_block_timestamp,timestamp,Block manipulation,SWC-116,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Transaction_Order_Affects_Ether_Amount,transaction-order-dependency,Block manipulation,SWC-114,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Transaction_Order_Affects_Ether_Receiver,transaction-order-dependency,Block manipulation,SWC-114,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Unhandled_Exception,error-msg,Code Quality,SWC-110,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,External_Calls_of_Functions,dos-with-failed-call,Denial of Services,SWC-112,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Locked_Ether,ether-locked,Denial of Services,SWC-132,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,External_call_in_loop,uncontrolled-resource-consumption,Denial of Services,SWC-104,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Repeated_Call_to_Untrusted_Contract,uncontrolled-resource-consumption,Denial of Services,SWC-112,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Unrestricted_Ether_Flow,force-send-ether-cause-revert,Denial of Services,SWC-105,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Call_to_Default_Constructor,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Solidity_pragma_directives,Ignore,Ignore,SWC-103,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Taint_Analysis_for_PASS_Project,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,ERC20_Indexed_Pattern,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Right_to_left_override_pattern,Ignore,Ignore,SWC-130,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Incorrect_ERC20_Interface,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Solidity_Naming_Convention,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Shadowed_Builtin,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Shadowed_Local_Variable,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Dangerous_Strict_Equalities,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Unused_State_Variable,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Low_Level_Calls,unchecked-low-level-call,Access Control,SWC-104,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Too_Many_Digit_Literals,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,State_Variable_Shadowing,Ignore,Ignore,SWC-132,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Constable_State_Variables,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Gas_dependent_Reentrancy,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Reentrancy_with_constant_gas,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Benign_Reentrancy,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,No_Ether_Involved_Reentrancy,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,no_ether_involved_reentrancy,reentrancy,Reentrancy,,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Uninitialized_Local_Variables,Ignore,Ignore,SWC-109,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Unrestricted_write_to_storage,memory-manipulation,Storage & Memory,SWC-124,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Uninitialized_State_Variable,uninitialized variable,Storage & Memory,SWC-109,Li2024 DetectionRules_Mapping.xlsx
+securify2,2.0,Assembly_Usage,assembly-usage,Storage & Memory,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,arbitrary-send-erc20,arbitrary-send-erc20,Access Control,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,arbitrary-send-erc20-permit,arbitrary-send-erc20-no-permit,Access Control,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,calls-loop,uncontrolled-resource-consumption,Denial of Services,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,controlled-delegatecall,arbitrary-delegatecall,Access Control,SWC-112,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,external-function,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,function-init-state,function-init-state,Access Control,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,tx-origin,tx-origin-usage,Access Control,SWC-115,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,unchecked-lowlevel,unchecked-low-level-call,Access Control,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,unchecked-transfer,arbitrary-transfer,Access Control,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,unused-return,unused-return,Access Control,SWC-104,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,arbitrary_send,arbitrary_send,Access Control,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,divide-before-multiply,arithmetic-order,Arithmetic,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,enum-conversion,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,events-maths,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,incorrect-equality,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,incorrect-shift,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,incorrect-unary,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,timestamp,timestamp,Block manipulation,SWC-116,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,weak-prng,prng,Block manipulation,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,pragma,different-pragma,Code Quality,SWC-103,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,solc-version,version-only,Code Quality,SWC-103,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,arbitrary-send-eth,force-send-ether-cause-revert,Denial of Services,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,delegatecall-loop,uncontrolled-resource-consumption,Denial of Services,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,locked-ether,ether-locked,Denial of Services,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,suicidal,unprotected-destruct,Access Control,SWC-106,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,unchecked-send,send-in-contract,Denial of Services,SWC-105,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,missing-zero-check,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,assert-state-change,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,boolean-cst,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,boolean-equal,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,codex,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,constant-function-asm,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,constant-function-state,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,costly-loop,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,cyclomatic-complexity,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,dead-code,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,deprecated-standards,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,domain-separator-collision,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,erc20-indexed,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,erc20-interface,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,erc721-interface,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,events-access,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,low-level-calls,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,msg-value-loop,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,protected-vars,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,redundant-statements,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,too-many-digits,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,unprotected-upgrade,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,incorrect-modifier,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,mapping-deletion,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,missing-inheritance,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,multiple-constructors,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,name-reused,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,naming-convention,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,reused-constructor,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,rtlo,Ignore,Ignore,SWC-130,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,shadowing-builtin,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,shadowing-local,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,similar-names,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,tautology,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,unimplemented-functions,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,unused-state,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,void-cst,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,write-after-write,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,abiencoderv2-array,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,array-by-reference,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,constable-states,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,immutable-states,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,public-mappings-nested,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,shadowing-abstract,Ignore,Ignore,SWC-119,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,shadowing-state,Ignore,Ignore,SWC-119,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,uninitialized-local,Ignore,Ignore,SWC-109,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,var-read-using-this,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,variable-scope,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,uninitialized-fptr-cst,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,uninitialized-state,Ignore,Ignore,SWC-109,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,backdoor,Ignore,Ignore,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,reentrancy-benign,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,reentrancy-eth,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,reentrancy-events,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,reentrancy-no-eth,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,reentrancy-unlimited-gas,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,assembly,assembly-usage,Storage & Memory,UN,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,controlled-array-length,Array length manipulation,Storage & Memory,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,storage-array,memory-manipulation,Storage & Memory,,Li2024 DetectionRules_Mapping.xlsx
+slither,0.9.3,uninitialized-storage,memory-manipulation,Storage & Memory,SWC-109,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_OVERPOWERED_ROLE,arbitrary-permit,Access Control,SWC-115,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_PRIVATE_MODIFIER_DONT_HIDE_DATA,function-visibility,Access Control,SWC-100,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_TX_ORIGIN,tx-origin-usage,Access Control,SWC-114,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_UNCHECKED_CALL,unchecked-low-level-call,Access Control,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_VISIBILITY,function-visibility,Access Control,SWC-115,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_SEND,unchecked-low-level-calls,Access Control,SWC-104,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_DIV_MUL,arithmetic-order,Arithmetic,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_EXACT_TIME,timestamp,Block manipulation,SWC-116,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_INCORRECT_BLOCKHASH,timestamp,Block manipulation,SWC-116,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_VAR,unused-vars,Code Quality,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_EXTRA_GAS_IN_LOOPS,uncontrolled-resource-consumption,Denial of Services,SWC-128,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_GAS_LIMIT_IN_LOOPS,hardcode-gas-amount,Denial of Services,SWC-128,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_TRANSFER_IN_LOOP,send-in-contract,Denial of Services,SWC-132,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_VAR_IN_LOOP_FOR,uncontrolled-resource-consumption,Denial of Services,SWC-128,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_MSGVALUE_EQUALS_ZERO,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_SAFEMATH,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_UINT_CANT_BE_NEGATIVE,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_FUNCTIONS_RETURNS_TYPE_AND_NO_RETURN,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_PRAGMAS_VERSION,Ignore,Ignore,SWC-103,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_ADDRESS_HARDCODED,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_BALANCE_EQUALITY,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_DEPRECATED_CONSTRUCTIONS,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_ERC20_APPROVE,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_ERC20_FUNCTIONS_ALWAYS_RETURN_FALSE,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_ERC20_TRANSFER_SHOULD_THROW,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_LOCKED_MONEY,Ignore,Ignore,SWC-132,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_REDUNDANT_FALLBACK_REJECT,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_REVERT_REQUIRE,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_SHOULD_NOT_BE_PURE,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_SHOULD_NOT_BE_VIEW,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_SHOULD_RETURN_STRUCT,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_UPGRADE_TO_050,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_WRONG_SIGNATURE,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_CALL_WITHOUT_DATA,Ignore,Ignore,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_ARRAY_LENGTH_MANIPULATION,Array length manipulation,Storage & Memory,SWC-124,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_BYTE_ARRAY_INSTEAD_BYTES,bytes-variables-risk,Storage & Memory,SWC-124,Li2024 DetectionRules_Mapping.xlsx
+smartcheck,2.0,SOLIDITY_USING_INLINE_ASSEMBLY,assembly-usage,Storage & Memory,UN,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Potentially_reading_uninitialized_memory_at_instruction,memory manipulation,Storage & Memory,SWC-109,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Potentially_reading_uninitialized_storage,memory manipulation,Storage & Memory,SWC-109,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Potential_reentrancy_vulnerability,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Reentrancy_multi-million_ether_bug,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,INVALID_instruction,Ignore,Ignore,UN,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Reachable_ether_leak_to_sender,send-in-contract,Denial of Services,UN,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Reachable_ether_leak_to_sender_via_argument,send-in-contract,Denial of Services,UN,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Warning_BLOCKHASH_instruction_used,prng,Block manipulation,SWC-116,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Warning_NUMBER_instruction_used,timestamp,Block manipulation,SWC-116,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Warning_TIMESTAMP_instruction_used,timestamp,Block manipulation,SWC-116,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Unsigned_integer_overflow_at_ADD_instruction,integer-overflow-underflow,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Unsigned_integer_overflow_at_MUL_instruction,integer-overflow-underflow,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Unsigned_integer_overflow_at_SUB_instruction,integer-overflow-underflow,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Delegatecall_to_user_controlled_address,arbitrary-delegatecall,Access Control,SWC-112,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Delegatecall_to_user_controlled_function,arbitrary-delegatecall,Access Control,SWC-112,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Reachable_external_call_to_sender,low-level-call,Access Control,SWC-104,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Reachable_external_call_to_sender_via_argument,low-level-call,Access Control,SWC-104,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Reachable_SELFDESTRUCT,unprotected-destruct,Access Control,SWC-106,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Returned_value_at_CALL_instruction_is_not_used,low-level-call,Access Control,SWC-104,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Returned_value_at_CALL_instruction_is_not_used,low-level-call,Access Control,SWC-104,Li2024 DetectionRules_Mapping.xlsx
+manticore,0.3.7,Warning_ORIGIN_instruction_used,tx-origin-usage,Access Control,SWC-115,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,write_to_an_arbitrary_storage_location_swc_124,memory manipulation,Storage & Memory,SWC-124,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,external_call_to_user_supplied_address_swc_107,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,state_access_after_external_call_swc_107,reentrancy,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,exception_state_swc_110,Ignore,Ignore,SWC-110,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,Ether_send,send-in-contract,Denial of Services,UN,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,multiple_calls_in_a_single_transaction_swc_113,dos-with-failed-call,Denial of Services,SWC-113,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,dependence_on_predictable_environment_variable_swc_120,prng,Block manipulation,SWC-120,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,dependence_on_predictable_environment_variable_swc_116,timestamp,Block manipulation,SWC-116,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,Transaction_order_dependence,transaction-order-dependency,Block manipulation,UN,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,integer_arithmetic_bugs_swc_101,integer-overflow-underflow,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,Call_data_forwarded_with_delegatecall(),arbitrary-delegatecall,Access Control,SWC-112,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,unprotected_selfdestruct_swc_106,unprotected-destruct,Access Control,SWC-106,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,message_call_to_external_contract,call-inject,Access Control,UN,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,unchecked_return_value_from_external_call_swc_104,unchecked-low-level-call,Access Control,SWC-104,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,delegatecall_to_user_supplied_address_swc_112,arbitrary-delegatecall,Access Control,SWC-112,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,dependence_on_tx_origin_swc_115,tx-origin-usage,Access Control,SWC-115,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,unprotected_ether_withdrawal_swc_105,unprotected-ether-withdrawal,Access Control,SWC-105,Li2024 DetectionRules_Mapping.xlsx
+mythril,0.23.15,jump_to_an_arbitrary_instruction_swc_127,call-inject,Access Control,SWC-127,Li2024 DetectionRules_Mapping.xlsx
+osiris,d1ecc37,division_bugs,arithmetic-order,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+osiris,d1ecc37,overflow_bugs,integer-overflow-underflow,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+osiris,d1ecc37,signedness_bugs,signed-integer-array,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+osiris,d1ecc37,truncation_bugs,Ignore,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+osiris,d1ecc37,underflow_bugs,integer-overflow-underflow,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+osiris,d1ecc37,concurrency_bug,transaction-order-dependency,Block manipulation,SWC-114,Li2024 DetectionRules_Mapping.xlsx
+osiris,d1ecc37,time_dependency_bug,timestamp,Block manipulation,SWC-116,Li2024 DetectionRules_Mapping.xlsx
+osiris,d1ecc37,callstack_bug,Ignore,Denial of Services,UN,Li2024 DetectionRules_Mapping.xlsx
+osiris,d1ecc37,reentrancy_bug,reentrancy-with-eth-transfer,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+oyente,0.2.7,Callstack_Depth_Attack_Vulnerability,Ignore,Denial of Services,UN,Li2024 DetectionRules_Mapping.xlsx
+oyente,0.2.7,Integer_Overflow,integer-overflow-underflow,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+oyente,0.2.7,Integer_Underflow,integer-overflow-underflow,Arithmetic,SWC-101,Li2024 DetectionRules_Mapping.xlsx
+oyente,0.2.7,Parity_Multisig_Bug_2,unprotected-destruct,Access Control,SWC-106,Li2024 DetectionRules_Mapping.xlsx
+oyente,0.2.7,Re-Entrancy_Vulnerability,reentrancy-with-eth-transfer,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
+oyente,0.2.7,Timestamp_Dependency,timestamp,Block manipulation,SWC-116,Li2024 DetectionRules_Mapping.xlsx
+oyente,0.2.7,Transaction_Ordering_Dependence_TOD,transaction-order-dependency,Block manipulation,SWC-114,Li2024 DetectionRules_Mapping.xlsx

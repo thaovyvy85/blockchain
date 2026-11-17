@@ -1,9 +1,12 @@
 """Step 5 - Taxonomy mapping (RQ1).
 
-Input : tools/detector_map.csv
-        columns: tool,version,detector,type_id,type_name,category
-        one row per (detector -> taxonomy type); a detector mapped to several
-        types has several rows; a detector mapped to none has type_id empty.
+Inputs: tools/type_support.csv   tool,version,type_id,type_name,category,source
+          one row per (tool version, supported taxonomy type). 2024 rows come from
+          Li et al. 2024 Table 2 (data/reference_li2024/taxonomy45_support.csv);
+          2026 rows = 2024 rows + types of new detectors - types of removed detectors.
+        tools/detector_map.csv   tool,version,detector,li_type,category,swc,source
+          detector -> Li et al.'s rule type and category (DetectionRules_Mapping.xlsx);
+          used to pick the Reentrancy detectors in metrics.py.
 Output: results/final/coverage.csv  (tool,version,supported,coverage,types)
         results/final/coverage_delta.csv (tool,v_old,v_new,delta,gained,lost)
 
@@ -22,16 +25,25 @@ EXPECTED_2024 = {  # Li et al., FSE 2024, RQ1
     ("smartcheck", "2.0"): 14,
 }
 # Slither 0.9.3 is reported to miss these two types in [1]
-SLITHER_2024_MISSING = {"integer overflow/underflow", "transaction order dependence"}
+SLITHER_2024_MISSING = {"integer overflow/underflow", "transaction order dependency"}
 
 ROOT = Path(__file__).resolve().parent.parent
 MAP_CSV = ROOT / "tools" / "detector_map.csv"
+SUPPORT_CSV = ROOT / "tools" / "type_support.csv"
 OUT_DIR = ROOT / "results" / "final"
 
 
-def load_map(path=MAP_CSV):
+def _read(path):
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+def load_map(path=MAP_CSV):
+    return _read(path)
+
+
+def load_support(path=SUPPORT_CSV):
+    return _read(path)
 
 
 def supported_types(rows):
@@ -82,7 +94,7 @@ def check_baseline(sup, names):
 
 
 def main():
-    rows = load_map()
+    rows = load_support()
     sup = supported_types(rows)
     names = type_names(rows)
     OUT_DIR.mkdir(parents=True, exist_ok=True)

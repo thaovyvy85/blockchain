@@ -153,3 +153,16 @@ def test_reentrancy_detectors():
             {"tool": "Slither", "version": "0.9.3", "detector": "tx-origin", "type_id": "T02",
              "type_name": "tx.origin", "category": "Access Control"}]
     assert mt.reentrancy_detectors(rows) == {("slither", "0.9.3"): {"reentrancy-eth"}}
+
+
+def test_real_type_support_reproduces_li2024():
+    rows = mt.load_support()
+    sup = mt.supported_types(rows)
+    assert mt.check_baseline(sup, mt.type_names(rows)) == []
+    assert len({r["type_id"] for r in rows}) <= 45
+
+
+def test_real_detector_map_reentrancy():
+    reent = mt.reentrancy_detectors(mt.load_map())
+    assert {"reentrancy-eth", "reentrancy-no-eth"} <= reent[("slither", "0.9.3")]
+    assert ("mythril", "0.23.15") in reent

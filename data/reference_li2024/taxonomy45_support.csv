@@ -1,0 +1,46 @@
+type_id,category,type_name,in_benchmark,securify2,slither,smartcheck,csa,manticore,mythril,osiris,oyente
+AC1,Access Control,Arbitrary `from` in transferFrom() without msg.sender Check,1,0,1,0,1,0,0,0,0
+AC2,Access Control,Call to Arbitrary Addresses with Unchecked Calldata,1,0,1,0,1,0,0,0,0
+AC3,Access Control,Caller Not Checked,1,1,1,0,1,0,0,0,0
+AC4,Access Control,Logic Contract Could be Destructed,0,0,1,0,1,0,0,0,0
+AC5,Access Control,Dangerous Immediate Initialization of State Variables,1,0,1,0,1,0,0,0,0
+AC6,Access Control,Dangerous Usage of tx.origin,1,1,1,0,1,0,1,0,0
+AC7,Access Control,Default Function Visibility,1,0,1,0,1,0,1,0,0
+AC8,Access Control,Initializing Method without Permission Check,1,1,1,0,1,0,0,0,0
+AC9,Access Control,Method permit() Used for Arbitrary `from` in transferFrom(),1,1,1,0,1,0,0,0,0
+AC10,Access Control,Missing msg.sender Check for transferFrom(),1,1,1,0,1,0,0,0,0
+AC11,Access Control,Missing Input Validation (Call Inject),1,1,1,0,1,0,1,0,0
+AC12,Access Control,Sending Ether to Arbitrary Destinations,1,1,1,0,1,0,1,0,0
+AC13,Access Control,Unprotected Contract Destruction,1,1,1,1,1,1,1,1,1
+AC14,Access Control,Unprotected Ether Withdrawal,1,1,1,1,1,1,1,0,0
+AC15,Access Control,Unsafe Delegatecall,1,1,1,1,1,1,1,0,0
+AC16,Access Control,Unused Return Value,1,1,1,1,1,1,1,0,0
+AC17,Access Control,Usage of Public Mint or Burn,1,1,1,1,1,0,0,0,0
+AC18,Access Control,Write to Arbitrary Storage Location,1,1,1,1,1,0,1,0,0
+AR1,Arithmetic,Inappropriate Integer Division before Multiplication,1,1,1,0,1,0,1,1,0
+AR2,Arithmetic,Integer Overflow/Underflow,1,1,0,1,1,1,1,1,1
+AR3,Arithmetic,Unsafe Array Length Assignment,1,1,1,1,1,0,0,0,0
+BM1,Block Manipulation,Dangerous Usage of block.timestamp,1,1,1,0,1,1,1,1,1
+BM2,Block Manipulation,Transaction Order Dependency,1,1,0,1,1,0,1,1,1
+BM3,Block Manipulation,Weak PRNG (Pseudorandom Number Generator),1,1,1,1,1,1,0,0,0
+CR1,Cryptographic,Lack of Proper Signature Verification,1,1,1,0,1,0,0,0,0
+CR2,Cryptographic,Signature Malleability,1,0,1,0,1,0,0,0,0
+DS1,Denial of Services,transfer() and send() with Hardcoded Gas Amount,1,1,1,1,1,0,0,0,0
+DS2,Denial of Services,Contract Could Lock Ether,1,1,1,0,1,0,0,0,0
+DS3,Denial of Services,DoS with Block Gas Limit,1,1,1,0,1,0,0,0,0
+DS4,Denial of Services,DoS With Failed Call,1,1,1,0,1,0,1,1,1
+DS5,Denial of Services,Force Sending Ether with this.balance Check,1,1,1,0,1,0,0,0,0
+DS6,Denial of Services,Unsafe send() in the require() Condition,1,1,1,1,1,1,1,0,0
+RE1,Reentrancy,Reentrancy Vulnerability with Negative Events,1,1,1,0,1,0,0,0,0
+RE2,Reentrancy,Reentrancy Vulnerability with Transfer,1,1,1,1,1,1,1,1,1
+RE3,Reentrancy,Reentrancy Vulnerability with Same Effect,1,1,1,0,1,0,0,0,0
+RE4,Reentrancy,Reentrancy Vulnerability with Token Transfer,1,1,1,0,1,1,1,1,1
+RE5,Reentrancy,Reentrancy Vulnerability without Token Transfer,1,1,1,0,1,0,0,0,0
+SM1,Storage & Memory,Arbitrary Function Jump via Inline Assembly,0,0,1,0,0,0,0,0,0
+SM2,Storage & Memory,Bytes Variables Risk,0,0,1,0,1,0,0,0,0
+SM3,Storage & Memory,Dangerous Usage of msg.value inside a Loop,0,1,1,0,1,0,0,0,0
+SM4,Storage & Memory,Error-prone Assembly Usage,1,1,1,0,1,1,0,0,0
+SM5,Storage & Memory,Memory Manipulation,1,1,1,0,1,0,0,0,0
+SM6,Storage & Memory,Modifying Storage Array by Value,0,1,1,0,1,0,0,0,0
+SM7,Storage & Memory,Payable Functions Using delegatecall inside a Loop,1,1,1,0,1,0,0,0,0
+SM8,Storage & Memory,Uninitialized variable,1,1,1,1,1,0,0,0,0
