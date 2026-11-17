@@ -1,7 +1,7 @@
 tool,version,smartbugs_id,image,digest
-slither,0.9.3,slither-0.9.3,smartbugs/slither:0.9.3,
-slither,0.11.6,slither-0.11.6,smartbugs/slither:0.11.6,
-mythril,0.23.15,mythril-0.23.15,smartbugs/mythril:0.23.15,
-mythril,0.24.8,mythril-0.24.8,smartbugs/mythril:0.24.8,
-smartcheck,2.0,smartcheck,smartbugs/smartcheck,
-aderyn,0.6.8,aderyn-0.6.8,smartbugs/aderyn:0.6.8,
+slither,0.9.3,slither-0.9.3,smartbugs/slither:0.9.3,sha256:1ff89408ff0415044e894e6850d3ee819f9c84fb10ce743fe66e5565b85c4d7a
+slither,0.11.6,slither-0.11.6,smartbugs/slither:0.11.6,sha256:3df09b621990d22e529f1b2ef221e856e0826c0214c0241182f44fa56a100747
+mythril,0.23.15,mythril-0.23.15,smartbugs/mythril:0.23.15,sha256:f56587d2f700b64faa6cbaac9674ec742764bdd00832a9ad2486587dde02f667
+mythril,0.24.8,mythril-0.24.8,smartbugs/mythril:0.24.8,sha256:c55b76c03ac5a59942e145cf656106c0aecc5aebcfc68f91edc0122e41745a1a
+smartcheck,2.0,smartcheck,smartbugs/smartcheck,sha256:3d1e348d7e8e34a9eb59cc70cd7a8020f706c44080272e2fd92ae4ebd9b58b34
+aderyn,0.6.8,aderyn-0.6.8,smartbugs/aderyn:0.6.8,sha256:86d47a5c963c587fdd680eb0ccafa99a605d9aa345f7ae04691ae80b34bae6d8
