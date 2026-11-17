@@ -117,12 +117,23 @@ def available_solc():
     return _versions_in(online) | _versions_in(installed)
 
 
+def artifacts_dir():
+    """Where solc-select keeps its compilers. solc-select 1.2.0 uses $VIRTUAL_ENV/.solc-select
+    when a virtualenv is active and ~/.solc-select otherwise, so ask it instead of guessing."""
+    try:
+        from solc_select.constants import ARTIFACTS_DIR
+        return Path(ARTIFACTS_DIR)
+    except ImportError:
+        return Path.home() / ".solc-select" / "artifacts"
+
+
 def solc_binary(version):
-    path = Path.home() / ".solc-select" / "artifacts" / f"solc-{version}" / f"solc-{version}"
+    path = artifacts_dir() / f"solc-{version}" / f"solc-{version}"
     if not path.exists():
         r = subprocess.run(_solc_select() + ["install", version], capture_output=True, text=True)
         if not path.exists():
-            raise SystemExit(f"cannot install solc {version}: {r.stdout}{r.stderr}")
+            raise SystemExit(f"solc {version} not found at {path} after `solc-select install`:\n"
+                             f"{r.stdout}{r.stderr}")
     return str(path)
 
 
