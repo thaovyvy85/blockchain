@@ -121,6 +121,11 @@ def test_slither_failure_is_an_error_not_a_fallback(tmp_path, monkeypatch):
         _build(tmp_path, monkeypatch, {}, indexer=boom)
 
 
+def test_file_without_functions_is_an_error(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit, match="no functions"):
+        _build(tmp_path, monkeypatch, {}, indexer=lambda sol, solc: [])
+
+
 def test_csv_is_byte_stable(tmp_path):
     rows = [("b.sol", "C", "f", 1, 2), ("a.sol", "C", "g", 3, 4)]
     p1, p2 = tmp_path / "1.csv", tmp_path / "2.csv"

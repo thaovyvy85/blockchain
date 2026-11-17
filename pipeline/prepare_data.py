@@ -142,17 +142,17 @@ def index_functions(sol_path, solc_path):
     """[(contract, function, start_line, end_line)] for every function/modifier declared in the file."""
     from slither import Slither
     sl = Slither(str(sol_path), solc=solc_path)
-    target = Path(sol_path).resolve()
+    # Compare file *names*: the dataset has no imports (SmartBugs analyses single files), and the
+    # form of `filename.absolute` differs between platforms/solc versions (with solc 0.4.9 on Linux
+    # a path comparison dropped every function of parity_wallet_bug_1.sol without any error).
+    target = Path(sol_path).name
     rows = []
     for c in sl.contracts:
         for f in c.functions_and_modifiers_declared:
             sm = f.source_mapping
             if not sm.lines or getattr(f, "is_constructor_variables", False):
                 continue
-            try:
-                if Path(sm.filename.absolute).resolve() != target:
-                    continue
-            except OSError:
+            if Path(str(sm.filename.absolute).replace("\\", "/")).name != target:
                 continue
             if f.is_constructor:
                 name = "constructor"
@@ -202,6 +202,8 @@ def build(curated, available, get_solc=solc_binary, indexer=index_functions, log
             funcs = indexer(sol, get_solc(version))
         except Exception as e:                      # ground truth must not rest on a fallback
             raise SystemExit(f"{rel}: Slither could not load the file with solc {version}: {e}")
+        if not funcs:                               # never write a file without functions silently
+            raise SystemExit(f"{rel}: Slither returned no functions with solc {version}")
         functions += [(rel, *f) for f in funcs]
 
         for ann in label_by_file.get(rel, {}).get("vulnerabilities", []):
