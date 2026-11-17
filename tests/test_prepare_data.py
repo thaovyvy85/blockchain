@@ -50,6 +50,19 @@ def test_installed_versions_must_be_in_the_set():
     assert pd._versions_in("0.4.26 (current, set by /x)\n0.5.17\nnot a version\n") == {"0.4.26", "0.5.17"}
 
 
+def test_solc_binary_uses_the_solc_select_directory(tmp_path, monkeypatch):
+    # with an active virtualenv solc-select stores compilers in $VIRTUAL_ENV/.solc-select,
+    # not in ~/.solc-select; the path must come from solc-select itself
+    exe = tmp_path / "solc-0.4.26" / "solc-0.4.26"
+    exe.parent.mkdir()
+    exe.write_bytes(b"")
+    monkeypatch.setattr(pd, "artifacts_dir", lambda: tmp_path)
+    assert pd.solc_binary("0.4.26") == str(exe)
+    with pytest.raises(SystemExit, match="not found"):
+        monkeypatch.setattr(pd, "_solc_select", lambda: [sys.executable, "-c", "pass"])
+        pd.solc_binary("0.4.9")
+
+
 def test_locate_innermost_function():
     fns = [("C", "outer", 1, 30), ("C", "inner", 10, 15)]
     assert pd.locate(fns, 12) == ("C", "inner")
