@@ -200,7 +200,7 @@ Every ref must be cited in text and vice versa; drop [5]/[6]/[12] if uncited. (N
 - **Result parsing** (`pipeline/parse_results.py`): converts the raw tool outputs into `results/findings.csv` (each finding with file, contract, function, line, detector) and `results/status.csv` (each task as success, timeout, out_of_memory, compile_fail or other_error, with run time and a crash flag); duplicate findings are removed.
 - **Comparison with the paper** (`pipeline/compare.py`): computes the 2026 − 2024 difference for every tool and metric, checks our 2024 results against Li et al. [1] (coverage equal, success rate ±10 pp, time 0.5×–2×) and draws three charts.
 - **Hashing** (`pipeline/hash_results.py`): SHA-256 of every final result file and `manifest.json` (file, sha256, label, uri) for on-chain registration.
-- **Report text:** step cards for the Week 4 report in `docs/week4/step3-4_spec.md`.
+- **Report text:** step cards for the Week 4 report (Section 1.2) in `docs/week4/step3-4_spec.md` (Steps 3–4) and `docs/week4/step7-8_spec.md` (Steps 7–8).
 
 **Results**
 - Unit tests: 17 new tests, all passing (33/33 together with the existing tests).
