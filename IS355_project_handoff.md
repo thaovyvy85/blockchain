@@ -200,7 +200,8 @@ Every ref must be cited in text and vice versa; drop [5]/[6]/[12] if uncited. (N
 - **Result parsing** (`pipeline/parse_results.py`): converts the raw tool outputs into `results/findings.csv` (each finding with file, contract, function, line, detector) and `results/status.csv` (each task as success, timeout, out_of_memory, compile_fail or other_error, with run time and a crash flag); duplicate findings are removed.
 - **Comparison with the paper** (`pipeline/compare.py`): computes the 2026 − 2024 difference for every tool and metric, checks our 2024 results against Li et al. [1] (coverage equal, success rate ±10 pp, time 0.5×–2×) and draws three charts.
 - **Hashing** (`pipeline/hash_results.py`): SHA-256 of every final result file and `manifest.json` (file, sha256, label, uri) for on-chain registration.
-- **Report text:** step cards for the Week 4 report in `docs/week4/step3-4_spec.md`.
+- **Gas pilot** (`scripts/pilot_gas.py`): deploys `ResultRegistry.vy` on a local Anvil chain, measures the gas of `register` for three label/URI lengths (10 calls each) and checks the rejected calls; output `results/pilot/gas_register.csv`.
+- **Report text:** step cards for the Week 4 report (Section 1.2) in `docs/week4/step3-4_spec.md` (Steps 3–4) and `docs/week4/step7-8_spec.md` (Steps 7–8); Section 2.4 (number of runs, justification, compute time and Sepolia budget) in `docs/week4/section2-4.md`; pilot appendix in `docs/week4/pilot_results.md`.
 
 **Results**
 - Unit tests: 17 new tests, all passing (33/33 together with the existing tests).
@@ -208,4 +209,6 @@ Every ref must be cited in text and vice versa; drop [5]/[6]/[12] if uncited. (N
   - Slither 0.9.3 analysed **31/31** files.
   - Slither 0.11.6 analysed **29/31** files; it crashed (`AssertionError`) on `reentrancy_bonus.sol` and `reentrancy_cross_function.sol` at the Solidity 0.4.x statement `(bool success, ) = recipient.call.value(x)("")`.
   - The newer Slither is therefore less robust than the 2024 version on legacy Solidity code.
-- Not yet piloted: Mythril, SmartCheck, Aderyn.
+- Measured time per task in this pilot: Slither 0.9.3 2.94 s on average, Slither 0.11.6 2.14 s, about 6–8 times faster than the 16.6 s per contract in [1]. These measurements replace the paper-based estimate for Slither in Section 2.4. Mythril, SmartCheck and Aderyn were not part of this pilot.
+- Gas pilot on Anvil (18/11/2026, Anvil 1.9.0, Vyper 0.4.3): `register` costs 166,247 / 234,320 / 257,601 gas for label/URI lengths 10/20, 30/100 and 64/128 characters, and the first registration costs 17,104 more. Deployment costs 341,817 gas. Measured gas is 98–99% of the estimate from the EVM gas schedule. Duplicate hash, empty hash and a non-owner caller all revert with the expected message. With these figures the Sepolia budget is about 10.5 M gas, i.e. 0.021–0.21 SepoliaETH at 2–20 gwei.
+- Point for the group: WSL2 on the pilot machine has 7 GB RAM, so 4 parallel tasks with a 4 GB limit each do not fit. Before M2, either raise the WSL2 memory or use 2 tasks with 3 GB each.

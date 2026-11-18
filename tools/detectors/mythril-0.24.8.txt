@@ -1,0 +1,22 @@
+# tool version: mythril-0.24.8
+# image: smartbugs/mythril:0.24.8 (sha256:c55b76c03ac5a59942e145cf656106c0aecc5aebcfc68f91edc0122e41745a1a)
+# command: myth list-detectors
+# generated: 2026-11-18
+# columns: module: description
+AccidentallyKillable: Contract can be accidentally killed by anyone
+ArbitraryJump: Caller can redirect execution to arbitrary bytecode locations
+ArbitraryStorage: Caller can write to arbitrary storage locations
+ArbitraryDelegateCall: Delegatecall to a user-specified address
+EtherThief: Any sender can withdraw ETH from the contract account
+Exceptions: Assertion violation
+ExternalCalls: External call to another contract
+IntegerArithmetics: Integer overflow or underflow
+MultipleSends: Multiple external calls in the same transaction
+PredictableVariables: Control flow depends on a predictable environment variable
+RequirementsViolation: Requirement Violation
+StateChangeAfterCall: State change after an external call
+TransactionOrderDependence: Transaction Order Dependence
+TxOrigin: Control flow depends on tx.origin
+UncheckedRetval: Return value of an external call is not checked
+UnexpectedEther: Unexpected Ether Balance
+UserAssertions: A user-defined assertion has been triggered

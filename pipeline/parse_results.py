@@ -22,7 +22,8 @@ Rules
   crash   = "yes" if result.log holds a Python traceback / Rust panic / segfault
                             success
   tool_timeout = "yes" for a successful Mythril task that ran >= 80% of the timeout
-            (SmartBugs gives Mythril --execution-timeout = 80% of the task timeout)
+            (SmartBugs gives Mythril --execution-timeout = 80% of the task timeout for mythril-0.23.15,
+            90% for mythril-0.24.8; the 80% threshold is used for both)
   findings are kept only for status = success; exact duplicates are removed
   function: Mythril signature "withdraw(uint256)" -> "withdraw"; missing -> looked up by line;
             line outside every function -> "<none>" (same convention as metrics.py)
@@ -51,6 +52,10 @@ COMPILE = re.compile(
     r"|Compilation failed|compilation error",
     re.IGNORECASE | re.MULTILINE,
 )
+# The tool itself cannot handle the input although solc succeeded. SmartBugs records these in `errors`
+# (not `fails`), exit code 1, no findings: Aderyn 0.6.8 on Solidity 0.4.x (observed in the pilot of 18/11:
+# 18 of 143 files) says "unsupported AST: ..." or "solc too old for aderyn ...".
+TOOL_UNSUPPORTED = re.compile(r"unsupported AST|solc too old for aderyn", re.IGNORECASE)
 CRASH = re.compile(r"Traceback \(most recent call last\)|panicked at|Segmentation fault")
 FINDING_FIELDS = ["tool", "version", "run", "file", "contract", "function", "line", "detector"]
 STATUS_FIELDS = ["tool", "version", "run", "file", "status", "time_s", "exit_code", "tool_timeout",
@@ -179,6 +184,8 @@ def classify(log, rep, log_text, timeout_s=TIMEOUT_S):
         any(COMPILE.search(m) for m in fails + errors) or COMPILE.search(log_text or "")
     ):
         status = "compile_fail"
+    elif not rep.get("findings") and any(TOOL_UNSUPPORTED.search(m) for m in errors):
+        status = "other_error"   # tool cannot read this input (not a solc error)
     elif fails:
         status = "other_error"   # includes tool crashes (e.g. Python traceback in result.log)
     else:
