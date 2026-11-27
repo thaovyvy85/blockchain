@@ -1,4 +1,4 @@
-.PHONY: setup data run metrics register verify all
+.PHONY: setup data run metrics config-hash merkle register verify all
 
 setup:
 	python -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -16,6 +16,14 @@ metrics:
 	python pipeline/metrics.py
 	python pipeline/compare.py
 	python pipeline/hash_results.py
+
+# At M2, before the registered run: print the hash to register with label IS355-config-m2 (H9).
+config-hash:
+	python pipeline/config_hash.py
+
+# After the registered run: Merkle root of all task logs (H8). Usage: make merkle [LOGS=results/raw]
+merkle:
+	python pipeline/merkle.py root --raw $(or $(LOGS),results/raw)
 
 register:
 	ape run scripts/deploy.py
