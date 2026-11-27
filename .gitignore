@@ -1,6 +1,9 @@
 .env
 results/raw/*
 !results/raw/.gitkeep
+# Week 5 results kit: long-format raw files (one row per observation) are committed;
+# the SmartBugs task folders (results/raw/<tool>/<run>/...) stay ignored and go to the GitHub release
+!results/raw/T*_*.csv
 .venv/
 __pycache__/
 .build/

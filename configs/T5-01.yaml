@@ -1,0 +1,31 @@
+# One config per scenario (Week 5 Results Kit). It restates the plan registered in Week 4 and frozen at M2:
+# tag m2-config-freeze (commit ad5fd58), configuration hash 0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051
+# (results/final/config_m2.json; tool versions and digests: tools/tool_versions.csv; hypotheses: docs/test-plan.md).
+# This file was written after the tag and is not part of the hash; any value that differs from the frozen
+# configuration must be listed in results/DEVIATIONS.md.
+scenario_id: T5-01
+title: Gas of register by input size (storage design)
+hypothesis: H7
+frozen_at: m2-config-freeze
+frozen_commit: ad5fd58
+config_hash: '0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051'
+contract: ResultRegistry
+network: anvil
+configs:
+  small:
+  - 10
+  - 20
+  typical:
+  - 30
+  - 100
+  max:
+  - 64
+  - 128
+calls_per_config: 10
+estimate_written_before_measuring:
+- 170148
+- 238035
+- 261007
+raw_files:
+- results/raw/T5-01_gas.csv
+gas_price_gwei_for_cost: 2

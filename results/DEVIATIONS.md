@@ -1,0 +1,18 @@
+# Deviations from the registered Week 4 plan
+
+Every change after milestone M2 (configuration frozen) gets one row, written on the day it happens. Changes are
+allowed; unrecorded changes are not. M2 = tag `m2-config-freeze` (commit `ad5fd58`, 27/11/2026).
+
+| # | Date | Scenario / item | Registered in Week 4 | What we did instead | Why | Effect on conclusions |
+|---|------|-----------------|----------------------|---------------------|-----|-----------------------|
+| 1 | 27/11 | M2 (configuration freeze) | Thu 26/11 | Fri 27/11 | the group started the freeze one day late | none: the configuration hash was registered before any run started |
+| 2 | 27/11 | T1 schedule | M3 on 17/12, M4 on 22/12; one machine, about 113 h | three runs in parallel on three machines (run 1 Nhi, run 2 Trâm Anh, run 3 Nguyên); cut-off 01/12 20:00 | the Week 5 results report is due on 04/12/2026 at 20:00 | time of a run is measured on one machine per run; stability across runs also contains machine differences (speed factor from a Slither 0.9.3 calibration on 31 files) |
+| 3 | 27/11 | T1-06 (reproducibility) | a second full run from a clean clone, repeated in Week 7 | runs 2 and 3 start from clean clones on two other machines | same as above | H5 is judged on runs 1-3 |
+| 4 | 27/11 | T7-01 (robustness, optional) | optional | not done | no time before the deadline | none (optional scenario) |
+| 5 | 27/11 | T7-02 (Aderyn on recent Solidity, optional) | set fixed at M2 | optional; set pinned and hashed before the T7-02 run, at the latest 04/12; dropped if not pinned | selecting self-contained Solidity >= 0.8 files takes time | Aderyn is evaluated on SmartBugs-Curated only if T7-02 is dropped |
+| 6 | 27/11 | Hypothesis margins | H1b/H2b/H2c without margin | H1b non-inferiority with margin 0.15 on coverage; H2b and H2c descriptive | lecturer's feedback of 20/11 | recorded before M2 and inside the configuration hash |
+| 7 | | | | | | |
+
+Add a row here as soon as a registered number of runs, tool version, timeout, parameter or scenario changes (for
+example a Mythril run that does not finish before the cut-off, fewer Sepolia transactions because of faucet limits,
+or a design chosen by the rule of H7).
