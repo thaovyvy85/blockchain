@@ -53,15 +53,16 @@ Mọi máy dùng **cùng** cấu hình: WSL2 10 GB, Mythril P = 2, nhóm công c
    for i in slither:0.11.6 mythril:0.23.15 mythril:0.24.8 smartcheck aderyn:0.6.8; do docker image inspect smartbugs/$i --format '{{.RepoTags}} {{.RepoDigests}}'; done
    ```
    So từng digest với cột `digest` trong `tools/tool_versions.csv`. Nếu lệch thì **dừng và báo Vy**, không chạy.
-7. **Slither 0.9.3 không có sẵn trên Docker Hub.** Image này do Nhi build trước (Dockerfile dùng nền `python:3.10-slim` có thể đổi theo thời gian, nên các máy khác dựng lại sẽ cho image khác). Nhi xuất image cho hai bạn kia:
+7. **Slither 0.9.3 không có sẵn trên Docker Hub.** Image này do **Vy** build (ID `sha256:1ff89408ff04…` ghi trong `tools/tool_versions.csv`). **Không tự build lại** và không để script tự build: mỗi lần build từ nền `python:3.10-slim` ra một image khác. Cả ba máy (kể cả Nhi, bỏ bản build 16/11 của mình) nạp file Vy gửi:
    ```bash
-   # Nhi chạy
-   docker save smartbugs/slither:0.9.3 | gzip > slither-0.9.3.tar.gz
-   # Trâm Anh và Nguyên chạy sau khi nhận file
-   gunzip -c slither-0.9.3.tar.gz | docker load
-   docker image inspect smartbugs/slither:0.9.3 --format '{{.Id}}'
+   docker load -i slither-0.9.3.tar
    ```
-   Kết quả phải là `sha256:1ff89408ff0415044e894e6850d3ee819f9c84fb10ce743fe66e5565b85c4d7a` (đúng dòng `slither,0.9.3` trong CSV). Nhi cũng kiểm lại ID trên máy mình. Nếu chưa có image, hỏi Vy.
+   Kiểm bằng **chuỗi layer** (giống nhau trên mọi máy, còn "ID" thì Docker Desktop kiểu mới hiển thị khác):
+   ```bash
+   docker image inspect smartbugs/slither:0.9.3 --format '{{json .RootFS.Layers}}' | sha256sum
+   ```
+   Kết quả phải là `496586f068a1f71cbe63f2c07d1947890f4d052f9cdb6560079f1eb4b8a9dfd4`. Nếu khác, **dừng và báo Vy**, đừng chạy `slither-0.9.3`.
+   (Trên máy Vy, `docker image inspect smartbugs/slither:0.9.3 --format '{{.Id}}'` ra đúng `sha256:1ff89408ff0415044e894e6850d3ee819f9c84fb10ce743fe66e5565b85c4d7a`.)
 
 ## B. Hiệu chỉnh tốc độ (khoảng 2 phút) và chạy chính thức
 
@@ -76,10 +77,12 @@ rm -r results/raw/slither-0.9.3/calib
 Chạy chính thức, thay `N` bằng lượt của máy mình (Nhi 1, Trâm Anh 2, Nguyên 3). **Hai lệnh, chạy lần lượt, không chạy chung một lệnh**, vì Mythril phải P = 2 (4 container Mythril × 4 GB sẽ vượt 10 GB và bị Docker kill):
 ```bash
 cd ~/blockchain
-TOOLS="slither-0.9.3 slither-0.11.6 smartcheck aderyn-0.6.8" RUNS=N PROCESSES=4 bash pipeline/run_smartbugs.sh
 TOOLS="mythril-0.23.15 mythril-0.24.8" RUNS=N PROCESSES=2 bash pipeline/run_smartbugs.sh
+TOOLS="slither-0.11.6 smartcheck aderyn-0.6.8" RUNS=N PROCESSES=4 bash pipeline/run_smartbugs.sh
+TOOLS="slither-0.9.3" RUNS=N PROCESSES=4 bash pipeline/run_smartbugs.sh
 ```
-- Nhóm nhanh khoảng 10 phút; Mythril khoảng 38 giờ (trường hợp xấu khoảng 129 giờ).
+- Mythril chạy **trước** vì là phần dài nhất (khoảng 38 giờ, trường hợp xấu khoảng 129 giờ) và không phụ thuộc image Slither. Hai lệnh sau mỗi lệnh chỉ khoảng vài phút đến vài chục phút.
+- **Lệnh thứ ba (`slither-0.9.3`) chỉ chạy sau khi đã nạp image và chuỗi layer đúng (mục 7).** Nếu thiếu image, `run_smartbugs.sh` sẽ tự build một bản mới, sai.
 - Chạy trong `tmux` hoặc `screen` để không mất khi đóng cửa sổ: `tmux new -s t1`.
 - Nếu bị ngắt (mất điện, khởi động lại): chạy lại **đúng lệnh cũ**, các task đã xong được bỏ qua.
 - Lệnh có in `WARNING: run N has X task logs, expected …` nghĩa là còn thiếu task; chạy lại lệnh đó.

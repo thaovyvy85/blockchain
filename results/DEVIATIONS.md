@@ -11,7 +11,8 @@ allowed; unrecorded changes are not. M2 = tag `m2-config-freeze` (commit `ad5fd5
 | 4 | 27/11 | T7-01 (robustness, optional) | optional | not done | no time before the deadline | none (optional scenario) |
 | 5 | 27/11 | T7-02 (Aderyn on recent Solidity, optional) | set fixed at M2 | optional; set pinned and hashed before the T7-02 run, at the latest 04/12; dropped if not pinned | selecting self-contained Solidity >= 0.8 files takes time | Aderyn is evaluated on SmartBugs-Curated only if T7-02 is dropped |
 | 6 | 27/11 | Hypothesis margins | H1b/H2b/H2c without margin | H1b non-inferiority with margin 0.15 on coverage; H2b and H2c descriptive | lecturer's feedback of 20/11 | recorded before M2 and inside the configuration hash |
-| 7 | | | | | | |
+| 7 | 30/11 | T1 run 2, mythril-0.23.15, `reentrancy/spank_chain_payment.sol` | each task stopped at the 3,600 s timeout | the task was recorded with 5,206.8 s (about 1,607 s over the limit; every other task of runs 1 and 2 stayed below 3,612 s) | cause not confirmed: the machine did not sleep according to the run owner; most likely SmartBugs or Docker hung while stopping the container after the timeout (no log to confirm) | none: the task is a timeout in run 1 and in run 2 for both Mythril versions, timeouts are not used in `avg_time_s`, and RQ2 uses run 1 |
+| 8 | | | | | | |
 
 Add a row here as soon as a registered number of runs, tool version, timeout, parameter or scenario changes (for
 example a Mythril run that does not finish before the cut-off, fewer Sepolia transactions because of faucet limits,
