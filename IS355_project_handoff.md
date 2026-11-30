@@ -212,3 +212,47 @@ Every ref must be cited in text and vice versa; drop [5]/[6]/[12] if uncited. (N
 - Measured time per task in this pilot: Slither 0.9.3 2.94 s on average, Slither 0.11.6 2.14 s, about 6–8 times faster than the 16.6 s per contract in [1]. These measurements replace the paper-based estimate for Slither in Section 2.4. Mythril, SmartCheck and Aderyn were not part of this pilot.
 - Gas pilot on Anvil (18/11/2026, Anvil 1.9.0, Vyper 0.4.3): `register` costs 166,247 / 234,320 / 257,601 gas for label/URI lengths 10/20, 30/100 and 64/128 characters, and the first registration costs 17,104 more. Deployment costs 341,817 gas. Measured gas is 98–99% of the estimate from the EVM gas schedule. Duplicate hash, empty hash and a non-owner caller all revert with the expected message. With these figures the Sepolia budget is about 10.5 M gas, i.e. 0.021–0.21 SepoliaETH at 2–20 gwei.
 - Point for the group: WSL2 on the pilot machine has 7 GB RAM, so 4 parallel tasks with a 4 GB limit each do not fit. Before M2, either raise the WSL2 memory or use 2 tasks with 3 GB each.
+
+---
+
+## 13. T1 registered run — run 2 (Trâm Anh), COMPLETE (30/11/2026)
+
+Guide: `docs/run-t1-guide.md`. Config tag `m2-config-freeze`, hash `0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051`. Cut-off for all runs **Tue 01/12/2026 20:00**; results go to Vy (Google Drive link) as `run-2-tramanh.tar.gz` (`results/raw/*/2`, `env.json`, `run_log.csv`).
+
+**Machine:** i7-13700H (20 logical cores), 32 GB RAM, WSL2 capped at 10 GB (`free -g` = 9), Docker 29.1.3, SmartBugs 2.2.0 `a2460036`, dataset `230e649` (143 files). Config hash check `OK`.
+
+**Images:** the 5 Docker Hub images (slither 0.11.6, mythril 0.23.15 / 0.24.8, smartcheck, aderyn 0.6.8) match the digests in `tools/tool_versions.csv`. `slither-0.9.3` = Vy's file (`docs/slither-0.9.3 (1).tar`): Id `sha256:1ff89408…4d7a`, layer-chain hash `496586f0…dfd4` = expected. Nhi's earlier file (Id/index `009d4e49…`, layers `787f39f1…`) did not match and was removed before any registered task ran.
+
+**Calibration** (Slither 0.9.3, 31 Reentrancy files, P=4, Vy's image): 18 s wall-clock (2026-11-28 13:32:47 → 13:33:05 UTC), 31/31 tasks, 0 fails, 640 findings. An earlier calibration with Nhi's image (28 s) was discarded and its `run_log.csv` row deleted.
+
+**Result: 858/858 task logs** (6 versions × 143). Archive `run-2-tramanh.tar.gz` (4.8 MB, SHA-256 `92347b72ad98e4e692d1e3bd8f09172c6e427bc35c550305b23e8ffb6b35053e`), local copy in `SOURCE/`; contents `results/raw/*/2`, `env.json`, `run_log.csv`.
+
+Wall-clock per command (`run_log.csv`, UTC):
+| Command | Start → end | Wall-clock |
+|---|---|---|
+| Mythril 0.23.15 + 0.24.8 (P=2), resumed segment | 2026-11-29 05:08:17 → 20:43:05 | 15 h 35 min (+ ≈7.5 h before the reboot, not logged) |
+| Slither 0.11.6 + SmartCheck + Aderyn 0.6.8 (P=4) | 2026-11-30 02:09:29 → 02:13:37 | 4 min 8 s |
+| Slither 0.9.3 (P=4) | 2026-11-30 02:20:26 → 02:21:38 | 1 min 12 s |
+
+Per version (raw SmartBugs output counted from `smartbugs.json` / `result.json`; **not yet classified by `parse_results.py`**, so these are not the final status.csv numbers):
+| Version | Task logs | Timeout (exit null) | Files with `fails` | Files with `errors` | Findings (raw) | Mean / median task time | Summed task time |
+|---|---|---|---|---|---|---|---|
+| slither-0.9.3 | 143 | 0 | 0 | 0 | 2,211 | 1.8 s / 1.6 s | 0.07 h |
+| slither-0.11.6 | 143 | 0 | 3 | 3 | 2,217 | 1.7 s / 1.5 s | 0.07 h |
+| mythril-0.23.15 | 143 | 2 | 3 | 1 | 732 | 464.6 s / 36.4 s | 18.46 h |
+| mythril-0.24.8 | 143 | 5 | 6 | 1 | 583 | 693.0 s / 64.9 s | 27.53 h |
+| smartcheck | 143 | 0 | 0 | 0 | 1,485 | 4.1 s / 3.6 s | 0.16 h |
+| aderyn-0.6.8 | 143 | 0 | 0 | 18 | 1,760 | 0.9 s / 0.8 s | 0.04 h |
+
+- **Mythril timeouts:** `reentrancy/spank_chain_payment.sol`, `unchecked_low_level_calls/0x663e4229…` (both versions); `arithmetic/BECToken.sol`, `unchecked_low_level_calls/0x958a8f59…`, `unchecked_low_level_calls/0xb11b2fed…` (0.24.8 only). `access_control/parity_wallet_bug_1.sol` fails in both versions with a parser `JSONDecodeError`.
+- **Slither 0.11.6 fails** ("analysis unsuccessful" + parser exception) on `reentrancy/reentrancy_bonus.sol`, `reentrancy/reentrancy_cross_function.sol` (same 2 files as the 16/11 pilot, both labelled) and additionally `unchecked_low_level_calls/0x89c1b3807d4c67df034fffb62f3509561218d30b.sol`. Slither 0.9.3: no fails.
+- **Aderyn:** 18 files with `errors` — same count as the 18/11 pilot (unsupported 0.4.x AST / solc too old → `other_error` `TOOL_UNSUPPORTED`).
+- Do not re-run any of these: timeouts and tool failures are data for RQ3 success rate. Times are from one machine; compare across machines using the calibration (18 s for 31 files here).
+
+**Incidents (report to Vy / DEVIATIONS.md):**
+- Windows Update rebooted the machine on 29/11 at 04:17 (VN) after 81/286 Mythril tasks (started 28/11 ~20:40 VN). Two in-progress `mythril-0.24.8` tasks left empty dirs and were re-run; the run was resumed with the same command on 29/11 12:08 VN. The pre-reboot segment has no `run_log.csv` row (the script only writes it at the end).
+- `run_log.csv` has a second 5-second `run 2` Mythril row (29/11 20:43 UTC): the command was re-run after completion, every task skipped.
+
+**After the run:** the machine was restored (30/11): `.wslconfig` removed (WSL back to 7 GB), SmartBugs images, `~/blockchain`, `~/smartbugs` and the Slither tar files deleted, `postgres` restarted. Re-running run 2 on this machine would need the full setup again (guide §A, Vy's `slither-0.9.3` tar). The only copy of the raw results is the archive above (+ the copy sent to Vy).
+
+**Next (group):** Vy merges runs 1–3 → `parse_results.py` (Step 4) → status.csv / findings.csv; RQ2 uses run 1, runs 2–3 feed `stability.csv`.
