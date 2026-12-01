@@ -8,7 +8,8 @@ What it does
   5. writes results/pilot/gas_register.csv and prints a summary
 
 Usage (Ubuntu / WSL2, from the repository root)
-  python3 scripts/pilot_gas.py
+  python3 scripts/pilot_gas.py                                   # ResultRegistry (storage design)
+  python3 scripts/pilot_gas.py contracts/ResultRegistryLite.vy   # event-only design, other estimate model
 
 Needs: anvil (Foundry), pip packages vyper==0.4.3 and web3.
 """
@@ -25,7 +26,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTRACT = ROOT / "contracts" / "ResultRegistry.vy"
+CONTRACT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "contracts" / "ResultRegistry.vy"
+EVENT_ONLY = "Lite" in CONTRACT.name  # ResultRegistryLite: label/uri only in the event (feedback of 20/11, point 2)
+SUFFIX = "" if CONTRACT.name == "ResultRegistry.vy" else "_" + CONTRACT.stem
 OUT_DIR = ROOT / "results" / "pilot"
 RPC = "http://127.0.0.1:8545"
 CALLS_PER_CONFIG = 10
@@ -65,9 +68,15 @@ def version(cmd):
 def estimate(label_len, uri_len, calldata, first_write):
     """Gas estimate from the EVM gas schedule (same method as Section 2.4)."""
     words = lambda n: (n + 31) // 32
-    new_slots = 2 + (1 + words(label_len)) + (1 + words(uri_len))   # submitter, timestamp, label, uri
     data_cost = sum(16 if b else 4 for b in calldata)
     count_update = 22_100 if first_write else 5_000                 # 0 -> 1, or nonzero -> nonzero
+    if EVENT_ONLY:
+        # storage: submitter, timestamp. Event data: label, uri, timestamp (3 head words + length word and
+        # padded data of each string); LOG = 375 + 375 per topic (3 topics) + 8 per data byte
+        event_bytes = 3 * 32 + 32 * (1 + words(label_len)) + 32 * (1 + words(uri_len))
+        event = 375 + 3 * 375 + 8 * event_bytes
+        return 21_000 + 2 * 22_100 + count_update + 4_200 + data_cost + event + 3_000
+    new_slots = 2 + (1 + words(label_len)) + (1 + words(uri_len))   # submitter, timestamp, label, uri
     return 21_000 + new_slots * 22_100 + count_update + 4_200 + data_cost + 2_600 + 3_000
 
 
@@ -120,7 +129,7 @@ def main():
                 rejected.append((case, str(e).splitlines()[0][:80]))
 
         OUT_DIR.mkdir(parents=True, exist_ok=True)
-        path = OUT_DIR / "gas_register.csv"
+        path = OUT_DIR / f"gas_register{SUFFIX}.csv"
         with open(path, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
@@ -134,7 +143,7 @@ def main():
             "python": platform.python_version(),
             "deploy_gas": deploy_gas,
         }
-        (OUT_DIR / "gas_env.txt").write_text("\n".join(f"{k}: {v}" for k, v in info.items()) + "\n")
+        (OUT_DIR / f"gas_env{SUFFIX}.txt").write_text("\n".join(f"{k}: {v}" for k, v in info.items()) + "\n")
 
         print("\n" + "\n".join(f"{k}: {v}" for k, v in info.items()))
         print(f"\n{'config':8} {'label':>5} {'uri':>4} {'mean':>8} {'min':>8} {'max':>8} {'estimate':>9}")

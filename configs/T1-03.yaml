@@ -1,0 +1,48 @@
+# One config per scenario (Week 5 Results Kit). It restates the plan registered in Week 4 and frozen at M2:
+# tag m2-config-freeze (commit ad5fd58), configuration hash 0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051
+# (results/final/config_m2.json; tool versions and digests: tools/tool_versions.csv; hypotheses: docs/test-plan.md).
+# This file was written after the tag and is not part of the hash; any value that differs from the frozen
+# configuration must be listed in results/DEVIATIONS.md.
+scenario_id: T1-03
+title: 'Tool evolution: Reentrancy recall, precision, F1 at function level'
+hypothesis: H2
+frozen_at: m2-config-freeze
+frozen_commit: ad5fd58
+config_hash: '0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051'
+methods:
+  baseline: slither-0.9.3
+  ours:
+  - slither-0.11.6
+  also:
+  - mythril-0.23.15
+  - mythril-0.24.8
+  - smartcheck
+runs: 1 for scores (run 1); runs 2-3 for stability
+unit: (file, contract, function), 31 units
+metrics:
+- recall
+- precision
+- f1
+statistics:
+  wilson_z: 1.96
+  bootstrap:
+    B: 10000
+    seed: 355
+    cluster: file
+    paired: true
+descriptive_only:
+- H2b
+- H2c
+manual_review:
+  versions:
+  - slither-0.9.3
+  - slither-0.11.6
+  fn: all
+  fp_max: 20
+  seed: 355
+  second_reviewer_items: 10
+raw_files:
+- results/raw/T1-03_slither_runs.csv
+- results/raw/T1-03_mythril_runs.csv
+- results/final/reentrancy_metrics.csv
+- results/final/reentrancy_delta.csv

@@ -68,6 +68,20 @@ Still **empty stubs**: `scripts/*`, `contracts/ResultRegistry.vy`, `tests/test_r
 - Step 7 (`compare.py`): 2024 = versions in `map_taxonomy.EXPECTED_2024`, all others = 2026; paper numbers in `data/reference_li2024/li2024_numbers.csv`; E0 tolerances = coverage equal, success rate ±10 pp (test-plan H0), time 0.5×–2×; output `results/final/comparison.csv` + `coverage.png`, `rpf1_reentrancy.png`, `time_success.png` (saved without PNG metadata so re-runs are byte-stable).
 - SmartBugs' Aderyn 0.6.8 parser notes that solc's AST for Solidity 0.4.x does not fit Aderyn's AST types. Pilot 18/11/2026 (WSL2, 1 run, not the registered run): Aderyn analysed 125/143 files and failed on 18 (`unsupported AST` ×17, `solc too old` ×1), so it can run on SmartBugs-Curated itself. SmartBugs reports these in `result.json` `errors`, not `fails`; `parse_results.classify` maps them to `other_error` (`TOOL_UNSUPPORTED`).
 
+## T1 registered run (M2, 3 machines × 1 run each)
+
+Guide: `docs/run-t1-guide.md` (Vietnamese). Config frozen at tag `m2-config-freeze`, hash `0x0a2bad0e…4051` (`python3 pipeline/config_hash.py --check` must print `OK`). Cut-off **01/12/2026 20:00**; Week 5 report due 04/12 20:00. Run split: Nhi `RUNS=1`, Trâm Anh `RUNS=2`, Nguyên `RUNS=3`; every machine WSL2 10 GB, Mythril P=2, other tools P=4, timeout 3,600 s, 4 GB/container. Expected 6 versions × 143 = **858** `smartbugs.json` per run.
+
+Run order (3 separate commands, never combined): `mythril-0.23.15 mythril-0.24.8` (P=2) → `slither-0.11.6 smartcheck aderyn-0.6.8` (P=4) → `slither-0.9.3` (P=4).
+
+Gotchas found while setting up run 2 (28–30/11/2026):
+- The run happens in a WSL clone (`~/blockchain`, `~/smartbugs`), not in this Windows checkout. The repo is private; WSL git borrows the Windows login via `credential.helper` = Git Credential Manager (`/mnt/c/Program Files/Git/mingw64/bin/git-credential-manager.exe`).
+- `data/smartbugs-curated/` already exists with a tracked `.gitkeep`, so `git clone` into it fails/skips: use `git init` + `remote add` + `fetch` + `checkout 230e649` inside it.
+- `slither-0.9.3` image: only **Vy's** build is valid (Id `sha256:1ff89408…4d7a`). Check it by layer chain, not Id (Docker Desktop's containerd store shows the index digest as Id): `docker image inspect smartbugs/slither:0.9.3 --format '{{json .RootFS.Layers}}' | sha256sum` = `496586f068a1…dfd4`. Nhi's 16/11 build (index `009d4e49…`, config `dfc9afe3…`, layers `787f39f1…`) is wrong. Vy's file is a plain `docker save` tar → `docker load -i`, not `gunzip`. If the image is missing, `run_smartbugs.sh` silently rebuilds it from the Dockerfile (wrong image), and it never checks digests.
+- SmartBugs prints the full task count (e.g. `286 tasks to execute`) even on a resume; tasks whose result dir already has `smartbugs.json` return immediately (`sb/analysis.py`), empty leftover dirs are re-run.
+- Windows Update can reboot the machine mid-run (happened 29/11 04:17): pause updates; after a reboot start Docker Desktop before re-running. Other projects' containers (Odoo/Postgres) share the 10 GB WSL2 VM — stop them during Mythril.
+- From PowerShell, pass multi-line/quoted shell to WSL as a script file (`wsl -d Ubuntu -- bash /mnt/c/.../x.sh`); inline `bash -c '…'` breaks on quotes and `$(…)`.
+
 ## Project rules that affect code and writing
 
 - **Never invent numbers.** Experimental values (2026 metrics, gas, latency) stay placeholders until measured; numbers attributed to "the paper" must come from Li et al. as recorded in `IS355_project_handoff.md`. Don't present estimates or pilots as real runs.

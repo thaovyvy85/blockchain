@@ -1,0 +1,367 @@
+tool,version,detector,type_id,type_name,confidence,note,mapper
+slither,0.9.3,abiencoderv2-array,,,,,Nguyen
+slither,0.9.3,arbitrary-send-erc20,AC1,Arbitrary `from` in transferFrom() without msg.sender Check,high,transferFrom with arbitrary from,Nguyen
+slither,0.9.3,arbitrary-send-erc20,AC10,Missing msg.sender Check for transferFrom(),high,transferFrom with arbitrary from,Nguyen
+slither,0.9.3,array-by-reference,SM6,Modifying Storage Array by Value,high,,Nguyen
+slither,0.9.3,incorrect-shift,,,,,Nguyen
+slither,0.9.3,multiple-constructors,,,,,Nguyen
+slither,0.9.3,name-reused,,,,,Nguyen
+slither,0.9.3,protected-vars,,,,,Nguyen
+slither,0.9.3,public-mappings-nested,,,,,Nguyen
+slither,0.9.3,rtlo,,,,,Nguyen
+slither,0.9.3,shadowing-state,,,,,Nguyen
+slither,0.9.3,suicidal,AC13,Unprotected Contract Destruction,high,,Nguyen
+slither,0.9.3,uninitialized-state,SM8,Uninitialized variable,high,,Nguyen
+slither,0.9.3,uninitialized-storage,SM8,Uninitialized variable,high,,Nguyen
+slither,0.9.3,unprotected-upgrade,AC4,Logic Contract Could be Destructed,high,logic contract can be destroyed / initialize unprotected,Nguyen
+slither,0.9.3,unprotected-upgrade,AC8,Initializing Method without Permission Check,high,logic contract can be destroyed / initialize unprotected,Nguyen
+slither,0.9.3,codex,,,,,Nguyen
+slither,0.9.3,arbitrary-send-erc20-permit,AC9,Method permit() Used for Arbitrary `from` in transferFrom(),high,,Nguyen
+slither,0.9.3,arbitrary-send-eth,AC12,Sending Ether to Arbitrary Destinations,high,anyone can make the contract send ETH,Nguyen
+slither,0.9.3,arbitrary-send-eth,AC14,Unprotected Ether Withdrawal,high,anyone can make the contract send ETH,Nguyen
+slither,0.9.3,controlled-array-length,AR3,Unsafe Array Length Assignment,high,array length set by user can overwrite storage,Nguyen
+slither,0.9.3,controlled-array-length,AC18,Write to Arbitrary Storage Location,high,array length set by user can overwrite storage,Nguyen
+slither,0.9.3,controlled-delegatecall,AC15,Unsafe Delegatecall,high,,Nguyen
+slither,0.9.3,delegatecall-loop,SM7,Payable Functions Using delegatecall inside a Loop,high,,Nguyen
+slither,0.9.3,msg-value-loop,SM3,Dangerous Usage of msg.value inside a Loop,high,,Nguyen
+slither,0.9.3,reentrancy-eth,RE4,Reentrancy Vulnerability with Token Transfer,high,reentrancy with ETH transfer,Nguyen
+slither,0.9.3,storage-array,SM5,Memory Manipulation,low,signed storage array compiler bug,Nguyen
+slither,0.9.3,unchecked-transfer,AC16,Unused Return Value,high,,Nguyen
+slither,0.9.3,weak-prng,BM3,Weak PRNG (Pseudorandom Number Generator),high,,Nguyen
+slither,0.9.3,domain-separator-collision,,,,,Nguyen
+slither,0.9.3,enum-conversion,,,,,Nguyen
+slither,0.9.3,erc20-interface,,,,,Nguyen
+slither,0.9.3,erc721-interface,,,,,Nguyen
+slither,0.9.3,incorrect-equality,DS5,Force Sending Ether with this.balance Check,medium,strict equality on balance,Nguyen
+slither,0.9.3,locked-ether,DS2,Contract Could Lock Ether,high,,Nguyen
+slither,0.9.3,mapping-deletion,,,,,Nguyen
+slither,0.9.3,shadowing-abstract,,,,,Nguyen
+slither,0.9.3,tautology,,,,,Nguyen
+slither,0.9.3,write-after-write,,,,,Nguyen
+slither,0.9.3,boolean-cst,,,,,Nguyen
+slither,0.9.3,constant-function-asm,,,,,Nguyen
+slither,0.9.3,constant-function-state,,,,,Nguyen
+slither,0.9.3,divide-before-multiply,AR1,Inappropriate Integer Division before Multiplication,high,,Nguyen
+slither,0.9.3,reentrancy-no-eth,RE5,Reentrancy Vulnerability without Token Transfer,high,reentrancy without ETH transfer,Nguyen
+slither,0.9.3,reused-constructor,,,,,Nguyen
+slither,0.9.3,tx-origin,AC6,Dangerous Usage of tx.origin,high,,Nguyen
+slither,0.9.3,unchecked-lowlevel,AC16,Unused Return Value,high,,Nguyen
+slither,0.9.3,unchecked-send,AC16,Unused Return Value,high,,Nguyen
+slither,0.9.3,uninitialized-local,SM8,Uninitialized variable,high,,Nguyen
+slither,0.9.3,unused-return,AC16,Unused Return Value,high,,Nguyen
+slither,0.9.3,incorrect-modifier,,,,,Nguyen
+slither,0.9.3,shadowing-builtin,,,,,Nguyen
+slither,0.9.3,shadowing-local,,,,,Nguyen
+slither,0.9.3,uninitialized-fptr-cst,SM1,Arbitrary Function Jump via Inline Assembly,low,call to uninitialized function pointer,Nguyen
+slither,0.9.3,variable-scope,,,,,Nguyen
+slither,0.9.3,void-cst,,,,,Nguyen
+slither,0.9.3,calls-loop,DS4,DoS With Failed Call,high,external calls in a loop,Nguyen
+slither,0.9.3,events-access,,,,,Nguyen
+slither,0.9.3,events-maths,,,,,Nguyen
+slither,0.9.3,incorrect-unary,,,,,Nguyen
+slither,0.9.3,missing-zero-check,AC11,Missing Input Validation (Call Inject),high,,Nguyen
+slither,0.9.3,reentrancy-benign,RE3,Reentrancy Vulnerability with Same Effect,medium,only benign state effects,Nguyen
+slither,0.9.3,reentrancy-events,RE1,Reentrancy Vulnerability with Negative Events,high,events emitted after the call,Nguyen
+slither,0.9.3,timestamp,BM1,Dangerous Usage of block.timestamp,high,,Nguyen
+slither,0.9.3,assembly,SM4,Error-prone Assembly Usage,high,,Nguyen
+slither,0.9.3,assert-state-change,,,,,Nguyen
+slither,0.9.3,boolean-equal,,,,,Nguyen
+slither,0.9.3,cyclomatic-complexity,,,,,Nguyen
+slither,0.9.3,deprecated-standards,,,,,Nguyen
+slither,0.9.3,erc20-indexed,,,,,Nguyen
+slither,0.9.3,function-init-state,AC5,Dangerous Immediate Initialization of State Variables,high,,Nguyen
+slither,0.9.3,low-level-calls,,,,,Nguyen
+slither,0.9.3,missing-inheritance,,,,,Nguyen
+slither,0.9.3,naming-convention,,,,,Nguyen
+slither,0.9.3,pragma,,,,,Nguyen
+slither,0.9.3,redundant-statements,,,,,Nguyen
+slither,0.9.3,solc-version,,,,,Nguyen
+slither,0.9.3,unimplemented-functions,,,,,Nguyen
+slither,0.9.3,unused-state,,,,,Nguyen
+slither,0.9.3,costly-loop,DS3,DoS with Block Gas Limit,medium,,Nguyen
+slither,0.9.3,dead-code,,,,,Nguyen
+slither,0.9.3,reentrancy-unlimited-gas,RE2,Reentrancy Vulnerability with Transfer,medium,send/transfer with 2300 gas,Nguyen
+slither,0.9.3,similar-names,,,,,Nguyen
+slither,0.9.3,too-many-digits,,,,,Nguyen
+slither,0.9.3,constable-states,,,,,Nguyen
+slither,0.9.3,external-function,,,,,Nguyen
+slither,0.9.3,immutable-states,,,,,Nguyen
+slither,0.9.3,var-read-using-this,,,,,Nguyen
+slither,0.11.6,abiencoderv2-array,,,,,Nguyen
+slither,0.11.6,arbitrary-send-erc20,AC1,Arbitrary `from` in transferFrom() without msg.sender Check,high,transferFrom with arbitrary from,Nguyen
+slither,0.11.6,arbitrary-send-erc20,AC10,Missing msg.sender Check for transferFrom(),high,transferFrom with arbitrary from,Nguyen
+slither,0.11.6,array-by-reference,SM6,Modifying Storage Array by Value,high,,Nguyen
+slither,0.11.6,encode-packed-collision,,,,,Nguyen
+slither,0.11.6,incorrect-shift,,,,,Nguyen
+slither,0.11.6,msg-value-in-nonpayable,,,,,Nguyen
+slither,0.11.6,multiple-constructors,,,,,Nguyen
+slither,0.11.6,name-reused,,,,,Nguyen
+slither,0.11.6,protected-vars,,,,,Nguyen
+slither,0.11.6,public-mappings-nested,,,,,Nguyen
+slither,0.11.6,rtlo,,,,,Nguyen
+slither,0.11.6,shadowing-state,,,,,Nguyen
+slither,0.11.6,suicidal,AC13,Unprotected Contract Destruction,high,,Nguyen
+slither,0.11.6,uninitialized-state,SM8,Uninitialized variable,high,,Nguyen
+slither,0.11.6,uninitialized-storage,SM8,Uninitialized variable,high,,Nguyen
+slither,0.11.6,unprotected-upgrade,AC4,Logic Contract Could be Destructed,high,logic contract can be destroyed / initialize unprotected,Nguyen
+slither,0.11.6,unprotected-upgrade,AC8,Initializing Method without Permission Check,high,logic contract can be destroyed / initialize unprotected,Nguyen
+slither,0.11.6,arbitrary-send-erc20-permit,AC9,Method permit() Used for Arbitrary `from` in transferFrom(),high,,Nguyen
+slither,0.11.6,arbitrary-send-eth,AC12,Sending Ether to Arbitrary Destinations,high,anyone can make the contract send ETH,Nguyen
+slither,0.11.6,arbitrary-send-eth,AC14,Unprotected Ether Withdrawal,high,anyone can make the contract send ETH,Nguyen
+slither,0.11.6,controlled-array-length,AR3,Unsafe Array Length Assignment,high,array length set by user can overwrite storage,Nguyen
+slither,0.11.6,controlled-array-length,AC18,Write to Arbitrary Storage Location,high,array length set by user can overwrite storage,Nguyen
+slither,0.11.6,controlled-delegatecall,AC15,Unsafe Delegatecall,high,,Nguyen
+slither,0.11.6,delegatecall-loop,SM7,Payable Functions Using delegatecall inside a Loop,high,,Nguyen
+slither,0.11.6,incorrect-exp,,,,,Nguyen
+slither,0.11.6,incorrect-return,,,,,Nguyen
+slither,0.11.6,msg-value-loop,SM3,Dangerous Usage of msg.value inside a Loop,high,,Nguyen
+slither,0.11.6,reentrancy-balance,RE5,Reentrancy Vulnerability without Token Transfer,medium,stale balance after external call (0.11.6 only),Nguyen
+slither,0.11.6,reentrancy-eth,RE4,Reentrancy Vulnerability with Token Transfer,high,reentrancy with ETH transfer,Nguyen
+slither,0.11.6,return-leave,,,,,Nguyen
+slither,0.11.6,storage-array,SM5,Memory Manipulation,low,signed storage array compiler bug,Nguyen
+slither,0.11.6,unchecked-transfer,AC16,Unused Return Value,high,,Nguyen
+slither,0.11.6,weak-prng,BM3,Weak PRNG (Pseudorandom Number Generator),high,,Nguyen
+slither,0.11.6,domain-separator-collision,,,,,Nguyen
+slither,0.11.6,enum-conversion,,,,,Nguyen
+slither,0.11.6,erc20-interface,,,,,Nguyen
+slither,0.11.6,erc721-interface,,,,,Nguyen
+slither,0.11.6,incorrect-equality,DS5,Force Sending Ether with this.balance Check,medium,strict equality on balance,Nguyen
+slither,0.11.6,locked-ether,DS2,Contract Could Lock Ether,high,,Nguyen
+slither,0.11.6,mapping-deletion,,,,,Nguyen
+slither,0.11.6,pyth-deprecated-functions,,,,,Nguyen
+slither,0.11.6,pyth-unchecked-confidence,,,,,Nguyen
+slither,0.11.6,pyth-unchecked-publishtime,,,,,Nguyen
+slither,0.11.6,shadowing-abstract,,,,,Nguyen
+slither,0.11.6,tautological-compare,,,,,Nguyen
+slither,0.11.6,tautology,,,,,Nguyen
+slither,0.11.6,write-after-write,,,,,Nguyen
+slither,0.11.6,boolean-cst,,,,,Nguyen
+slither,0.11.6,chronicle-unchecked-price,,,,,Nguyen
+slither,0.11.6,constant-function-asm,,,,,Nguyen
+slither,0.11.6,constant-function-state,,,,,Nguyen
+slither,0.11.6,divide-before-multiply,AR1,Inappropriate Integer Division before Multiplication,high,,Nguyen
+slither,0.11.6,gelato-unprotected-randomness,BM3,Weak PRNG (Pseudorandom Number Generator),low,oracle randomness (0.11.6 only),Nguyen
+slither,0.11.6,out-of-order-retryable,,,,,Nguyen
+slither,0.11.6,reentrancy-no-eth,RE5,Reentrancy Vulnerability without Token Transfer,high,reentrancy without ETH transfer,Nguyen
+slither,0.11.6,reused-constructor,,,,,Nguyen
+slither,0.11.6,tx-origin,AC6,Dangerous Usage of tx.origin,high,,Nguyen
+slither,0.11.6,unchecked-lowlevel,AC16,Unused Return Value,high,,Nguyen
+slither,0.11.6,unchecked-send,AC16,Unused Return Value,high,,Nguyen
+slither,0.11.6,uninitialized-local,SM8,Uninitialized variable,high,,Nguyen
+slither,0.11.6,unused-return,AC16,Unused Return Value,high,,Nguyen
+slither,0.11.6,chainlink-feed-registry,,,,,Nguyen
+slither,0.11.6,incorrect-modifier,,,,,Nguyen
+slither,0.11.6,optimism-deprecation,,,,,Nguyen
+slither,0.11.6,shadowing-builtin,,,,,Nguyen
+slither,0.11.6,shadowing-local,,,,,Nguyen
+slither,0.11.6,uninitialized-fptr-cst,SM1,Arbitrary Function Jump via Inline Assembly,low,call to uninitialized function pointer,Nguyen
+slither,0.11.6,variable-scope,,,,,Nguyen
+slither,0.11.6,void-cst,,,,,Nguyen
+slither,0.11.6,calls-loop,DS4,DoS With Failed Call,high,external calls in a loop,Nguyen
+slither,0.11.6,events-access,,,,,Nguyen
+slither,0.11.6,events-maths,,,,,Nguyen
+slither,0.11.6,incorrect-unary,,,,,Nguyen
+slither,0.11.6,missing-zero-check,AC11,Missing Input Validation (Call Inject),high,,Nguyen
+slither,0.11.6,reentrancy-benign,RE3,Reentrancy Vulnerability with Same Effect,medium,only benign state effects,Nguyen
+slither,0.11.6,reentrancy-events,RE1,Reentrancy Vulnerability with Negative Events,high,events emitted after the call,Nguyen
+slither,0.11.6,return-bomb,DS4,DoS With Failed Call,medium,returndata bomb (0.11.6 only),Nguyen
+slither,0.11.6,timestamp,BM1,Dangerous Usage of block.timestamp,high,,Nguyen
+slither,0.11.6,assembly,SM4,Error-prone Assembly Usage,high,,Nguyen
+slither,0.11.6,assert-state-change,,,,,Nguyen
+slither,0.11.6,boolean-equal,,,,,Nguyen
+slither,0.11.6,cyclomatic-complexity,,,,,Nguyen
+slither,0.11.6,deprecated-standards,,,,,Nguyen
+slither,0.11.6,erc20-indexed,,,,,Nguyen
+slither,0.11.6,function-init-state,AC5,Dangerous Immediate Initialization of State Variables,high,,Nguyen
+slither,0.11.6,incorrect-using-for,,,,,Nguyen
+slither,0.11.6,low-level-calls,,,,,Nguyen
+slither,0.11.6,missing-inheritance,,,,,Nguyen
+slither,0.11.6,naming-convention,,,,,Nguyen
+slither,0.11.6,pragma,,,,,Nguyen
+slither,0.11.6,redundant-statements,,,,,Nguyen
+slither,0.11.6,solc-version,,,,,Nguyen
+slither,0.11.6,unimplemented-functions,,,,,Nguyen
+slither,0.11.6,unindexed-event-address,,,,,Nguyen
+slither,0.11.6,unused-state,,,,,Nguyen
+slither,0.11.6,costly-loop,DS3,DoS with Block Gas Limit,medium,,Nguyen
+slither,0.11.6,dead-code,,,,,Nguyen
+slither,0.11.6,reentrancy-unlimited-gas,RE2,Reentrancy Vulnerability with Transfer,medium,send/transfer with 2300 gas,Nguyen
+slither,0.11.6,too-many-digits,,,,,Nguyen
+slither,0.11.6,cache-array-length,,,,,Nguyen
+slither,0.11.6,constable-states,,,,,Nguyen
+slither,0.11.6,external-function,,,,,Nguyen
+slither,0.11.6,immutable-states,,,,,Nguyen
+slither,0.11.6,var-read-using-this,,,,,Nguyen
+mythril,0.23.15,ArbitraryJump,SM1,Arbitrary Function Jump via Inline Assembly,high,,Nguyen
+mythril,0.23.15,ArbitraryStorage,AC18,Write to Arbitrary Storage Location,high,,Nguyen
+mythril,0.23.15,ArbitraryDelegateCall,AC15,Unsafe Delegatecall,high,,Nguyen
+mythril,0.23.15,PredictableVariables,BM1,Dangerous Usage of block.timestamp,high,block.timestamp / blockhash in control flow,Nguyen
+mythril,0.23.15,PredictableVariables,BM3,Weak PRNG (Pseudorandom Number Generator),high,block.timestamp / blockhash in control flow,Nguyen
+mythril,0.23.15,TxOrigin,AC6,Dangerous Usage of tx.origin,high,,Nguyen
+mythril,0.23.15,EtherThief,AC12,Sending Ether to Arbitrary Destinations,high,,Nguyen
+mythril,0.23.15,EtherThief,AC14,Unprotected Ether Withdrawal,high,,Nguyen
+mythril,0.23.15,Exceptions,,,,,Nguyen
+mythril,0.23.15,ExternalCalls,AC2,Call to Arbitrary Addresses with Unchecked Calldata,medium,call to user-supplied address,Nguyen
+mythril,0.23.15,IntegerArithmetics,AR2,Integer Overflow/Underflow,high,,Nguyen
+mythril,0.23.15,MultipleSends,DS4,DoS With Failed Call,high,,Nguyen
+mythril,0.23.15,StateChangeAfterCall,RE4,Reentrancy Vulnerability with Token Transfer,medium,generic state change after call,Nguyen
+mythril,0.23.15,StateChangeAfterCall,RE5,Reentrancy Vulnerability without Token Transfer,medium,generic state change after call,Nguyen
+mythril,0.23.15,AccidentallyKillable,AC13,Unprotected Contract Destruction,high,,Nguyen
+mythril,0.23.15,UncheckedRetval,AC16,Unused Return Value,high,,Nguyen
+mythril,0.23.15,UserAssertions,,,,,Nguyen
+mythril,0.24.8,AccidentallyKillable,AC13,Unprotected Contract Destruction,high,,Nguyen
+mythril,0.24.8,ArbitraryJump,SM1,Arbitrary Function Jump via Inline Assembly,high,,Nguyen
+mythril,0.24.8,ArbitraryStorage,AC18,Write to Arbitrary Storage Location,high,,Nguyen
+mythril,0.24.8,ArbitraryDelegateCall,AC15,Unsafe Delegatecall,high,,Nguyen
+mythril,0.24.8,EtherThief,AC12,Sending Ether to Arbitrary Destinations,high,,Nguyen
+mythril,0.24.8,EtherThief,AC14,Unprotected Ether Withdrawal,high,,Nguyen
+mythril,0.24.8,Exceptions,,,,,Nguyen
+mythril,0.24.8,ExternalCalls,AC2,Call to Arbitrary Addresses with Unchecked Calldata,medium,call to user-supplied address,Nguyen
+mythril,0.24.8,IntegerArithmetics,AR2,Integer Overflow/Underflow,high,,Nguyen
+mythril,0.24.8,MultipleSends,DS4,DoS With Failed Call,high,,Nguyen
+mythril,0.24.8,PredictableVariables,BM1,Dangerous Usage of block.timestamp,high,block.timestamp / blockhash in control flow,Nguyen
+mythril,0.24.8,PredictableVariables,BM3,Weak PRNG (Pseudorandom Number Generator),high,block.timestamp / blockhash in control flow,Nguyen
+mythril,0.24.8,RequirementsViolation,,,,,Nguyen
+mythril,0.24.8,StateChangeAfterCall,RE4,Reentrancy Vulnerability with Token Transfer,medium,generic state change after call,Nguyen
+mythril,0.24.8,StateChangeAfterCall,RE5,Reentrancy Vulnerability without Token Transfer,medium,generic state change after call,Nguyen
+mythril,0.24.8,TransactionOrderDependence,BM2,Transaction Order Dependency,high,0.24.8 only,Nguyen
+mythril,0.24.8,TxOrigin,AC6,Dangerous Usage of tx.origin,high,,Nguyen
+mythril,0.24.8,UncheckedRetval,AC16,Unused Return Value,high,,Nguyen
+mythril,0.24.8,UnexpectedEther,DS5,Force Sending Ether with this.balance Check,medium,contract relies on exact balance (0.24.8 only),Nguyen
+mythril,0.24.8,UserAssertions,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_ADDRESS_HARDCODED,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_ARRAY_LENGTH_MANIPULATION,AR3,Unsafe Array Length Assignment,high,,Nguyen
+smartcheck,2.0,SOLIDITY_BALANCE_EQUALITY,DS5,Force Sending Ether with this.balance Check,high,,Nguyen
+smartcheck,2.0,SOLIDITY_BYTE_ARRAY_INSTEAD_BYTES,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_CALL_WITHOUT_DATA,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_CONSTRUCTOR_RETURN,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_DELETE_ON_DYNAMIC_ARRAYS,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_DEPRECATED_CONSTRUCTIONS,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_DIV_MUL,AR1,Inappropriate Integer Division before Multiplication,high,,Nguyen
+smartcheck,2.0,SOLIDITY_DOS_WITH_THROW,DS4,DoS With Failed Call,high,,Nguyen
+smartcheck,2.0,SOLIDITY_DO_WHILE_CONTINUE,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_ERC20_APPROVE,BM2,Transaction Order Dependency,medium,approve front-running race,Nguyen
+smartcheck,2.0,SOLIDITY_ERC20_FUNCTIONS_ALWAYS_RETURN_FALSE,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_ERC20_INDEXED,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_ERC20_TRANSFER_SHOULD_THROW,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_EXACT_TIME,BM1,Dangerous Usage of block.timestamp,high,,Nguyen
+smartcheck,2.0,SOLIDITY_EXTRA_GAS_IN_LOOPS,DS3,DoS with Block Gas Limit,high,,Nguyen
+smartcheck,2.0,SOLIDITY_FUNCTIONS_RETURNS_TYPE_AND_NO_RETURN,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_FUNCTION_RETURNS_TYPE_AND_NO_RETURN,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_GAS_LIMIT_IN_LOOPS,DS3,DoS with Block Gas Limit,high,,Nguyen
+smartcheck,2.0,SOLIDITY_INCORRECT_BLOCKHASH,BM3,Weak PRNG (Pseudorandom Number Generator),medium,,Nguyen
+smartcheck,2.0,SOLIDITY_LOCKED_MONEY,DS2,Contract Could Lock Ether,high,,Nguyen
+smartcheck,2.0,SOLIDITY_MSGVALUE_EQUALS_ZERO,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_OVERPOWERED_ROLE,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_PRAGMAS_VERSION,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_PRIVATE_MODIFIER_DOES_NOT_HIDE_DATA,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_PRIVATE_MODIFIER_DONT_HIDE_DATA,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_REDUNDANT_FALLBACK_REJECT,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_REVERT_REQUIRE,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_REWRITE_ON_ASSEMBLY_CALL,SM4,Error-prone Assembly Usage,medium,,Nguyen
+smartcheck,2.0,SOLIDITY_SAFEMATH,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_SEND,AC16,Unused Return Value,medium,send() result may be ignored,Nguyen
+smartcheck,2.0,SOLIDITY_SHOULD_NOT_BE_PURE,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_SHOULD_NOT_BE_VIEW,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_SHOULD_RETURN_STRUCT,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_TRANSFER_IN_LOOP,DS4,DoS With Failed Call,high,,Nguyen
+smartcheck,2.0,SOLIDITY_TX_ORIGIN,AC6,Dangerous Usage of tx.origin,high,,Nguyen
+smartcheck,2.0,SOLIDITY_UINT_CANT_BE_NEGATIVE,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_UNCHECKED_CALL,AC16,Unused Return Value,high,,Nguyen
+smartcheck,2.0,SOLIDITY_UNUSED_FUNCTION_SHOULD_BE_EXTERNAL,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_UPGRADE_TO_050,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_USING_INLINE_ASSEMBLY,SM4,Error-prone Assembly Usage,high,,Nguyen
+smartcheck,2.0,SOLIDITY_VAR,,,,,Nguyen
+smartcheck,2.0,SOLIDITY_VAR_IN_LOOP_FOR,AR2,Integer Overflow/Underflow,medium,"var infers uint8, loop counter overflows",Nguyen
+smartcheck,2.0,SOLIDITY_VISIBILITY,AC7,Default Function Visibility,high,,Nguyen
+smartcheck,2.0,SOLIDITY_WRONG_SIGNATURE,,,,,Nguyen
+aderyn,0.6.8,assert-state-change,,,,,Nguyen
+aderyn,0.6.8,block-timestamp-deadline,BM1,Dangerous Usage of block.timestamp,medium,,Nguyen
+aderyn,0.6.8,boolean-equality,,,,,Nguyen
+aderyn,0.6.8,builtin-symbol-shadowing,,,,,Nguyen
+aderyn,0.6.8,centralization-risk,,,,,Nguyen
+aderyn,0.6.8,constant-function-contains-assembly,,,,,Nguyen
+aderyn,0.6.8,costly-loop,DS3,DoS with Block Gas Limit,medium,,Nguyen
+aderyn,0.6.8,dead-code,,,,,Nguyen
+aderyn,0.6.8,delegatecall-in-loop,SM7,Payable Functions Using delegatecall inside a Loop,high,,Nguyen
+aderyn,0.6.8,deprecated-oz-function,,,,,Nguyen
+aderyn,0.6.8,division-before-multiplication,AR1,Inappropriate Integer Division before Multiplication,high,,Nguyen
+aderyn,0.6.8,ecrecover,CR2,Signature Malleability,high,,Nguyen
+aderyn,0.6.8,empty-block,,,,,Nguyen
+aderyn,0.6.8,empty-require-revert,,,,,Nguyen
+aderyn,0.6.8,function-initializing-state,AC5,Dangerous Immediate Initialization of State Variables,high,,Nguyen
+aderyn,0.6.8,function-pointer-in-constructor,SM1,Arbitrary Function Jump via Inline Assembly,low,,Nguyen
+aderyn,0.6.8,inconsistent-type-names,,,,,Nguyen
+aderyn,0.6.8,incorrect-use-of-modifier,,,,,Nguyen
+aderyn,0.6.8,internal-function-used-once,,,,,Nguyen
+aderyn,0.6.8,large-numeric-literal,,,,,Nguyen
+aderyn,0.6.8,literal-instead-of-constant,,,,,Nguyen
+aderyn,0.6.8,local-variable-shadowing,,,,,Nguyen
+aderyn,0.6.8,missing-inheritance,,,,,Nguyen
+aderyn,0.6.8,modifier-used-only-once,,,,,Nguyen
+aderyn,0.6.8,multiple-placeholders,,,,,Nguyen
+aderyn,0.6.8,non-reentrant-not-first,,,,,Nguyen
+aderyn,0.6.8,push-zero-opcode,,,,,Nguyen
+aderyn,0.6.8,redundant-statement,,,,,Nguyen
+aderyn,0.6.8,require-revert-in-loop,DS4,DoS With Failed Call,medium,,Nguyen
+aderyn,0.6.8,return-bomb,DS4,DoS With Failed Call,medium,,Nguyen
+aderyn,0.6.8,solmate-safe-transfer-lib,,,,,Nguyen
+aderyn,0.6.8,state-change-without-event,,,,,Nguyen
+aderyn,0.6.8,state-no-address-check,AC11,Missing Input Validation (Call Inject),high,,Nguyen
+aderyn,0.6.8,state-variable-could-be-constant,,,,,Nguyen
+aderyn,0.6.8,state-variable-could-be-immutable,,,,,Nguyen
+aderyn,0.6.8,state-variable-init-order,,,,,Nguyen
+aderyn,0.6.8,state-variable-read-external,,,,,Nguyen
+aderyn,0.6.8,storage-array-length-not-cached,,,,,Nguyen
+aderyn,0.6.8,todo,,,,,Nguyen
+aderyn,0.6.8,unchecked-return,AC16,Unused Return Value,high,,Nguyen
+aderyn,0.6.8,uninitialized-local-variable,SM8,Uninitialized variable,high,,Nguyen
+aderyn,0.6.8,unsafe-erc20-operation,,,,,Nguyen
+aderyn,0.6.8,unsafe-oz-erc721-mint,,,,,Nguyen
+aderyn,0.6.8,unspecific-solidity-pragma,,,,,Nguyen
+aderyn,0.6.8,unused-error,,,,,Nguyen
+aderyn,0.6.8,unused-import,,,,,Nguyen
+aderyn,0.6.8,unused-public-function,,,,,Nguyen
+aderyn,0.6.8,unused-state-variable,,,,,Nguyen
+aderyn,0.6.8,void-constructor,,,,,Nguyen
+aderyn,0.6.8,abi-encode-packed-hash-collision,,,,,Nguyen
+aderyn,0.6.8,arbitrary-transfer-from,AC1,Arbitrary `from` in transferFrom() without msg.sender Check,high,,Nguyen
+aderyn,0.6.8,arbitrary-transfer-from,AC10,Missing msg.sender Check for transferFrom(),high,,Nguyen
+aderyn,0.6.8,constant-function-changes-state,,,,,Nguyen
+aderyn,0.6.8,contract-locks-ether,DS2,Contract Could Lock Ether,high,,Nguyen
+aderyn,0.6.8,dangerous-unary-operator,,,,,Nguyen
+aderyn,0.6.8,delegate-call-unchecked-address,AC15,Unsafe Delegatecall,high,,Nguyen
+aderyn,0.6.8,delete-nested-mapping,,,,,Nguyen
+aderyn,0.6.8,dynamic-array-length-assignment,AR3,Unsafe Array Length Assignment,high,,Nguyen
+aderyn,0.6.8,enumerable-loop-removal,,,,,Nguyen
+aderyn,0.6.8,eth-send-unchecked-address,AC12,Sending Ether to Arbitrary Destinations,high,,Nguyen
+aderyn,0.6.8,experimental-encoder,,,,,Nguyen
+aderyn,0.6.8,function-selector-collision,,,,,Nguyen
+aderyn,0.6.8,incorrect-caret-operator,,,,,Nguyen
+aderyn,0.6.8,incorrect-erc20-interface,,,,,Nguyen
+aderyn,0.6.8,incorrect-erc721-interface,,,,,Nguyen
+aderyn,0.6.8,incorrect-shift-order,,,,,Nguyen
+aderyn,0.6.8,misused-boolean,,,,,Nguyen
+aderyn,0.6.8,msg-value-in-loop,SM3,Dangerous Usage of msg.value inside a Loop,high,,Nguyen
+aderyn,0.6.8,multiple-constructors,,,,,Nguyen
+aderyn,0.6.8,nested-struct-in-mapping,,,,,Nguyen
+aderyn,0.6.8,out-of-order-retryable,,,,,Nguyen
+aderyn,0.6.8,pre-declared-local-variable-usage,,,,,Nguyen
+aderyn,0.6.8,reentrancy-state-change,RE4,Reentrancy Vulnerability with Token Transfer,medium,generic state change after call,Nguyen
+aderyn,0.6.8,reentrancy-state-change,RE5,Reentrancy Vulnerability without Token Transfer,medium,generic state change after call,Nguyen
+aderyn,0.6.8,reused-contract-name,,,,,Nguyen
+aderyn,0.6.8,rtlo,,,,,Nguyen
+aderyn,0.6.8,selfdestruct,,,,,Nguyen
+aderyn,0.6.8,signed-integer-storage-array,SM5,Memory Manipulation,low,same compiler bug as Slither storage-array,Nguyen
+aderyn,0.6.8,state-variable-shadowing,,,,,Nguyen
+aderyn,0.6.8,storage-array-memory-edit,SM6,Modifying Storage Array by Value,high,,Nguyen
+aderyn,0.6.8,strict-equality-contract-balance,DS5,Force Sending Ether with this.balance Check,high,,Nguyen
+aderyn,0.6.8,tautological-compare,,,,,Nguyen
+aderyn,0.6.8,tautology-or-contradiction,,,,,Nguyen
+aderyn,0.6.8,tx-origin-used-for-auth,AC6,Dangerous Usage of tx.origin,high,,Nguyen
+aderyn,0.6.8,unchecked-low-level-call,AC16,Unused Return Value,high,,Nguyen
+aderyn,0.6.8,unchecked-send,AC16,Unused Return Value,high,,Nguyen
+aderyn,0.6.8,unprotected-initializer,AC8,Initializing Method without Permission Check,high,,Nguyen
+aderyn,0.6.8,unsafe-casting,,,,,Nguyen
+aderyn,0.6.8,weak-randomness,BM3,Weak PRNG (Pseudorandom Number Generator),high,,Nguyen
+aderyn,0.6.8,yul-return,,,,,Nguyen

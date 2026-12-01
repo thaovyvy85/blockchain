@@ -1,0 +1,9 @@
+{
+  "address": "0xbf79Fba7fF16159246cD0E541CC5fF0AC1e9ADDD",
+  "owner": "0x49F29A6d97B9f3eA18e86D679B019FA133d915A6",
+  "network": "sepolia",
+  "contract": "ResultRegistry.vy",
+  "block": 12241525,
+  "contract_sha256": "217c6d64df048c597019fce1189cf22321af7c7da5eda25af81b8ca7d73993f6",
+  "date": "2026-11-30"
+}

@@ -17,6 +17,19 @@ Nguồn: đề cương và báo cáo Week 3 (mục 2.2 và 2.6, thí nghiệm E0
 | H6 | I4 (E6) | Registry xử lý đúng mọi ca chức năng và ca bị từ chối | Tỉ lệ ca có kết quả đúng | 100%: file gốc → `true`; bản sửa và hash ngẫu nhiên → `false`; đăng ký trùng và gọi bởi non-owner → revert | Có ≥ 1 ca sai kết quả |
 | H7 | I4 (E7) | Gas mỗi lần `register` gần hằng số và cùng bậc 10⁵; độ trễ Sepolia 1–2 block | Gas/lần gọi, tổng gas, độ trễ trung vị và p95 | Gas: tính từ bảng phí EVM trước khi đo (số slot mới × 22.100 + 21.000 + calldata + event), **ước lượng cụ thể sẽ ghi ở báo cáo Week 4**. Độ trễ: block ≈ 12 s, trung vị ≈ 7–15 s, p95 ≈ 24–36 s (ví dụ trong yêu cầu Week 4) | Gas đo trên Anvil lớn hơn 2 lần ước tính (dấu hiệu thiết kế lưu trữ có vấn đề); `verify` tốn gas với người gọi ngoài (phải là view) |
 
+| H8 | I4 (E8) | Ghi **một gốc Merkle** cho toàn bộ log task của lượt T1 tốn ít gas hơn ghi từng file ít nhất 99%, và mọi log vẫn kiểm chứng được bằng bằng chứng ⌈log₂ n⌉ băm | Tổng gas (Anvil), số băm trong bằng chứng, kết quả `verify_proof` | Ước lượng viết trước khi đo: một gốc ≈ 120–125k gas; ghi từng file ≈ 603M gas (thiết kế lưu label/URI) hoặc ≈ 207M (chỉ event); n = 2.574 log, bằng chứng 12 băm. Ước lượng tính bằng bộ mã hoá gas khớp pilot Anvil 18/11, chưa phải số đo | Tiết kiệm < 99%; hoặc một bằng chứng đúng bị `verify_proof` từ chối, hoặc một log bị sửa / sai chỉ số / sai n được chấp nhận |
+| H9 | I4 (E9) | Hash cấu hình được đăng ký on-chain **trước** mọi hash kết quả, và lượt chạy dùng đúng cấu hình đó | Thứ tự timestamp, `config_hash.py --check` | Timestamp hash cấu hình (nhãn `IS355-config-m2`) nhỏ hơn timestamp của mọi hash kết quả; `--check` thoát với mã 0 lúc bắt đầu lượt chạy chính thức | Hash cấu hình đăng ký sau một hash kết quả; hoặc `--check` báo lệch khi bắt đầu chạy mà không có ghi chép thay đổi |
+
+**Biên không kém hơn và nhãn mô tả (quyết định 21/11/2026, theo góp ý ngày 20/11).** Đánh số H1b, H2b, H2c theo báo cáo Week 4 (H1 và H2 ở bảng trên được tách thành các ý a, b, c trong báo cáo). Các giá trị này nằm trong `PARAMETERS["hypothesis_margins"]` của `pipeline/config_hash.py` nên bị khoá cùng hash cấu hình tại M2.
+
+| ID | Loại | Quy tắc (viết trước khi có kết quả) |
+|---|---|---|
+| H1b | Không kém hơn, biên δ = 0,15 theo Coverage (= 15% của 45 loại, tức mất tối đa 6 loại) | Đạt nếu ΔCoverage = Coverage(2026) − Coverage(2024) ≥ −0,15 cho Slither và Mythril. Coverage tất định (chỉ phụ thuộc bảng ánh xạ), không có khoảng tin cậy. Luôn báo thêm danh sách loại bị mất S(2024) \ S(2026) và có thay đổi tên hay xoá thật; "tập rỗng" là kết quả mô tả, không còn là điều kiện đạt |
+| H2b | **Mô tả** (không có điều kiện đạt/không đạt) | Báo ΔRecall mức hàm và khoảng bootstrap 95%. Lý do: 31 đơn vị, và pilot cho thấy chỉ riêng 2 file Slither 0.11.6 bị crash đã làm ΔRecall ≈ −0,06, nên không thể chọn biên có ý nghĩa mà vẫn kiểm định được |
+| H2c | **Mô tả** | Báo ΔPrecision, ΔF1 và khoảng bootstrap 95%; chỉ nói "khác biệt rõ" khi khoảng không chứa 0; không có biên |
+
+H7 sửa theo góp ý ngày 20/11/2026: nhóm đo **hai thiết kế** `ResultRegistry` (lưu label/URI) và `ResultRegistryLite` (label/URI chỉ trong event). Ước lượng viết trước: 170.152 / 238.036 / 261.008 gas so với 82.444 / 84.796 / 85.924 cho ba cỡ label/URI (10+20, 30+100, 64+128 ký tự); bản Lite tiết kiệm khoảng 51–67%. Quy tắc chọn thiết kế cho đăng ký chính thức (viết trước khi đo): dùng Lite nếu đo trên Anvil tiết kiệm ≥ 50% ở cỡ điển hình và label/URI đọc lại được từ log; ngược lại giữ thiết kế hiện tại.
+
 Nếu một giả thuyết bị bác bỏ, nhóm báo cáo trung thực kết quả âm tính và phân tích nguyên nhân (phiên bản, cấu hình, lỗi biên dịch, quy tắc ánh xạ), không chạy lại để chọn lần đẹp nhất.
 
 ## 2. Các nhóm kịch bản
@@ -50,7 +63,7 @@ Nếu một giả thuyết bị bác bỏ, nhóm báo cáo trung thực kết qu
 
 ### T1-03 · Tiến hoá công cụ: Reentrancy (E2, I1)
 - **Mục tiêu:** H2. **Dữ liệu vào:** 31 file Reentrancy, `ground_truth.csv` mức hàm.
-- **Các bước:** lấy finding từ lượt r1; ánh xạ mỗi finding vào (file, contract, function); TP = |R ∩ G|, FP = |R \ G|, FN = |G \ R|; contract không phân tích được tính là FN; kiểm tra r2, r3 cho cùng finding; khoảng tin cậy Wilson cho Recall/Precision và bootstrap cho ΔF1; xem tay một mẫu FP/FN **[CHỐT cỡ mẫu]** để giải thích khác biệt.
+- **Các bước:** lấy finding từ lượt r1; ánh xạ mỗi finding vào (file, contract, function); TP = |R ∩ G|, FP = |R \ G|, FN = |G \ R|; contract không phân tích được tính là FN; kiểm tra r2, r3 cho cùng finding; khoảng tin cậy Wilson cho Recall/Precision và bootstrap cho ΔF1; xem tay để giải thích khác biệt (**chốt 27/11/2026, trước khi có kết quả**): chỉ Slither 0.9.3 và 0.11.6; xem **hết mọi FN**; FP xem hết nếu ≤ 20, nếu nhiều hơn thì lấy **ngẫu nhiên 20 FP** mỗi phiên bản với seed 355; một người xem hết, người thứ hai xem độc lập 10 mục và báo tỉ lệ đồng ý; mỗi FP phân loại: báo nhầm thật / nhãn thiếu (lỗ hổng thật) / không rõ; mỗi FN phân loại: crash / chạy nhưng bỏ sót. Với 20 mẫu khoảng tin cậy của một tỉ lệ rộng khoảng ±0,19, chỉ kết luận xu hướng.
 - **Kết quả mong đợi / đạt:** như H2.
 - **Lượt, nơi chạy:** 3 lượt (chỉ dùng r1 để tính, r2–r3 để kiểm tra ổn định); Python.
 
@@ -61,6 +74,7 @@ Nếu một giả thuyết bị bác bỏ, nhóm báo cáo trung thực kết qu
 
 ### T1-05 · Aderyn (E4, I2, tuỳ chọn)
 - **Mục tiêu:** H4. **Các bước:** viết parser Aderyn, ánh xạ detector, chạy 143 file × 3 lượt, tính cùng bộ metric; so với Slither 2026 và Slither 2024 trong bài gốc.
+- **Quyết định 27/11/2026:** giữ Aderyn ở mức tuỳ chọn (pilot 18/11: 125/143 file = 87,4%, trên ngưỡng dừng).
 - **Điều kiện dừng:** Aderyn không tích hợp được vào SmartBugs kịp hạn, hoặc success rate < 50% (xem H4). I2 bỏ không ảnh hưởng RQ1–RQ3.
 
 ### T1-06 · Tái lập pipeline (E5, I3)
@@ -94,12 +108,27 @@ Test: `tests/test_registry_security.py` (Hypothesis).
 | T4-07 | *(rìa thiết kế, **không chặn được**)* Owner đăng ký hash của file sai/đã chỉnh trước khi công bố | registry chứng minh "tồn tại tại thời điểm T", không chứng minh kết quả đúng |
 | T4-08 | *(rìa thiết kế, **không chặn được**)* File ở URI bị xoá hoặc đổi | hash vẫn còn on-chain nên bản sao đúng vẫn kiểm chứng được, nhưng contract không giữ file |
 
+Ca khó thêm theo góp ý ngày 20/11/2026, áp dụng cho `MerkleRegistry` (test `tests/test_merkle.py` cho phần Python, `tests/test_registry_security.py` cho hợp đồng):
+
+| Mã | Kịch bản | Mong đợi |
+|---|---|---|
+| T4-09 | Đăng ký trùng gốc Merkle | revert "already registered", bản ghi gốc giữ nguyên |
+| T4-10 | Bằng chứng thiếu hoặc thừa một băm anh em | `verify_proof` = `False` |
+| T4-11 | Chỉ số `index ≥ n` | `False` |
+| T4-12 | Nút trong được đưa ra như một lá (tách miền 0x00 / 0x01) | `False` |
+| T4-13 | Bằng chứng đúng cho n nhưng kiểm với n+1 (cam kết có gắn n) | `False` |
+| T4-14 | Non-owner gọi `register_root` | revert "not owner" |
+| T4-15 | Cây có 1, 2, 3, 2ⁿ và 2ⁿ+1 lá (số lẻ, nút được nâng lên) | bằng chứng của mọi lá đều đúng; khớp `pipeline/merkle.py` |
+
 Reentrancy: không áp dụng vì contract không nhận hay chuyển ETH. Replay chữ ký: không áp dụng vì không dùng chữ ký off-chain.
 
 ### T5 · Gas và độ trễ
 - **T5-01 Gas (Anvil):** `register` đo ở ≥ 3 độ dài label/URI (ví dụ rỗng, 32, giới hạn tối đa); mỗi cấu hình 10 lần gọi với hash khác nhau; so với ước tính EVM. Báo cáo trung bình, min/max.
 - **T5-02 Độ trễ (Sepolia):** 30 giao dịch `register`, chia ≥ 2 khung giờ khác nhau; thời gian từ lúc gửi đến khi có receipt; báo cáo trung vị và p95. Nếu kết luận dựa vào p95 thì cần ≈ 100 giao dịch (xem mục 5, rủi ro faucet).
 - **T5-03 Chi phí:** đổi gas × giá gas Sepolia lúc đo ra ETH; `verify`/`get_record` là view nên không tốn phí.
+- **T5-04 So sánh hai thiết kế (Anvil, H7):** chạy `python scripts/pilot_gas.py contracts/ResultRegistry.vy` và `... ResultRegistryLite.vy` với cùng 3 cỡ × 10 lần; báo cáo ước lượng, số đo và chênh lệch.
+- **T5-05 Gốc Merkle (Anvil, H8):** ghi gốc của 2.574 log T1 bằng `MerkleRegistry.register_root`; đo gas; so với tổng gas nếu ghi từng log (đo trên mẫu 30 log × thiết kế đã chọn, nhân với 2.574); xác nhận 10 log ngẫu nhiên bằng `verify_proof`.
+- **T5-06 Hash cấu hình (H9):** tại M2 chạy `python pipeline/config_hash.py`, đăng ký hash với nhãn `IS355-config-m2`; trước lượt chạy chính thức chạy `--check`; sau T1 so timestamp với hash kết quả.
 - Dữ liệu ghi vào `results/final/registry_log.csv` (file, sha256, tx_hash, block, gas_used, latency_s).
 
 ### T6 · Đầu–cuối
@@ -111,7 +140,7 @@ Reentrancy: không áp dụng vì contract không nhận hay chuyển ETH. Repla
 Chạy lại Slither/SmartCheck với timeout ngắn hơn (ví dụ 300 s) và/hoặc trên máy thứ hai để xem metric nào nhạy với môi trường. Chỉ làm nếu còn thời gian dự phòng; **không** thuộc phạm vi đã cam kết nếu mục này bị bỏ, và báo cáo cuối kỳ sẽ nêu rõ.
 
 ### T7-02 · Aderyn trên tập hợp đồng Solidity mới (tuỳ chọn, I2)
-Chỉ làm nếu giữ I2. Aderyn 0.6.8 không đọc được AST của solc 0.4.x nên chạy riêng trên một tập nhỏ hợp đồng pragma ≥ 0.8 ngoài SmartBugs-Curated (nguồn, licence, commit ghim; kích thước **[CHỐT]**). Chạy Aderyn 0.6.8 và Slither 0.11.6, 3 lượt, cùng cấu hình T1; báo cáo success rate, thời gian/contract, số finding theo loại đã ánh xạ. Tập không có nhãn nên không tính R/P/F1. Dừng nếu success rate < 50% ngay cả trên tập này.
+Chỉ làm nếu giữ I2. Aderyn 0.6.8 không đọc được AST của solc 0.4.x nên chạy riêng trên một tập nhỏ hợp đồng pragma ≥ 0.8 ngoài SmartBugs-Curated (10–15 file; nguồn, licence, commit ghim và danh sách file sẽ được commit và băm riêng **trước lượt chạy T7-02, chậm nhất 04/12**, không nằm trong hash M2; nếu chưa ghim kịp thì bỏ T7-02 và ghi vào hạn chế; làm sau M3 nếu còn thời gian). Vì Aderyn đã chạy được trên dữ liệu chính, đây là kịch bản phụ, nhằm đáp góp ý Week 3 và để Aderyn không bị đánh giá chỉ trên code cũ. Chạy Aderyn 0.6.8 và Slither 0.11.6, 3 lượt, cùng cấu hình T1; báo cáo success rate, thời gian/contract, số finding theo loại đã ánh xạ. Tập không có nhãn nên không tính R/P/F1. Dừng nếu success rate < 50% ngay cả trên tập này.
 
 ## 4. Số lượt chạy và lập luận
 
@@ -122,6 +151,7 @@ Chỉ làm nếu giữ I2. Aderyn 0.6.8 không đọc được AST của solc 0.
 | T2 | một cách khớp finding | 3 cách | Xem độ nhạy | Bảng ΔF1 |
 | T3 | một ca | 1 tất định | Chứng minh từng ca | Đạt/không đạt |
 | T4 | một ca; mỗi bộ input ngẫu nhiên là một lượt với T4-05 | 1; ≥ 200 | Hypothesis tìm biên chưa nghĩ tới | Đạt/không đạt; số ví dụ chạy |
+| T5 gas (2 thiết kế, T5-04) | một lần gọi | 3 kích thước × 10 lần × 2 thiết kế | Như dòng dưới, thêm so sánh thiết kế | Ước lượng, số đo, chênh lệch |
 | T5 gas | một lần gọi | 3 kích thước × 10 lần | Gas tất định, khác biệt đến từ kích thước input và slot mới/ghi đè | Trung bình, min, max |
 | T5 độ trễ | một giao dịch | 30 (≈ 100 nếu cần p95) | Phân phối lệch phải; p95 của 30 mẫu chỉ dựa trên 2–3 giá trị lớn nhất | Trung vị, p95, min/max |
 | T6 | một lần chạy toàn bộ quy trình trên môi trường mới | 3 (Anvil) + 1 (Sepolia) | Phát hiện lỗi phụ thuộc trạng thái cũ | Đạt/không đạt mỗi lượt |

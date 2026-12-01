@@ -1,0 +1,23 @@
+# One config per scenario (Week 5 Results Kit). It restates the plan registered in Week 4 and frozen at M2:
+# tag m2-config-freeze (commit ad5fd58), configuration hash 0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051
+# (results/final/config_m2.json; tool versions and digests: tools/tool_versions.csv; hypotheses: docs/test-plan.md).
+# This file was written after the tag and is not part of the hash; any value that differs from the frozen
+# configuration must be listed in results/DEVIATIONS.md.
+scenario_id: T5-05
+title: One Merkle root for all task logs vs one record per log
+hypothesis: H8
+frozen_at: m2-config-freeze
+frozen_commit: ad5fd58
+config_hash: '0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051'
+contract: MerkleRegistry
+network: anvil, then sepolia
+leaves: all task logs of the registered T1 runs (2,574 for a full set of three runs)
+checks:
+  proofs: 10
+  modified_copies: 10
+  per_log_sample: 30
+estimate:
+  root_gas: 120000-125000
+  proof_hashes: 12
+raw_files:
+- results/raw/T5-05_gas.csv

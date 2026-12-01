@@ -1,0 +1,31 @@
+# One config per scenario (Week 5 Results Kit). It restates the plan registered in Week 4 and frozen at M2:
+# tag m2-config-freeze (commit ad5fd58), configuration hash 0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051
+# (results/final/config_m2.json; tool versions and digests: tools/tool_versions.csv; hypotheses: docs/test-plan.md).
+# This file was written after the tag and is not part of the hash; any value that differs from the frozen
+# configuration must be listed in results/DEVIATIONS.md.
+scenario_id: T1-02
+title: 'Tool evolution: coverage of the 45 types, 2024 vs 2026'
+hypothesis: H1
+frozen_at: m2-config-freeze
+frozen_commit: ad5fd58
+config_hash: '0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051'
+methods:
+  pairs:
+  - - slither-0.9.3
+    - slither-0.11.6
+  - - mythril-0.23.15
+    - mythril-0.24.8
+  control: smartcheck
+runs: '1 (deterministic: detector lists)'
+metrics:
+- coverage
+- types_gained
+- types_lost
+non_inferiority:
+  H1b:
+    metric: delta_coverage
+    delta: 0.15
+    denominator: 45
+raw_files:
+- results/final/coverage.csv
+- results/final/coverage_delta.csv

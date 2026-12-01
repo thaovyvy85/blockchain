@@ -1,0 +1,43 @@
+# One config per scenario (Week 5 Results Kit). It restates the plan registered in Week 4 and frozen at M2:
+# tag m2-config-freeze (commit ad5fd58), configuration hash 0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051
+# (results/final/config_m2.json; tool versions and digests: tools/tool_versions.csv; hypotheses: docs/test-plan.md).
+# This file was written after the tag and is not part of the hash; any value that differs from the frozen
+# configuration must be listed in results/DEVIATIONS.md.
+scenario_id: T1-01
+title: Baseline reproduction of Li et al. 2024 with the 2024 versions (E0)
+hypothesis: H0
+frozen_at: m2-config-freeze
+frozen_commit: ad5fd58
+config_hash: '0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051'
+methods:
+  ours:
+  - slither-0.9.3
+  - mythril-0.23.15
+  - smartcheck
+  reference: data/reference_li2024/li2024_numbers.csv
+runs: 3
+run_parameters:
+  timeout_s: 3600
+  memory_per_container: 4g
+  parallel_tasks:
+    slither_smartcheck_aderyn: 4
+    mythril: 2
+  wsl2_ram_gb: 10
+  smartbugs: 2.2.0 (a2460036)
+  dataset: SmartBugs-Curated 230e649, 143 files
+machines:
+  run_1: nhi (i7-1355U, 16 GB)
+  run_2: tram-anh (i7-13700H, 32 GB)
+  run_3: nguyen (i5-11400H, 16 GB)
+metrics:
+- coverage
+- success_rate_pct
+- mean_time_s
+primary_metric: coverage
+tolerance:
+  coverage: equal to 43/17/14
+  success_rate_pp: 10
+  time: ranking Slither < SmartCheck < Mythril
+raw_files:
+- results/raw/T1-01_runs.csv
+comparison_table: results/final/comparison.csv

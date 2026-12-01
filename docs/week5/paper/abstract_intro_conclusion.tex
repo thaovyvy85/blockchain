@@ -1,0 +1,106 @@
+% =====================================================================
+% DRAFT (Vy): Abstract, Introduction, Conclusion for main.tex of the Week 5 report.
+% Paste each block over the matching [placeholder] block of the template.
+% Every \ph{...} marks a number or sentence that depends on results: fill it in after the runs
+% (keep the number, its 95% CI and n), then delete all \ph before submitting.
+% Citation keys are in refs_additions.bib (copy the entries into references.bib).
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% Suggested title (replace the \title line):
+% \title{Do Newer Smart-Contract SAST Tools Improve? A Pre-registered Replication with an On-Chain Result Registry}
+% ---------------------------------------------------------------------
+
+% ======================= ABSTRACT (replace the abstract environment) ==
+\begin{abstract}
+Static application security testing (SAST) tools such as Slither, Mythril and SmartCheck are widely used
+to find vulnerabilities in smart contracts, but published evaluations describe tool versions that have since
+changed, and their result files can hardly be checked by a third party. We replicate the evaluation of
+Li et al.~\cite{li2024sast} on SmartBugs-Curated (143 contracts) under a plan registered before the runs,
+and ask whether newer tool versions are better. We (I1) compare the 2024 and the latest versions of Slither and
+Mythril on detector coverage, function-level Reentrancy recall, precision and F1, success rate and run time,
+with Wilson and paired-bootstrap intervals; (I3) provide a one-command pipeline; and (I4) anchor the
+configuration and the result files on-chain with a Vyper registry, comparing one record per file, an
+event-only record, and one Merkle root for all task logs. We run 6 tool versions, 3 runs on 3 machines,
+on Anvil and Sepolia. \ph{Coverage of the newer versions: +X / 45 types.} \ph{Reentrancy recall changes by
+$\Delta$Recall = X (95\% CI [a, b], $n=31$ units).} \ph{Event-only records cut gas by X\%; one Merkle root for
+$N$ logs costs Y gas, Z\% less than one record per log, and any log is verified with a proof of 12 hashes.}
+\ph{One sentence on what this means for choosing and trusting tools.}
+Code and data are available on GitHub.\footnote{\url{\repourl}
+(release \texttt{\repotag}, commit \texttt{\repocommit}).}
+
+\keywords{Smart contracts \and Static analysis \and Reproducibility \and Merkle tree \and Vyper}
+\end{abstract}
+
+% ======================= INTRODUCTION (replace the section body) ======
+\section{Introduction}\label{sec:intro}
+
+Smart contracts are hard to patch once deployed and often hold value, so vulnerabilities are found before
+deployment, increasingly with static analysis tools. Frameworks such as SmartBugs run several tools on the same
+contracts under identical settings~\cite{angelo2023smartbugs}, which makes the choice of a tool an empirical
+question: which tool to use, and whether it keeps getting better.
+
+Earlier studies answer this at one point in time. Durieux et al.~\cite{durieux2020} ran nine tools on 47,587 contracts,
+Ghaleb and Pattabiraman~\cite{ghaleb2020} injected bugs to measure detection, and Li et al.~\cite{li2024sast} mapped
+the detectors of several tools to 45 vulnerability types and compared coverage, detection, run time and success rate.
+Three things are missing. First, tools change: the versions measured in 2024 are not the ones people install today.
+Second, labelled sets for a single vulnerability type are small, so a difference between two versions may be noise;
+few studies report intervals. Third, result files are published, but nothing ties them to a plan fixed before the runs
+or lets a reader check that a downloaded file is the one the authors produced. A blockchain can give a timestamp and
+integrity, yet it is not clear how much this costs per file or whether one record can cover a whole experiment.
+
+We therefore re-run the evaluation of Li et al.\ on SmartBugs-Curated~\cite{curated} with the 2024 and the
+latest versions of the tools, score Reentrancy at function level with confidence intervals, and anchor the plan and
+the results on-chain with a small Vyper registry. Hypotheses, thresholds and run counts were registered in Week~4
+and frozen at a configuration hash that is itself stored on-chain before any result.
+
+This paper answers four research questions:
+\begin{description}
+  \item[RQ1] Do the latest versions of Slither and Mythril support at least as many of the 45 vulnerability types
+  as the 2024 versions?
+  \item[RQ2] Do they detect Reentrancy as well as the 2024 versions, at function level?
+  \item[RQ3] Is the success rate and run time of the latest versions comparable to the 2024 versions on contracts
+  written mostly for Solidity 0.4.x?
+  \item[RQ4] Can an on-chain registry make each result verifiable at a measurably lower gas cost, by storing
+  labels in events and one Merkle root per experiment instead of one record per file?
+\end{description}
+
+Our contributions are:
+\begin{itemize}
+  \item A pre-registered re-evaluation of 6 tool versions on 143 contracts with 3 runs on 3 machines:
+  \ph{the newer versions cover X more / fewer of the 45 types, and Reentrancy $\Delta$Recall is X (95\% CI [a, b])}.
+  \item A function-level scoring of the 31 labelled Reentrancy units with Wilson and paired-bootstrap intervals,
+  with the smallest difference this sample can detect (\ph{X}) stated before the runs, so that ``no clear change'' is not
+  read as ``no change''.
+  \item An on-chain registry with three measured designs: an event-only record that lowers gas per \texttt{register} by
+  \ph{X\%}, and one Merkle root for \ph{N} task logs that costs \ph{Y} gas, \ph{Z\%} less than one record per log, with
+  proofs of 12 hashes verified on-chain.
+  \item An open, reproducible implementation (contracts, pipeline, configurations, raw results)~\cite{repo}.
+\end{itemize}
+
+The rest of the paper is organised as follows. \Cref{sec:related} reviews related work, \cref{sec:method} describes
+the method and the contracts, \cref{sec:setup} the experimental setup, \cref{sec:results} the results and
+\cref{sec:discussion} their meaning. \Cref{sec:threats} lists threats to validity and \cref{sec:conclusion} concludes.
+
+% ======================= CONCLUSION (replace the section body) =======
+\section{Conclusion and Future Work}\label{sec:conclusion}
+
+We re-evaluated SAST tools for smart contracts under a plan registered before the runs and anchored the plan and the
+results on-chain. \textbf{RQ1:} \ph{coverage of the latest versions vs.\ 2024: X / 45 vs.\ Y / 45 (Slither),
+X / 45 vs.\ Y / 45 (Mythril); verdict for H1b (non-inferiority, margin 0.15).}
+\textbf{RQ2:} \ph{Reentrancy $\Delta$Recall = X (95\% CI [a, b], $n=31$), $\Delta$Precision = X; descriptive,
+H2b and H2c carry no threshold.}
+\textbf{RQ3:} \ph{success rate X\% vs.\ Y\%, mean time X s vs.\ Y s, 3 runs.}
+\textbf{RQ4:} \ph{event-only: X\% less gas; one Merkle root for N logs: Y gas, Z\% less than one record per log;
+configuration hash registered before the first result (H9: supported / rejected).}
+\ph{One sentence on what this means for choosing and trusting tools.}
+
+The main limitations are the size of the labelled set (31 Reentrancy units), a single dataset whose contracts are
+almost all written for Solidity 0.4.x, speed measured on three different machines, and a testnet instead of mainnet.
+Mythril has had no release since March 2024, so its ``newer'' version is a 2024 release; conclusions about
+Mythril are about this step only. The registry proves that a file existed unchanged at a time and was written by the
+owner, not that its numbers are correct.
+
+Future work includes a larger labelled set and more vulnerability types, an evaluation of Aderyn on recent
+Solidity versions, measuring the registry on a layer-2 network or mainnet, and removing the single owner key with a
+multi-signature or threshold design.
