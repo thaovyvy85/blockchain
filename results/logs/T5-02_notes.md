@@ -7,6 +7,12 @@
   transactions were 1 or 2. With n = 15 the p95 rests on one or two values: indicative only.
 - Effective gas price rounds to 0.0000 gwei (below 0.00005 gwei): the fee did not influence the latency.
 
+## Window 20-22h, run on 2026-12-01 (15 transactions, same contract)
+- n = 15, median 9.23 s, p95 28.00 s, max 31.11 s. Gas per call 1,026,889 to 1,026,901 (same as window 1).
+- Both windows together (n = 30): median 11.18 s, p95 28.00 s, max 31.11 s. No duplicate tx hashes.
+- Week 4 expectation: median 12-24 s and p95 24-36 s; H7 latency criterion: median <= 24 s (met in both windows).
+  Medians are slightly below the expected range, p95 inside it. With n = 15 per window the p95 is indicative only.
+
 ## Observation to explain before the report (not yet understood)
 - `gasUsed` of `register` on Sepolia: 1,026,889 to 1,026,901 for every call after the first, 1,124,809 for the first call.
   Anvil pilot of 18/11 (same contract, same label/uri sizes of 30 and 100 characters): 234,320 per call, first call +17,104.
