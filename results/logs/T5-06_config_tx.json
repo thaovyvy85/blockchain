@@ -1,0 +1,16 @@
+{
+  "label": "IS355-config-m2",
+  "config_hash": "0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051",
+  "uri": "https://github.com/thaovyvy85/blockchain/blob/m2-config-freeze/results/final/config_m2.json",
+  "contract": "0xbf79Fba7fF16159246cD0E541CC5fF0AC1e9ADDD",
+  "owner": "0x49F29A6d97B9f3eA18e86D679B019FA133d915A6",
+  "tx_hash": "0x745562dcce8aeb3c62ae32ccdd8f983f8b748065d3ffe0433e53139e510687a8",
+  "block_number": 12248648,
+  "block_timestamp_unix": 1796108136,
+  "block_timestamp_utc": "2026-12-01T06:55:36+00:00",
+  "gas_used": 916403,
+  "latency_s": 8.7,
+  "sent_utc": "2026-12-01T06:55:26.921+00:00",
+  "receipt_utc": "2026-12-01T06:55:36.616+00:00",
+  "git": "m2-config-freeze-7-gf61cb06"
+}
