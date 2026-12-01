@@ -1,0 +1,113 @@
+% =====================================================================
+% DRAFT (Ý): Smart contract design section for the Week 5 report (main.tex, LNCS).
+% Replaces the Week 4 section 1.3. Gas numbers are pilot measurements on a local Anvil chain
+% (scripts/pilot_gas.py, 01/12/2026), not Sepolia; the MerkleRegistry gas is not measured yet (T5-05).
+% =====================================================================
+
+\subsection{Smart Contract Design}
+\label{sec:contract}
+
+The on-chain part anchors the SHA-256 hashes of the result files in a Vyper 0.4.3 contract.
+Three contracts were written and tested. \texttt{ResultRegistry} stores one record per file hash.
+\texttt{ResultRegistryLite} stores the same record but keeps label and URI only in the event log.
+\texttt{MerkleRegistry} anchors one Merkle root for all task logs of a run. All three are
+append-only: a hash or root is written once and never updated or deleted. Only the account that
+deployed the contract (the \emph{owner}) can write; any account can read.
+
+\subsubsection{ResultRegistry: state and interface}
+
+State: \texttt{owner} (address, set once in the constructor, no transfer function), \texttt{records}
+(\texttt{HashMap[bytes32, Record]} with \texttt{Record = \{submitter, timestamp, label, uri\}}), and
+\texttt{count} (number of registered hashes). Table~\ref{tab:registry} lists the functions. Gas is the
+pilot mean over 10 calls per configuration on Anvil, with the EVM estimate from the gas schedule
+(21,000 base + 22,100 per new storage slot + calldata + event) in brackets.
+
+\begin{table}[t]
+\caption{ResultRegistry functions. Revert messages are the strings in the contract source.}
+\label{tab:registry}
+\begin{tabular}{p{2.6cm}p{2.2cm}p{4.6cm}p{3.6cm}}
+\hline
+Function & Caller & Checks (revert message) & Gas, pilot mean [estimate]\\
+\hline
+\texttt{register(hash, label, uri)} & owner & sender is owner (``not owner''); hash $\neq 0$ (``empty hash''); hash not yet registered (``already registered'') & 167,957 (10/20 characters), 234,320 (30/100), 257,601 (64/128) [170,148 / 238,035 / 261,007]\\
+\texttt{verify(hash)} & anyone, view & none & no gas for an external call\\
+\texttt{get\_record(hash)} & anyone, view & none; an unknown hash returns an empty record & no gas for an external call\\
+\texttt{\_\_init\_\_()} & deployer & none & deployment 341,817\\
+\hline
+\end{tabular}
+\end{table}
+
+The event \texttt{ResultRegistered(file\_hash, submitter, label, timestamp)} is emitted on every
+successful \texttt{register}; \texttt{file\_hash} and \texttt{submitter} are indexed. Step 10 and any
+auditor read it with a log filter on the contract address. The first registration in a fresh contract costs
+more than later ones (183,351 gas for the first 10-character call, against 166,251 for the second), because
+the \texttt{count} slot changes from zero to non-zero.
+
+\subsubsection{Variants and the registration design}
+
+Table~\ref{tab:variants} compares the two single-hash designs with the Merkle design. The pilot measures
+only the first two; the Merkle root cost is still to be measured.
+
+\begin{table}[t]
+\caption{Gas per registration on Anvil (pilot mean over 10 calls, three label/URI sizes) and deployment cost.}
+\label{tab:variants}
+\begin{tabular}{p{3.4cm}rrrr}
+\hline
+Design & Small & Typical & Max & Deployment\\
+\hline
+ResultRegistry (label, uri stored) & 167,957 & 234,320 & 257,601 & 341,817\\
+ResultRegistryLite (label, uri in event) & 79,919 & 80,591 & 81,716 & 267,652\\
+Saving of Lite & 52.4\% & 65.6\% & 68.3\% & --\\
+MerkleRegistry (one root per run) & \multicolumn{3}{c}{to be measured (T5-05)} & to be measured\\
+\hline
+\end{tabular}
+\end{table}
+
+\texttt{ResultRegistryLite} keeps \texttt{submitter} and \texttt{timestamp} in storage, so \texttt{verify}
+and \texttt{get\_record} still work, while \texttt{label} and \texttt{uri} remain readable from the
+transaction log. The pre-registered rule for the final registration (H7) chooses Lite if it saves at least
+50\% at the typical size and the label and URI can be read back from the log. The pilot satisfies the saving
+criterion (65.6\% at the typical size). The final design is recorded in the report when the registration is
+run.
+
+\subsubsection{MerkleRegistry: one root for many logs}
+
+For a run with $n$ task logs, the pipeline computes $\ell_i = H(\texttt{0x00}\,\|\,h_i)$ for each log hash
+$h_i$, and an inner node $H(\texttt{0x01}\,\|\,a\,\|\,b)$. An odd node at the end of a level is promoted
+unchanged. The value written on-chain is the commitment $c = H(\texttt{0x02}\,\|\,n\,\|\,\text{root})$, which
+binds the leaf count so that a proof cannot be replayed against a tree of another size. The domain prefixes
+$\texttt{0x00}$ and $\texttt{0x01}$ stop an inner node from being presented as a leaf. \texttt{register\_root}
+is owner-only and rejects a repeated commitment; \texttt{verify\_proof} recomputes the path from one log
+hash, its index, $n$ and the $\lceil \log_2 n \rceil$ siblings, and returns whether it matches a registered
+commitment. The Merkle design lowers the on-chain cost of the 2,574 logs of one run from one registration each
+to a single root, at the price that a reader needs the log and its proof to check one file.
+
+\subsubsection{Configuration hash (M2)}
+
+At milestone M2 the configuration is frozen. The pipeline computes the SHA-256 of a canonical JSON
+containing the tool versions with their image digests, the run parameters, the non-inferiority and
+descriptive margins of H1b--H2c, and the hash of the registered test plan. The value is
+\texttt{0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051}. It is written on-chain with the
+label \texttt{IS355-config-m2} before any result hash, so that H9 can check that the configuration was fixed
+first. The check \texttt{config\_hash.py --check} fails if the configuration changed after M2.
+
+\subsubsection{Trust model}
+
+The contract guarantees that a registered file is byte-identical to the one whose hash was registered, that
+a hash cannot be registered twice or overwritten, and that the registration time is the block timestamp. It
+does not guarantee that the contents of the file are correct, that the owner is honest, or that the file is
+still available at its URI: the contract stores the hash, not the file. A leaked owner key lets an attacker
+register any hash. The contract does not check the label or the URI beyond their maximum length
+(64 and 128 bytes).
+
+\subsubsection{Testing}
+
+The functional and security tests run on Anvil with \texttt{ape test}. 42 tests pass. Three tests are marked as
+expected failures because the specification lists two behaviours that the contract does not implement: an
+empty URI is accepted (the specification says it must revert with ``Empty URI''), and \texttt{get\_record} of
+an unknown hash returns an empty record (the specification says it must revert with ``Not registered''). The
+specification also named the messages ``Only owner'' and ``Already registered'' and ``Empty hash''; the contract
+uses ``not owner'', ``already registered'' and ``empty hash''. These three differences are recorded as deviations
+8 and 9 in the registered plan. A Hypothesis property test runs 200 random hashes against the contract. The
+design limits (owner key leak, a wrong file registered by the owner, a deleted file) cannot be tested and are
+discussed in the trust model above.
