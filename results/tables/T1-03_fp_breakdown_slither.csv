@@ -1,0 +1,3 @@
+version,fp_units,fp_only_unlimited_gas,fp_by_detector,fp_by_folder,TP_wo_unlimited_gas,FP_wo_unlimited_gas,FN_wo_unlimited_gas,precision_wo_unlimited_gas,f1_wo_unlimited_gas
+0.9.3,80,38,reentrancy-benign=27; reentrancy-eth=10; reentrancy-events=29; reentrancy-no-eth=10; reentrancy-unlimited-gas=43,access_control=11; bad_randomness=7; denial_of_service=2; front_running=3; other=2; reentrancy=6; time_manipulation=2; unchecked_low_level_calls=47,31,42,0,0.4247,0.5962
+0.11.6,78,38,reentrancy-benign=26; reentrancy-eth=8; reentrancy-events=27; reentrancy-no-eth=11; reentrancy-unlimited-gas=42,access_control=11; bad_randomness=7; denial_of_service=2; front_running=3; other=2; reentrancy=6; time_manipulation=2; unchecked_low_level_calls=45,29,40,2,0.4203,0.5800
