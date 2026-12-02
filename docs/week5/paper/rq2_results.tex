@@ -5,7 +5,7 @@
 \subsection{RQ2: Effectiveness on Reentrancy}\label{sec:rq2}
 
 \paragraph{Set-up.}
-Scores use run~1 only, as registered. A unit is a function \((\mathit{file}, \mathit{contract}, \mathit{function})\);
+Scores use run~1 only, as registered. A unit is a function (file, contract, function);
 the 32 Reentrancy labels of SmartBugs-Curated fall in 31 such units. A finding counts only if its detector is
 mapped to Reentrancy and the task finished successfully, so a crash turns every labelled unit of that file into a
 false negative. Recall and precision carry a Wilson 95\% interval; F1 and every 2026\,$-$\,2024 difference carry a
@@ -17,7 +17,7 @@ H5 compares the reported sets of runs 1--3, each a full run of all 858 tasks on 
 \centering
 \caption{Reentrancy at function level, run 1 (31 units). R and P with Wilson 95\% CI, F1 with bootstrap 95\% CI.}
 \label{tab:rq2}
-\begin{tabular}{@{}llrrrlll@{}}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}llrrrlll@{}}
 \toprule
 Tool & Version & TP & FP & FN & Recall & Precision & F1 \\
 \midrule
@@ -28,7 +28,7 @@ Mythril    & 0.24.8  & 25 & 79 & 6  & 0.81 [0.64, 0.91] & 0.24 [0.17, 0.33] & 0.
 SmartCheck & 2.0     & 0  & 0  & 31 & 0.00 [0.00, 0.11] & --                & 0.00 \\
 Aderyn     & 0.6.8   & 18 & 35 & 13 & 0.58 [0.41, 0.74] & 0.34 [0.23, 0.47] & 0.43 [0.29, 0.57] \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Table~\ref{tab:rq2hyp} compares each hypothesis with the expectation registered in Week~4.
@@ -37,7 +37,7 @@ Table~\ref{tab:rq2hyp} compares each hypothesis with the expectation registered 
 \centering
 \caption{RQ2 hypotheses: Week~4 expectation vs.\ observed result.}
 \label{tab:rq2hyp}
-\begin{tabular}{@{}llp{3.6cm}p{4.2cm}l@{}}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}llp{3.6cm}p{4.2cm}l@{}}
 \toprule
 ID & Runs & Expected (Week 4) & Observed & Verdict \\
 \midrule
@@ -47,7 +47,7 @@ H2c & run 1 & descriptive \(\Delta\)P, \(\Delta\)F1 + CI & all CIs contain 0 & n
 H2d & run 1, 3 rules & same sign of \(\Delta\)F1 under 3 rules & signs differ (both tools) & rejected \\
 H5 (findings) & runs 1--3 & identical TP/FP/FN & identical except Mythril & holds except Mythril \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \paragraph{H2a (Slither 2024 recall \(\geq 0.70\)): holds.}
@@ -74,7 +74,7 @@ so small absolute differences change sign (R-T2-01-1).
 \centering
 \caption{\(\Delta\)F1 (2026 $-$ 2024) under three matching rules, paired bootstrap 95\% CI.}
 \label{tab:t201}
-\begin{tabular}{@{}lll@{}}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lll@{}}
 \toprule
 Rule & Slither 0.9.3 \(\rightarrow\) 0.11.6 & Mythril 0.23.15 \(\rightarrow\) 0.24.8 \\
 \midrule
@@ -82,7 +82,7 @@ Rule & Slither 0.9.3 \(\rightarrow\) 0.11.6 & Mythril 0.23.15 \(\rightarrow\) 0.
 (b) line, Reentrancy detectors     & \(+0.000\) [$-$0.000, 0.003] & \(-0.035\) [$-$0.068, $-$0.005] \\
 (c) function, any detector         & \(-0.004\) [$-$0.011, 0.001] & \(+0.013\) [$-$0.020, 0.047] \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \paragraph{Mythril detector scope.}
