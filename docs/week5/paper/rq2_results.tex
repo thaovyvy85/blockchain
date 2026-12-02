@@ -10,6 +10,8 @@ the 32 Reentrancy labels of SmartBugs-Curated fall in 31 such units. A finding c
 mapped to Reentrancy and the task finished successfully, so a crash turns every labelled unit of that file into a
 false negative. Recall and precision carry a Wilson 95\% interval; F1 and every 2026\,$-$\,2024 difference carry a
 paired cluster bootstrap 95\% interval over the 143 files (\(B = 10{,}000\), seed 355) (R-T1-03-1, R-T1-03-2).
+T2-01 re-scores the same run-1 findings under three matching rules (deterministic, one evaluation per rule), and
+H5 compares the reported sets of runs 1--3, each a full run of all 858 tasks on a different machine.
 
 \begin{table}[t]
 \centering
@@ -25,6 +27,25 @@ Mythril    & 0.23.15 & 29 & 88 & 2  & 0.94 [0.79, 0.98] & 0.25 [0.18, 0.33] & 0.
 Mythril    & 0.24.8  & 25 & 79 & 6  & 0.81 [0.64, 0.91] & 0.24 [0.17, 0.33] & 0.37 [0.27, 0.46] \\
 SmartCheck & 2.0     & 0  & 0  & 31 & 0.00 [0.00, 0.11] & --                & 0.00 \\
 Aderyn     & 0.6.8   & 18 & 35 & 13 & 0.58 [0.41, 0.74] & 0.34 [0.23, 0.47] & 0.43 [0.29, 0.57] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rq2hyp} compares each hypothesis with the expectation registered in Week~4.
+
+\begin{table}[t]
+\centering
+\caption{RQ2 hypotheses: Week~4 expectation vs.\ observed result.}
+\label{tab:rq2hyp}
+\begin{tabular}{@{}llp{3.6cm}p{4.2cm}l@{}}
+\toprule
+ID & Runs & Expected (Week 4) & Observed & Verdict \\
+\midrule
+H2a & run 1 & Slither 0.9.3 recall \(\geq 0.70\) & 1.00 [0.89, 1.00] & holds \\
+H2b & run 1 & descriptive \(\Delta\)Recall + CI & Slither \(-0.06\) [$-$0.16, 0.00]; Mythril \(-0.13\) [$-$0.28, 0.00] & no clear change \\
+H2c & run 1 & descriptive \(\Delta\)P, \(\Delta\)F1 + CI & all CIs contain 0 & no clear change \\
+H2d & run 1, 3 rules & same sign of \(\Delta\)F1 under 3 rules & signs differ (both tools) & rejected \\
+H5 (findings) & runs 1--3 & identical TP/FP/FN & identical except Mythril & holds except Mythril \\
 \bottomrule
 \end{tabular}
 \end{table}
