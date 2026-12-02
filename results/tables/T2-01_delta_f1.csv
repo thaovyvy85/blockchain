@@ -1,0 +1,7 @@
+tool,v_2024,v_2026,rule,rule_name,f1_2024,f1_2026,delta_f1,ci_lo,ci_hi,sign
+slither,0.9.3,0.11.6,a,"function-level, Reentrancy detectors (default)",0.4366,0.4203,-0.0163,-0.0551,0.0207,-
+slither,0.9.3,0.11.6,b,"line-level, Reentrancy detectors (Durieux 2020)",0.0142,0.0146,0.0004,-0.0001,0.0027,+
+slither,0.9.3,0.11.6,c,"function-level, any detector",0.0714,0.0675,-0.0039,-0.0105,0.0009,-
+mythril,0.23.15,0.24.8,a,"function-level, Reentrancy detectors (default)",0.3919,0.3704,-0.0215,-0.0825,0.0369,-
+mythril,0.23.15,0.24.8,b,"line-level, Reentrancy detectors (Durieux 2020)",0.2705,0.2359,-0.0346,-0.0684,-0.0051,-
+mythril,0.23.15,0.24.8,c,"function-level, any detector",0.1731,0.1866,0.0134,-0.0199,0.0465,+
