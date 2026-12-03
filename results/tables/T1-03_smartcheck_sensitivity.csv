@@ -1,0 +1,2 @@
+tool,version,run,extra_detector,TP,FP,FN,recall,precision,f1
+smartcheck,2.0,1,SOLIDITY_CALL_WITHOUT_DATA,28,18,3,0.9032,0.6087,0.7273
