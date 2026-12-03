@@ -1,0 +1,175 @@
+% RQ1 (coverage, H1) and RQ3 (time and success rate, H3), baseline E0 (H0). Scenarios T1-01, T1-02, T1-04.
+% Numbers: results/final/{coverage,efficiency,comparison}.csv, results/tables/Tab_T1-01_summary.csv,
+% Tab_T1-04_summary.csv, Tab_T1-04_{slither,mythril}_paired_vs_*.csv, docs/week5/detector_mapping_mapper2.md,
+% data/reference_li2024/li2024_numbers.csv; run-3 timing: results/DEVIATIONS.md rows 11-13.
+% Run-time statistics below use runs 1 and 2 only (DEVIATIONS row 13); the Tab_T1-0x tables still pool 3 runs.
+% Needs \usepackage{booktabs}.
+
+\subsection{Baseline Reproduction (E0, H0)}\label{sec:e0}
+
+\paragraph{Set-up.}
+T1-01 runs the three 2024 versions (Slither 0.9.3, Mythril 0.23.15, SmartCheck 2.0) on the 143 files in three
+full runs, one per machine (3 runs \(\times\) 143 files \(\times\) 3 tools = 1{,}287 tasks, 3{,}600\,s timeout).
+Success rate is reported for run~1 with a Wilson 95\% interval; the other runs give the same success rate for all
+three tools. Run~3 adds about 105\,s of start-up time to every task on its machine
+(Sect.~\ref{sec:threats}), so all times below use the successful tasks of runs 1 and 2 (mean \(\pm\) SD over tasks).
+
+\begin{table}[t]
+\centering
+\caption{E0: 2024 versions vs.\ Li et al.~\cite{li2024sast}. Success: run~1, 143 files, Wilson 95\% CI.
+Time: successful tasks of runs 1--2, mean \(\pm\) SD, \(n\) = tasks.}
+\label{tab:e0}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+ & \multicolumn{2}{c}{Coverage (of 45)} & \multicolumn{2}{c}{Success rate (\%)} & \multicolumn{2}{c}{Time per contract (s)} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Tool & [1] & ours & [1] & ours [95\% CI] & [1] & ours (\(n\)) & Verdict \\
+\midrule
+Slither 0.9.3   & 43 & 43 & 97.34 & 100.0 [97.4, 100.0] & 16.6  & 3.2 \(\pm\) 2.1 (286)   & within tolerance \\
+SmartCheck 2.0  & 14 & 14 & 100   & 100.0 [97.4, 100.0] & 112.7 & 7.2 \(\pm\) 3.4 (286)   & within tolerance \\
+Mythril 0.23.15 & 17 & 17 & 74.87 & 97.9 [94.0, 99.3]   & 579.0 & 453.3 \(\pm\) 789.5 (280) & success +23.0 pp \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{H0: holds for coverage and time ranking, not for Mythril's success rate.}
+Coverage reproduces 43/17/14 exactly. This is true by construction, because the 2024 type sets are taken from
+Table~2 of~\cite{li2024sast} (Sect.~\ref{sec:rq1}). The time ranking Slither \(<\) SmartCheck \(<\) Mythril of~\cite{li2024sast}
+holds (3.2 \(<\) 7.2 \(<\) 453.3\,s), which is the only time criterion registered for E0. Absolute times are 0.2\(\times\)
+(Slither), 0.06\(\times\) (SmartCheck) and 0.8\(\times\) (Mythril) of~\cite{li2024sast}: our files are on average
+smaller than the 788 files of~\cite{li2024sast}, and the hardware differs. Slither and SmartCheck stay within the
+registered \(\pm\)10\,pp on success rate (+2.7 and 0\,pp). Mythril does not. It finishes 140 of 143 files (97.9\%;
+2 timeouts, 1 error) against 74.87\% in~\cite{li2024sast}, so the deviation is +23.0\,pp. Our Week~4 expectation
+(75--97\%) already allowed for a higher value, because SmartBugs-Curated contains only small 0.4.x contracts, and
+SmartBugs gives Mythril 80\% of the 3{,}600\,s task timeout. Both are data and configuration differences, not
+pipeline errors, so we keep the 2024 versions as the baseline and report the deviation as a limitation.
+Run times also vary between machines: the per-run means of Mythril 0.23.15 are 495.0, 411.6 and 496.1\,s.
+
+\subsection{RQ1: Coverage of the 45 Types (H1)}\label{sec:rq1}
+
+\paragraph{Set-up.}
+Coverage is the number of the 45 vulnerability types of~\cite{li2024sast} that at least one detector of a tool
+version addresses. It is deterministic, so there is no interval. T1-02 maps every detector of the six tool versions
+to the 45 types twice, independently (mapper~1 and mapper~2). The numbers below come from mapper~2. They are
+\ph{final after reconciliation with mapper~1; insert agreement (Cohen's \(\kappa\)) here}.
+
+\begin{table}[t]
+\centering
+\caption{Coverage (types of 45). ``Table 2'' = types of~\cite{li2024sast} plus types of detectors added later;
+``detector level'' = our own mapping of each version's detector list (mapper~2).}
+\label{tab:rq1}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Tool & 2024 version & 2026 version & Table 2 & Detector level & Gained / lost \\
+\midrule
+Slither    & 0.9.3   & 0.11.6 & 43 \(\rightarrow\) 43 & 34 \(\rightarrow\) 34 & none / none \\
+Mythril    & 0.23.15 & 0.24.8 & 17 \(\rightarrow\) 18 & 15 \(\rightarrow\) 17 & BM2, DS5 / none \\
+SmartCheck & 2.0     & 2.0    & 14 \(\rightarrow\) 14 & 14 \(\rightarrow\) 14 & -- \\
+Aderyn     & --      & 0.6.8  & --                    & 26                    & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The 2024 numbers are not reproduced at detector level.}
+Mapping the detector names and descriptions gives 34/15/14 instead of 43/17/14. Slither 0.9.3 has, for example,
+no detector for visibility or signature issues, which Table~2 counts. Mythril and SmartCheck differ in both
+directions: for SmartCheck only 5 of the 14 types agree, and Table~2 leaves \texttt{tx.origin} empty although
+SmartCheck has a rule for it. Table~2 was built by three auditors from each tool's documented rules, not from
+detector names, so a name-level mapping cannot reproduce it. We therefore compare 2024 and 2026 with the
+\emph{same} method in both years (the detector-level column) and use Table~2 only for E0.
+
+\paragraph{H1a (Slither closes the two gaps): rejected.}
+Slither 0.11.6 has 17 more detectors than 0.9.3 (e.g.\ \texttt{reentrancy-balance}, \texttt{return-bomb}, oracle and L2 checks),
+but all of them fall into types that 0.9.3 already covers or into none of the 45. Integer Overflow/Underflow (AR2) and
+Transaction Order Dependency (BM2), the two types~\cite{li2024sast} lists as missing, are still not covered. We
+expected this outcome in Week~4 (``most likely still 43''): since Solidity 0.8, arithmetic is checked by default,
+so an overflow detector matters little for new code.
+
+\paragraph{H1b (non-inferiority, \(\delta = 0.15\)): holds.}
+\(\Delta\)Coverage is 0 for Slither and \(+2/45 = +0.044\) for Mythril (\emph{TransactionOrderDependence} and
+\emph{UnexpectedEther} modules); no type is lost by either tool, so \(S(2024) \setminus S(2026) = \emptyset\).
+On the Table~2 basis the gain is only DS5 (17 \(\rightarrow\) 18), because Table~2 already credits Mythril 0.23.15 with
+BM2. Mythril 0.24.8 was released in March 2024 and Mythril has had no release since, so this ``2026'' gain is
+really a 2024 change.
+
+\paragraph{H1c (control): holds.}
+SmartCheck is the same version in both years and gives 14 \(\rightarrow\) 14, so the mapping procedure does not
+create spurious differences.
+
+\paragraph{Aderyn.}
+Aderyn 0.6.8 covers 26 types with the same method, fewer than Slither 0.11.6 (34).
+
+\subsection{RQ3: Time and Success Rate (H3)}\label{sec:rq3}
+
+\paragraph{Set-up.}
+T1-04 uses all six tool versions on the 143 files in three runs (858 tasks per run). The failure categories are
+timeout, compile failure and other error. Success rate is per run (run~1 in Table~\ref{tab:rq3}); the paired
+2026\,$-$\,2024 difference over all 429 tasks (3 runs) has a 95\% \(t\) interval and a Wilcoxon test with Holm
+correction. Time uses successful tasks of runs 1--2, paired by file and run.
+
+\begin{table}[t]
+\centering
+\caption{RQ3, all tool versions. Success: run~1 (143 files) with Wilson 95\% CI and failures by type. Time:
+successful tasks of runs 1--2, mean \(\pm\) SD and median.}
+\label{tab:rq3}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}llrlrrrr@{}}
+\toprule
+Tool & Version & Success & Success rate [95\% CI] & Timeout & Other error & Time (s), mean \(\pm\) SD (\(n\)) & Median (s) \\
+\midrule
+Slither    & 0.9.3   & 143 & 1.000 [0.974, 1.000] & 0 & 0  & 3.2 \(\pm\) 2.1 (286)     & 3.4  \\
+Slither    & 0.11.6  & 140 & 0.979 [0.940, 0.993] & 0 & 3  & 3.0 \(\pm\) 1.6 (280)     & 3.3  \\
+Mythril    & 0.23.15 & 140 & 0.979 [0.940, 0.993] & 2 & 1  & 453.3 \(\pm\) 789.5 (280) & 47.3 \\
+Mythril    & 0.24.8  & 134 & 0.937 [0.885, 0.967] & 7 & 2  & 598.5 \(\pm\) 922.6 (271) & 72.6 \\
+SmartCheck & 2.0     & 143 & 1.000 [0.974, 1.000] & 0 & 0  & 7.2 \(\pm\) 3.4 (286)     & 8.0  \\
+Aderyn     & 0.6.8   & 125 & 0.874 [0.810, 0.919] & 0 & 18 & 1.6 \(\pm\) 0.8 (250)     & 1.7  \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{H3a (success rate): holds; both 2026 versions lose a few files.}
+No tool fails to compile a file. Slither 0.11.6 crashes on the same 3 files in every run
+(two Reentrancy files with an \texttt{AssertionError} on the 0.4.x form \texttt{call.value(x)("")}, see Sect.~\ref{sec:rq2}), so its success rate is 2.1\,pp lower than
+0.9.3. The paired difference over 429 tasks, \(-0.021\) [$-$0.035, $-$0.007] (Holm \(p = 0.005\)), is small but its
+interval excludes 0. Mythril 0.24.8 finishes 4.2\,pp fewer files than 0.23.15 in run~1 (7 instead of 2 timeouts),
+with a paired difference of \(-0.033\) [$-$0.050, $-$0.016] over 3 runs (Holm \(p < 0.001\)). It receives 90\% of
+the task timeout instead of 80\% (Sect.~\ref{sec:config}), so the drop happens despite more time. Both drops stay
+inside the expectation of Week~4 (about \(-2\)\,pp for Slither, within \(\pm\)5\,pp for Mythril) and far from the
+rejection threshold of a 10\,pp drop. Aderyn analyses 125 of 143 files (87.4\%); the 18 failures are 17 ``unsupported
+AST'' errors on 0.4.x code and one ``solc too old''. This matches the pilot of Week~4 exactly, so H4 holds.
+
+\paragraph{H3b (time): holds; Mythril 2026 is slower.}
+Slither 0.11.6 is as fast as 0.9.3 (paired \(-0.20\)\,s per contract, 95\% CI [$-$0.34, $-$0.05], runs 1--2).
+Mythril 0.24.8 needs on average 214\,s more per contract than 0.23.15 (CI [168, 260]\,s), and it is faster on only 27 of
+271 pairs. Part of this difference is the longer execution timeout, which lets slow files run longer. The
+ranking Slither \(<\) SmartCheck \(<\) Mythril holds for both years, and Mythril remains two orders of magnitude
+slower than Slither (453/3.2 \(\approx\) 140\(\times\) in 2024, 599/3.0 \(\approx\) 200\(\times\) in 2026), so H3 is not
+rejected. Compared with the Week~4 ranges, Slither (3.0--3.2\,s) and SmartCheck (7.2\,s) fall inside the expected
+2--4\,s and 5--10\,s. Mythril 0.23.15 (453\,s) is just below the expected 600--1{,}000\,s, because the pilot used only
+the 31 Reentrancy files, which are larger. Mythril's times are very skewed (median 47\,s vs.\ mean 453\,s): a few
+files run until the timeout while most finish within a minute. Aderyn is the fastest tool (1.6\,s).
+
+\paragraph{Runs and machines.}
+Success rates are identical in all three runs for every tool except Mythril 0.24.8 (93.7\%, 95.8\%, 94.4\%).
+Times depend on the machine. Slither 0.9.3 averages 4.6\,s in run~1 and 1.8\,s in run~2, a factor of about 2.5, so
+absolute times are reported only for comparisons on the same machine. Including run~3 would raise the mean of
+Slither 0.9.3 to 38.6\,s with a 3-run interval of [$-$114, 191]\,s (\texttt{Tab\_T1-01\_summary}). That value
+reflects the per-task overhead of the run-3 machine, not the tool.
+
+\begin{table}[t]
+\centering
+\caption{Hypotheses of RQ1 and RQ3: Week~4 expectation vs.\ observed result.}
+\label{tab:rq13hyp}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}llp{4.0cm}p{4.6cm}l@{}}
+\toprule
+ID & Runs & Expected (Week 4) & Observed & Verdict \\
+\midrule
+H0  & 3 (T1-01) & coverage 43/17/14; success \(\pm\)10\,pp of [1]; time ranking & coverage equal; ranking equal; Mythril success +23.0\,pp & holds except Mythril success \\
+H1a & -- & Slither still lacks AR2, BM2 & still lacks both & rejected (as expected) \\
+H1b & -- & \(\Delta\)Coverage \(\geq -0.15\), no type lost & Slither 0, Mythril +0.044; none lost & holds \\
+H1c & -- & SmartCheck \(\Delta = 0\) & 0 & holds \\
+H3a & 3 (T1-04) & Slither \(\approx -2\)\,pp, Mythril within \(\pm\)5\,pp, no drop \(>\) 10\,pp & $-$2.1\,pp, $-$4.2\,pp (run 1) & holds \\
+H3b & 1--2 (time) & Slither 2--4\,s, SmartCheck 5--10\,s, Mythril 600--1{,}000\,s; ranking kept & 3.0--3.2, 7.2, 453--599\,s; ranking kept & holds \\
+H4  & 3 & Aderyn success 85--90\% & 87.4\% & holds \\
+\bottomrule
+\end{tabular}}
+\end{table}
