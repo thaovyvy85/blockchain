@@ -162,13 +162,20 @@ def bootstrap(counts_by_version, files, metric="f1", B=B_DEFAULT, seed=SEED):
 
 
 # ---------- efficiency ----------
-def efficiency(status, tool, version, n_files):
+# Run 3 was executed on a machine where every task carries about 105 s of extra start-up time
+# (results/DEVIATIONS.md, row 11), so run times come from runs 1 and 2; statuses and findings use all runs.
+TIME_RUNS = ("1", "2")
+
+
+def efficiency(status, tool, version, n_files, time_runs=TIME_RUNS):
     rows = [s for s in status if s["tool"].lower() == tool and s["version"] == version]
     r1 = [s for s in rows if str(s["run"]) == "1"]
     cnt = defaultdict(int)
     for s in r1:
         cnt[s["status"].strip().lower()] += 1
-    ok_times = [float(s["time_s"]) for s in rows if s["status"].strip().lower() == "success"]
+    ok = [s for s in rows if s["status"].strip().lower() == "success"]
+    ok_times = [float(s["time_s"]) for s in ok if str(s["run"]) in time_runs]
+    all_times = [float(s["time_s"]) for s in ok]
     succ = cnt["success"]
     lo, hi = wilson(succ, n_files)
     return {
@@ -177,6 +184,7 @@ def efficiency(status, tool, version, n_files):
         "compile_fail_rate": cnt["compile_fail"] / n_files,
         "other_fail_rate": (n_files - succ - cnt["timeout"] - cnt["compile_fail"]) / n_files,
         "avg_time_s": sum(ok_times) / len(ok_times) if ok_times else None,
+        "avg_time_all_runs_s": sum(all_times) / len(all_times) if all_times else None,
     }
 
 
@@ -231,7 +239,7 @@ def main(B=B_DEFAULT):
 
     with open(OUT_DIR / "efficiency.csv", "w", newline="", encoding="utf-8") as f:
         keys = ["success_rate", "success_lo", "success_hi", "timeout_rate",
-                "compile_fail_rate", "other_fail_rate", "avg_time_s"]
+                "compile_fail_rate", "other_fail_rate", "avg_time_s", "avg_time_all_runs_s"]
         w = csv.writer(f)
         w.writerow(["tool", "version"] + keys)
         for tool, ver in tvs:
