@@ -10,8 +10,8 @@ Run     python3 scripts/rq2_analysis.py [--B 10000]
 Detector names: tools/detector_map.csv stores Mythril names in snake case
 ('state_access_after_external_call_swc_107') while SmartBugs findings use the title
 ('State access after external call (SWC 107)'). Names are compared after slug().
-2026 versions are not yet in tools/detector_map.csv; their Reentrancy detectors are taken
-from T1-02 (rater 1) and marked provisional below.
+2026 rows are in tools/detector_map.csv since the T1-02 reconciliation (DEVIATIONS 14);
+PROVISIONAL_2026 is only a fallback for a detector map without them.
 """
 import argparse
 import csv

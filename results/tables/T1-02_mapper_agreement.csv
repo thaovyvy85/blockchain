@@ -1,0 +1,2 @@
+detectors,agree,disagree,percent_agreement,cohen_kappa,scope
+112,103,9,0.9196,0.8429,"new/removed detectors of Slither 0.11.6, Mythril 0.24.8 and all Aderyn 0.6.8 detectors"

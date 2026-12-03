@@ -1,11 +1,13 @@
 % RQ2 results and error analysis (T1-03, T2-01, H5). Numbers: results/tables/T1-03_*.csv, T2-01_delta_f1.csv,
-% H5_run_agreement.csv, T1-03_fp_breakdown_slither.csv, results/processed/T1-03_fp_fn_review_verdicts.csv
-% (python3 scripts/rq2_analysis.py; R-IDs in results/RESULTS_MANIFEST.csv). Needs \usepackage{booktabs}.
+% H5_run_agreement.csv, T1-03_fp_breakdown_slither.csv, T1-03_runs_mean_sd.csv, T1-03_fn_causes.csv,
+% results/processed/T1-03_fp_fn_review_verdicts.csv
+% (python3 scripts/rq2_analysis.py; python3 scripts/rq2_runs_summary.py; R-IDs in results/RESULTS_MANIFEST.csv). Needs \usepackage{booktabs}.
 
 \subsection{RQ2: Effectiveness on Reentrancy}\label{sec:rq2}
 
 \paragraph{Set-up.}
-Scores use run~1 only, as registered. A unit is a function (file, contract, function);
+Point estimates and intervals use run~1, as registered: one evaluation per tool version, 31 labelled units in
+143 files. Table~\ref{tab:rq2runs} repeats the scores for runs 1--3 (\(n = 3\) runs) as mean \(\pm\) SD. A unit is a function (file, contract, function);
 the 32 Reentrancy labels of SmartBugs-Curated fall in 31 such units. A finding counts only if its detector is
 mapped to Reentrancy and the task finished successfully, so a crash turns every labelled unit of that file into a
 false negative. Recall and precision carry a Wilson 95\% interval; F1 and every 2026\,$-$\,2024 difference carry a
@@ -31,6 +33,24 @@ Aderyn     & 0.6.8   & 18 & 35 & 13 & 0.58 [0.41, 0.74] & 0.34 [0.23, 0.47] & 0.
 \end{tabular}}
 \end{table}
 
+\begin{table}[t]
+\centering
+\caption{Reentrancy over runs 1--3 (\(n = 3\) runs, three machines): mean \(\pm\) SD.}
+\label{tab:rq2runs}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}llrlll@{}}
+\toprule
+Tool & Version & Runs & Recall & Precision & F1 \\
+\midrule
+Slither    & 0.9.3   & 3 & 1.000 \(\pm\) 0.000 & 0.279 \(\pm\) 0.000 & 0.437 \(\pm\) 0.000 \\
+Slither    & 0.11.6  & 3 & 0.935 \(\pm\) 0.000 & 0.271 \(\pm\) 0.000 & 0.420 \(\pm\) 0.000 \\
+Mythril    & 0.23.15 & 3 & 0.935 \(\pm\) 0.000 & 0.246 \(\pm\) 0.001 & 0.390 \(\pm\) 0.002 \\
+Mythril    & 0.24.8  & 3 & 0.796 \(\pm\) 0.019 & 0.230 \(\pm\) 0.009 & 0.357 \(\pm\) 0.012 \\
+SmartCheck & 2.0     & 3 & 0.000 \(\pm\) 0.000 & --                     & 0.000 \(\pm\) 0.000 \\
+Aderyn     & 0.6.8   & 3 & 0.581 \(\pm\) 0.000 & 0.340 \(\pm\) 0.000 & 0.429 \(\pm\) 0.000 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 Table~\ref{tab:rq2hyp} compares each hypothesis with the expectation registered in Week~4.
 
 \begin{table}[t]
@@ -41,10 +61,10 @@ Table~\ref{tab:rq2hyp} compares each hypothesis with the expectation registered 
 \toprule
 ID & Runs & Expected (Week 4) & Observed & Verdict \\
 \midrule
-H2a & run 1 & Slither 0.9.3 recall \(\geq 0.70\) & 1.00 [0.89, 1.00] & holds \\
+H2a & run 1 (31 units) & Slither 0.9.3 recall \(\geq 0.70\) & 1.00 [0.89, 1.00] & holds \\
 H2b & run 1 & descriptive \(\Delta\)Recall + CI & Slither \(-0.06\) [$-$0.16, 0.00]; Mythril \(-0.13\) [$-$0.28, 0.00] & no clear change \\
 H2c & run 1 & descriptive \(\Delta\)P, \(\Delta\)F1 + CI & all CIs contain 0 & no clear change \\
-H2d & run 1, 3 rules & same sign of \(\Delta\)F1 under 3 rules & signs differ (both tools) & rejected \\
+H2d & run 1, 3 rules (1 each) & same sign of \(\Delta\)F1 under 3 rules & signs differ (both tools) & rejected \\
 H5 (findings) & runs 1--3 & identical TP/FP/FN & identical except Mythril & holds except Mythril \\
 \bottomrule
 \end{tabular}}
@@ -60,7 +80,9 @@ and \(\Delta\)F1 \(= -0.016\) (CI [$-$0.06, 0.02]). The whole recall loss comes 
 crashes (\texttt{AssertionError} on the Solidity 0.4.x form \texttt{call.value(x)("")}); on every file it analyses,
 0.11.6 finds the same labelled functions as 0.9.3. For Mythril, \(\Delta\)Recall \(= -0.13\) (CI [$-$0.28, 0.00]) and
 \(\Delta\)F1 \(= -0.02\) (CI [$-$0.08, 0.04]). No interval excludes zero, so neither tool shows a clear change; the
-direction is a small loss, not the improvement one might expect from two years of development.
+direction is a small loss, not the improvement one might expect from two years of development. Over runs 1--3 the
+picture is the same: Slither F1 0.437 vs.\ 0.420 with SD 0 in both versions, Mythril 0.390 \(\pm\) 0.002 vs.\
+0.357 \(\pm\) 0.012 (Table~\ref{tab:rq2runs}, R-T1-03-8).
 
 \paragraph{H2d (robustness to the matching rule): does not hold.}
 \(\Delta\)F1 keeps the same sign under all three rules for neither tool (Table~\ref{tab:t201}), so the H2c direction
@@ -92,6 +114,19 @@ T1-02 kept only the first. With that narrower scope recall is unchanged, while p
 0.64 (2026) and F1 to 0.79 and 0.71; \(\Delta\)Precision then becomes clearly negative ($-$0.05, CI [$-$0.11, $-$0.001])
 (R-T1-03-4). The Mythril precision reported for RQ2 therefore depends mostly on this mapping choice.
 
+\paragraph{Comparison with~\cite{li2024sast}.}
+The comparison is one of direction only: \cite{li2024sast} uses its own benchmark of 788 files and 1{,}434
+Reentrancy cases, reports a detection rate per category rather than precision per category, and does not state its
+exact matching rule. Three results agree. Slither is the strongest Reentrancy detector in both studies (85.63\%
+in~\cite{li2024sast}, recall 1.00 here), and false positives dominate (\cite{li2024sast} reports precision below
+10\% over all categories; our Reentrancy precision is 0.24--0.34, higher because only one well-labelled category is
+scored). Most false alarms come from simple pattern rules, which~\cite{li2024sast} also names as the main cause.
+Two results differ. Mythril detects 98 of 1{,}434 cases (6.8\%) in~\cite{li2024sast}, with 193 timeouts, but has
+recall 0.94 here; the curated Reentrancy files are short Solidity~0.4 contracts that symbolic execution explores
+within the time limit, and we count both SWC-107 findings. SmartCheck detects 201 cases (14\%)
+in~\cite{li2024sast} but none here, for the mapping reason given above. These are differences of benchmark and
+mapping, not evidence that the tools changed.
+
 \paragraph{Stability across runs (H5, findings).}
 Runs 2 and 3, on two other machines, give exactly the same reported Reentrancy set as run~1 for Slither (both
 versions), SmartCheck and Aderyn (Jaccard 1.00). Mythril varies slightly: Jaccard 0.99 (0.23.15) and 0.94 (0.24.8);
@@ -100,7 +135,18 @@ finishing and hitting the time limit. By the registered rule (any TP/FP/FN diffe
 which the plan anticipated for a symbolic-execution tool (R-H5-1).
 
 \paragraph{Error analysis.}
-All false negatives of Slither are crashes: 0.9.3 has none and the two of 0.11.6 are the files above. The 80 false
+\emph{False negatives.} All false negatives of Slither are crashes: 0.9.3 has none and the two of 0.11.6 are the
+files above. Mythril 0.23.15 misses 2 units (one timeout on \texttt{spank\_chain\_payment.sol}, one analysed but
+not reported). Mythril 0.24.8 misses 6: the same timeout plus five \texttt{Collect} functions in five near-identical
+wallet contracts (e.g.\ \texttt{U\_BANK}, \texttt{MY\_BANK}) that it analyses without error but no longer flags,
+while 0.23.15 flags all five; this accounts for the whole Mythril recall loss in H2b. Aderyn misses 13: 6 files
+fail to analyse (\texttt{other\_error}) and 7 units are analysed but not flagged, five of them the same
+\texttt{Collect} pattern. SmartCheck's 31 false negatives are all analysed files: its only Reentrancy type in the
+map of~\cite{li2024sast} (RE2, reentrancy through \texttt{transfer}) never fires. Its
+\texttt{SOLIDITY\_CALL\_WITHOUT\_DATA} rule does fire inside 28 of the 31 labelled functions, but~\cite{li2024sast}
+maps it to no type; counted as Reentrancy, SmartCheck would reach recall 0.90 and precision 0.61. We keep the
+original mapping and report this only as a sensitivity result (R-T1-03-9).
+\emph{False positives.} The 80 false
 positives of Slither 0.9.3 are concentrated: 38 (48\%) come only from \texttt{reentrancy-unlimited-gas}, which flags
 \texttt{send}/\texttt{transfer} calls that forward 2{,}300 gas and cannot re-enter; without that detector precision
 is 0.42 and F1 0.60 with recall unchanged (0.42 and 0.58 for 0.11.6). Most false positives sit in
@@ -109,7 +155,8 @@ label. We reviewed all false negatives and 20 randomly chosen false positives pe
 20 are true false alarms (2{,}300-gas transfers, calls to owner-set or otherwise trusted contracts, or state updated
 before the call behind a mutex) and 1 is a missing label: \texttt{keepMyEther.withdraw} pays
 \texttt{balances[msg.sender]} with \texttt{call.value} before zeroing it, a textbook reentrancy that the dataset labels
-only as an unchecked low-level call. For 0.11.6, 19 are true false alarms and 1 is unclear (Parity
-\texttt{WalletLibrary.confirm}, exploitable only through a transaction approved by the owners). A second reviewer
-re-assessed 10 of these items independently; agreement is reported with the threats to validity.
-% TODO after Nguyen's review: fill agreement (x/10) and Cohen's kappa here or in Threats.
+only as an unchecked low-level call. For 0.11.6, all 20 are true false alarms. A second reviewer judged 10 of these items without seeing
+the first verdicts and agreed on 9 (90\%, Cohen's \(\kappa = 0.76\)). The one difference, Parity
+\texttt{WalletLibrary.confirm}, calls an owner-approved target before deleting the pending transaction and can be
+abused only if the owners approve a malicious target; we count it as a false alarm under the trusted-owner
+assumption and state that assumption here.

@@ -218,3 +218,210 @@ oyente,0.2.7,Parity_Multisig_Bug_2,unprotected-destruct,Access Control,SWC-106,L
 oyente,0.2.7,Re-Entrancy_Vulnerability,reentrancy-with-eth-transfer,Reentrancy,SWC-107,Li2024 DetectionRules_Mapping.xlsx
 oyente,0.2.7,Timestamp_Dependency,timestamp,Block manipulation,SWC-116,Li2024 DetectionRules_Mapping.xlsx
 oyente,0.2.7,Transaction_Ordering_Dependence_TOD,transaction-order-dependency,Block manipulation,SWC-114,Li2024 DetectionRules_Mapping.xlsx
+slither,0.11.6,arbitrary-send-erc20,arbitrary-send-erc20,Access Control,,copied from 0.9.3 (same detector)
+slither,0.11.6,arbitrary-send-erc20-permit,arbitrary-send-erc20-no-permit,Access Control,,copied from 0.9.3 (same detector)
+slither,0.11.6,calls-loop,uncontrolled-resource-consumption,Denial of Services,,copied from 0.9.3 (same detector)
+slither,0.11.6,controlled-delegatecall,arbitrary-delegatecall,Access Control,SWC-112,copied from 0.9.3 (same detector)
+slither,0.11.6,external-function,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,function-init-state,function-init-state,Access Control,,copied from 0.9.3 (same detector)
+slither,0.11.6,tx-origin,tx-origin-usage,Access Control,SWC-115,copied from 0.9.3 (same detector)
+slither,0.11.6,unchecked-lowlevel,unchecked-low-level-call,Access Control,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,unchecked-transfer,arbitrary-transfer,Access Control,,copied from 0.9.3 (same detector)
+slither,0.11.6,unused-return,unused-return,Access Control,SWC-104,copied from 0.9.3 (same detector)
+slither,0.11.6,divide-before-multiply,arithmetic-order,Arithmetic,,copied from 0.9.3 (same detector)
+slither,0.11.6,enum-conversion,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,events-maths,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,incorrect-equality,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,incorrect-shift,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,incorrect-unary,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,timestamp,timestamp,Block manipulation,SWC-116,copied from 0.9.3 (same detector)
+slither,0.11.6,weak-prng,prng,Block manipulation,,copied from 0.9.3 (same detector)
+slither,0.11.6,pragma,different-pragma,Code Quality,SWC-103,copied from 0.9.3 (same detector)
+slither,0.11.6,solc-version,version-only,Code Quality,SWC-103,copied from 0.9.3 (same detector)
+slither,0.11.6,arbitrary-send-eth,force-send-ether-cause-revert,Denial of Services,,copied from 0.9.3 (same detector)
+slither,0.11.6,delegatecall-loop,uncontrolled-resource-consumption,Denial of Services,,copied from 0.9.3 (same detector)
+slither,0.11.6,locked-ether,ether-locked,Denial of Services,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,suicidal,unprotected-destruct,Access Control,SWC-106,copied from 0.9.3 (same detector)
+slither,0.11.6,unchecked-send,send-in-contract,Denial of Services,SWC-105,copied from 0.9.3 (same detector)
+slither,0.11.6,missing-zero-check,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,assert-state-change,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,boolean-cst,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,boolean-equal,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,constant-function-asm,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,constant-function-state,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,costly-loop,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,cyclomatic-complexity,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,dead-code,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,deprecated-standards,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,domain-separator-collision,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,erc20-indexed,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,erc20-interface,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,erc721-interface,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,events-access,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,low-level-calls,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,msg-value-loop,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,protected-vars,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,redundant-statements,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,too-many-digits,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,unprotected-upgrade,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,incorrect-modifier,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,mapping-deletion,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,missing-inheritance,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,multiple-constructors,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,name-reused,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,naming-convention,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,reused-constructor,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,rtlo,Ignore,Ignore,SWC-130,copied from 0.9.3 (same detector)
+slither,0.11.6,shadowing-builtin,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,shadowing-local,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,tautology,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,unimplemented-functions,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,unused-state,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,void-cst,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,write-after-write,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,abiencoderv2-array,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,array-by-reference,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,constable-states,Ignore,Ignore,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,immutable-states,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,public-mappings-nested,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,shadowing-abstract,Ignore,Ignore,SWC-119,copied from 0.9.3 (same detector)
+slither,0.11.6,shadowing-state,Ignore,Ignore,SWC-119,copied from 0.9.3 (same detector)
+slither,0.11.6,uninitialized-local,Ignore,Ignore,SWC-109,copied from 0.9.3 (same detector)
+slither,0.11.6,var-read-using-this,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,variable-scope,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,uninitialized-fptr-cst,Ignore,Ignore,,copied from 0.9.3 (same detector)
+slither,0.11.6,uninitialized-state,Ignore,Ignore,SWC-109,copied from 0.9.3 (same detector)
+slither,0.11.6,reentrancy-benign,reentrancy,Reentrancy,SWC-107,copied from 0.9.3 (same detector)
+slither,0.11.6,reentrancy-eth,reentrancy,Reentrancy,SWC-107,copied from 0.9.3 (same detector)
+slither,0.11.6,reentrancy-events,reentrancy,Reentrancy,SWC-107,copied from 0.9.3 (same detector)
+slither,0.11.6,reentrancy-no-eth,reentrancy,Reentrancy,SWC-107,copied from 0.9.3 (same detector)
+slither,0.11.6,reentrancy-unlimited-gas,reentrancy,Reentrancy,SWC-107,copied from 0.9.3 (same detector)
+slither,0.11.6,assembly,assembly-usage,Storage & Memory,UN,copied from 0.9.3 (same detector)
+slither,0.11.6,controlled-array-length,Array length manipulation,Storage & Memory,,copied from 0.9.3 (same detector)
+slither,0.11.6,storage-array,memory-manipulation,Storage & Memory,,copied from 0.9.3 (same detector)
+slither,0.11.6,uninitialized-storage,memory-manipulation,Storage & Memory,SWC-109,copied from 0.9.3 (same detector)
+mythril,0.24.8,write_to_an_arbitrary_storage_location_swc_124,memory manipulation,Storage & Memory,SWC-124,copied from 0.23.15 (same finding names)
+mythril,0.24.8,external_call_to_user_supplied_address_swc_107,reentrancy,Reentrancy,SWC-107,copied from 0.23.15 (same finding names)
+mythril,0.24.8,state_access_after_external_call_swc_107,reentrancy,Reentrancy,SWC-107,copied from 0.23.15 (same finding names)
+mythril,0.24.8,exception_state_swc_110,Ignore,Ignore,SWC-110,copied from 0.23.15 (same finding names)
+mythril,0.24.8,Ether_send,send-in-contract,Denial of Services,UN,copied from 0.23.15 (same finding names)
+mythril,0.24.8,multiple_calls_in_a_single_transaction_swc_113,dos-with-failed-call,Denial of Services,SWC-113,copied from 0.23.15 (same finding names)
+mythril,0.24.8,dependence_on_predictable_environment_variable_swc_120,prng,Block manipulation,SWC-120,copied from 0.23.15 (same finding names)
+mythril,0.24.8,dependence_on_predictable_environment_variable_swc_116,timestamp,Block manipulation,SWC-116,copied from 0.23.15 (same finding names)
+mythril,0.24.8,Transaction_order_dependence,transaction-order-dependency,Block manipulation,UN,copied from 0.23.15 (same finding names)
+mythril,0.24.8,integer_arithmetic_bugs_swc_101,integer-overflow-underflow,Arithmetic,SWC-101,copied from 0.23.15 (same finding names)
+mythril,0.24.8,Call_data_forwarded_with_delegatecall(),arbitrary-delegatecall,Access Control,SWC-112,copied from 0.23.15 (same finding names)
+mythril,0.24.8,unprotected_selfdestruct_swc_106,unprotected-destruct,Access Control,SWC-106,copied from 0.23.15 (same finding names)
+mythril,0.24.8,message_call_to_external_contract,call-inject,Access Control,UN,copied from 0.23.15 (same finding names)
+mythril,0.24.8,unchecked_return_value_from_external_call_swc_104,unchecked-low-level-call,Access Control,SWC-104,copied from 0.23.15 (same finding names)
+mythril,0.24.8,delegatecall_to_user_supplied_address_swc_112,arbitrary-delegatecall,Access Control,SWC-112,copied from 0.23.15 (same finding names)
+mythril,0.24.8,dependence_on_tx_origin_swc_115,tx-origin-usage,Access Control,SWC-115,copied from 0.23.15 (same finding names)
+mythril,0.24.8,unprotected_ether_withdrawal_swc_105,unprotected-ether-withdrawal,Access Control,SWC-105,copied from 0.23.15 (same finding names)
+mythril,0.24.8,jump_to_an_arbitrary_instruction_swc_127,call-inject,Access Control,SWC-127,copied from 0.23.15 (same finding names)
+aderyn,0.6.8,abi-encode-packed-hash-collision,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,arbitrary-transfer-from,AC1+AC10,Access Control,,T1-02 reconciled
+aderyn,0.6.8,assert-state-change,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,block-timestamp-deadline,BM1,Block Manipulation,,T1-02 reconciled
+aderyn,0.6.8,boolean-equality,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,builtin-symbol-shadowing,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,centralization-risk,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,constant-function-changes-state,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,constant-function-contains-assembly,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,contract-locks-ether,DS2,Denial of Services,,T1-02 reconciled
+aderyn,0.6.8,costly-loop,DS3,Denial of Services,,T1-02 reconciled
+aderyn,0.6.8,dangerous-unary-operator,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,dead-code,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,delegate-call-unchecked-address,AC15,Access Control,,T1-02 reconciled
+aderyn,0.6.8,delegatecall-in-loop,SM7,Storage & Memory,,T1-02 reconciled
+aderyn,0.6.8,delete-nested-mapping,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,deprecated-oz-function,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,division-before-multiplication,AR1,Arithmetic,,T1-02 reconciled
+aderyn,0.6.8,dynamic-array-length-assignment,AR3,Arithmetic,,T1-02 reconciled
+aderyn,0.6.8,ecrecover,CR2,Cryptographic,,T1-02 reconciled
+aderyn,0.6.8,empty-block,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,empty-require-revert,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,enumerable-loop-removal,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,eth-send-unchecked-address,AC12,Access Control,,T1-02 reconciled
+aderyn,0.6.8,experimental-encoder,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,function-initializing-state,AC5,Access Control,,T1-02 reconciled
+aderyn,0.6.8,function-pointer-in-constructor,SM1,Storage & Memory,,T1-02 reconciled
+aderyn,0.6.8,function-selector-collision,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,inconsistent-type-names,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,incorrect-caret-operator,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,incorrect-erc20-interface,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,incorrect-erc721-interface,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,incorrect-shift-order,SM4,Storage & Memory,,T1-02 reconciled
+aderyn,0.6.8,incorrect-use-of-modifier,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,internal-function-used-once,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,large-numeric-literal,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,literal-instead-of-constant,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,local-variable-shadowing,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,missing-inheritance,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,misused-boolean,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,modifier-used-only-once,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,msg-value-in-loop,SM3,Storage & Memory,,T1-02 reconciled
+aderyn,0.6.8,multiple-constructors,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,multiple-placeholders,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,nested-struct-in-mapping,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,non-reentrant-not-first,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,out-of-order-retryable,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,pre-declared-local-variable-usage,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,push-zero-opcode,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,redundant-statement,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,reentrancy-state-change,reentrancy,Reentrancy,,T1-02 reconciled
+aderyn,0.6.8,require-revert-in-loop,DS4,Denial of Services,,T1-02 reconciled
+aderyn,0.6.8,return-bomb,DS4,Denial of Services,,T1-02 reconciled
+aderyn,0.6.8,reused-contract-name,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,rtlo,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,selfdestruct,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,signed-integer-storage-array,SM5,Storage & Memory,,T1-02 reconciled
+aderyn,0.6.8,solmate-safe-transfer-lib,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,state-change-without-event,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,state-no-address-check,AC11,Access Control,,T1-02 reconciled
+aderyn,0.6.8,state-variable-could-be-constant,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,state-variable-could-be-immutable,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,state-variable-init-order,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,state-variable-read-external,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,state-variable-shadowing,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,storage-array-length-not-cached,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,storage-array-memory-edit,SM6,Storage & Memory,,T1-02 reconciled
+aderyn,0.6.8,strict-equality-contract-balance,DS5,Denial of Services,,T1-02 reconciled
+aderyn,0.6.8,tautological-compare,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,tautology-or-contradiction,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,todo,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,tx-origin-used-for-auth,AC6,Access Control,,T1-02 reconciled
+aderyn,0.6.8,unchecked-low-level-call,AC16,Access Control,,T1-02 reconciled
+aderyn,0.6.8,unchecked-return,AC16,Access Control,,T1-02 reconciled
+aderyn,0.6.8,unchecked-send,AC16,Access Control,,T1-02 reconciled
+aderyn,0.6.8,uninitialized-local-variable,SM8,Storage & Memory,,T1-02 reconciled
+aderyn,0.6.8,unprotected-initializer,AC8,Access Control,,T1-02 reconciled
+aderyn,0.6.8,unsafe-casting,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,unsafe-erc20-operation,AC16,Access Control,,T1-02 reconciled
+aderyn,0.6.8,unsafe-oz-erc721-mint,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,unspecific-solidity-pragma,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,unused-error,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,unused-import,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,unused-public-function,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,unused-state-variable,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,void-constructor,Ignore,Ignore,,T1-02 reconciled
+aderyn,0.6.8,weak-randomness,BM3,Block Manipulation,,T1-02 reconciled
+aderyn,0.6.8,yul-return,SM4,Storage & Memory,,T1-02 reconciled
+slither,0.11.6,cache-array-length,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,chainlink-feed-registry,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,chronicle-unchecked-price,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,encode-packed-collision,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,gelato-unprotected-randomness,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,incorrect-exp,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,incorrect-return,SM4,Storage & Memory,,T1-02 reconciled
+slither,0.11.6,incorrect-using-for,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,msg-value-in-nonpayable,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,optimism-deprecation,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,out-of-order-retryable,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,pyth-deprecated-functions,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,pyth-unchecked-confidence,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,pyth-unchecked-publishtime,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,reentrancy-balance,reentrancy,Reentrancy,,T1-02 reconciled
+slither,0.11.6,return-bomb,DS4,Denial of Services,,T1-02 reconciled
+slither,0.11.6,return-leave,SM4,Storage & Memory,,T1-02 reconciled
+slither,0.11.6,tautological-compare,Ignore,Ignore,,T1-02 reconciled
+slither,0.11.6,unindexed-event-address,Ignore,Ignore,,T1-02 reconciled
