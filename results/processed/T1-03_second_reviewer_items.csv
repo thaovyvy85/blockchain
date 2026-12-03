@@ -1,11 +1,11 @@
 item_id,version,kind,file,contract,function,detector@line,verdict_second_reviewer,reason_second_reviewer
-R01,0.9.3,FP,denial_of_service/auction.sol,DosAuction,bid,reentrancy-unlimited-gas@15,,
-R02,0.9.3,FP,unchecked_low_level_calls/0x663e4229142a27f00bafb5d087e1e730648314c3.sol,PandaBreeding,giveBirth,reentrancy-benign@1091; reentrancy-eth@1091; reentrancy-events@1091; reentrancy-no-eth@1091; reentrancy-unlimited-gas@1091,,
-R03,0.9.3,FP,unchecked_low_level_calls/0x89c1b3807d4c67df034fffb62f3509561218d30b.sol,TownCrier,cancel,reentrancy-eth@196; reentrancy-events@196,,
-R04,0.9.3,FP,unchecked_low_level_calls/0xb7c5c5aa4d42967efe906e1b66cb8df9cebf04f7.sol,keepMyEther,withdraw,reentrancy-eth@23,,
-R05,0.9.3,FP,unchecked_low_level_calls/0xe09b1ab8111c2729a76f16de96bc86a7af837928.sol,FiftyFlip,wager,reentrancy-benign@128; reentrancy-eth@128; reentrancy-events@128,,
-R06,0.11.6,FP,access_control/parity_wallet_bug_1.sol,WalletLibrary,confirm,reentrancy-eth@; reentrancy-events@,,
-R07,0.11.6,FP,access_control/rubixi.sol,Rubixi,addPayout,reentrancy-unlimited-gas@59,,
-R08,0.11.6,FP,reentrancy/spank_chain_payment.sol,LedgerChannel,deposit,reentrancy-events@465; reentrancy-no-eth@465,,
-R09,0.11.6,FP,unchecked_low_level_calls/0x19cf8481ea15427a98ba3cdd6d9e14690011ab10.sol,daoPOLSKAtokens,migrate,reentrancy-events@467,,
-R10,0.11.6,FN,reentrancy/reentrancy_bonus.sol,Reentrancy_bonus,getFirstWithdrawalBonus,,,
+R01,0.9.3,FP,denial_of_service/auction.sol,DosAuction,bid,reentrancy-unlimited-gas@15,true FP,"send() forwards 2300 gas, state written after the call is not reachable by reentry; the labelled issue is DoS, not reentrancy"
+R02,0.9.3,FP,unchecked_low_level_calls/0x663e4229142a27f00bafb5d087e1e730648314c3.sol,PandaBreeding,giveBirth,reentrancy-benign@1091; reentrancy-eth@1091; reentrancy-events@1091; reentrancy-no-eth@1091; reentrancy-unlimited-gas@1091,true FP,"onlyCLevel function; external calls go to the owner-set geneScience contract, no attacker-controlled callback"
+R03,0.9.3,FP,unchecked_low_level_calls/0x89c1b3807d4c67df034fffb62f3509561218d30b.sol,TownCrier,cancel,reentrancy-eth@196; reentrancy-events@196,true FP,fee is set to CANCELLED_FEE_FLAG before the call and externalCallFlag acts as a mutex; only an event follows the call
+R04,0.9.3,FP,unchecked_low_level_calls/0xb7c5c5aa4d42967efe906e1b66cb8df9cebf04f7.sol,keepMyEther,withdraw,reentrancy-eth@23,"real reentrancy, missing label",msg.sender.call.value(balance) forwards all gas and balances[msg.sender] = 0 is set after the call: classic DAO pattern; file is labelled only as unchecked call
+R05,0.9.3,FP,unchecked_low_level_calls/0xe09b1ab8111c2729a76f16de96bc86a7af837928.sol,FiftyFlip,wager,reentrancy-benign@128; reentrancy-eth@128; reentrancy-events@128,true FP,"call goes to the fixed whale address set in the constructor (trusted), not to an attacker; state after the call is the bet record"
+R06,0.11.6,FP,access_control/parity_wallet_bug_1.sol,WalletLibrary,confirm,reentrancy-eth@; reentrancy-events@,true FP,"onlymanyowners; target is chosen and confirmed by the owners, re-entering confirm needs new owner confirmations"
+R07,0.11.6,FP,access_control/rubixi.sol,Rubixi,addPayout,reentrancy-unlimited-gas@59,true FP,send() with 2300 gas inside the payout loop; no reentry possible
+R08,0.11.6,FP,reentrancy/spank_chain_payment.sol,LedgerChannel,deposit,reentrancy-events@465; reentrancy-no-eth@465,true FP,"deposit: re-entering through the channel token's transferFrom only adds more deposits, no gain for the attacker"
+R09,0.11.6,FP,unchecked_low_level_calls/0x19cf8481ea15427a98ba3cdd6d9e14690011ab10.sol,daoPOLSKAtokens,migrate,reentrancy-events@467,true FP,balance is reduced before the call; migrationAgent is a hard-coded constant address; only an event follows
+R10,0.11.6,FN,reentrancy/reentrancy_bonus.sol,Reentrancy_bonus,getFirstWithdrawalBonus,,true FN (tool crash),"labelled reentrancy is real (claimedBonus set after withdrawReward); Slither 0.11.6 crashed on this file, so the miss is a tool failure, not a detection miss"
