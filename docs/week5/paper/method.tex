@@ -1,0 +1,229 @@
+% =====================================================================
+% DRAFT (Tram Anh): Section 3 (Method) for main.tex of the Week 5 report.
+% Sources: Week 4 report rev21Nov (1.1-1.5, 2.1, 2.4), docs/test-plan.md, results/final/config_m2.json,
+% results/DEVIATIONS.md, pipeline/*.py, scripts/rq2_analysis.py.
+% Needs: booktabs, graphicx, cleveref, url, and \ph from the template.
+% Upload docs/figures/workflow_week4.png to figures/. New citation keys are in refs_method.bib.
+% The introduction also refers to sec:setup. If main.tex has a separate "Experimental Setup" section,
+% move the subsections sec:config and sec:chainenv (with their tables) there.
+% =====================================================================
+
+\section{Method}\label{sec:method}
+
+\subsection{Overview of the pipeline}\label{sec:pipeline}
+
+We compare the tool versions evaluated by Li et al.~\cite{li2024sast} (``2024'') with the newest versions shipped
+with SmartBugs 2.2.0 (``2026'') on identical inputs, and make the result files verifiable on-chain. The pipeline has
+ten steps (\cref{fig:workflow,tab:steps}). Steps 1--8 and 10 run off-chain; only Step~9 writes to the blockchain.
+The method adds three improvements to~\cite{li2024sast}: the version comparison (I1), a scripted and reproducible
+pipeline (I3) and the on-chain registry (I4). Adding Aderyn (I2) is optional.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/workflow_week4.png}
+\caption{Workflow of the method. Labels I1--I4 mark the improved steps; only Step~9 runs on-chain. In the figure, [1]
+denotes Li et al.~\cite{li2024sast} and ``SmartBugs 2.0'' is release 2.2.0.}
+\label{fig:workflow}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{The ten steps of the pipeline.}
+\label{tab:steps}
+\small
+\begin{tabular}{@{}rp{0.25\linewidth}p{0.63\linewidth}@{}}
+\toprule
+ & Step & What it does \\
+\midrule
+1 & Dataset preparation & MD5 and solc version of each file, function index, function-level ground truth \\
+2 & Tool environment & One Docker image per tool version, pinned by digest, all detectors enabled \\
+3 & Batch execution & Every version on every file with SmartBugs; raw output, time and exit code are kept \\
+4 & Parse and normalise & One table of findings and one table of task status \\
+5 & Taxonomy mapping & Detectors mapped to the 45 types of~\cite{li2024sast}; coverage (RQ1) \\
+6 & Matching and metrics & Recall, precision, F1 (RQ2); success rate and time (RQ3); intervals \\
+7 & Comparison & 2026\,$-$\,2024 differences and deviation from the published numbers \\
+8 & Hashing & SHA-256 of every final result file, written to \texttt{manifest.json} \\
+9 & Registration & Hashes written to the registry contract on Anvil, then Sepolia \\
+10 & Verification & Any reader hashes a downloaded file and checks it against the registry \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dataset and ground truth}\label{sec:data}
+
+We use SmartBugs-Curated~\cite{curated} at commit \texttt{230e649}: 143 Solidity files in ten vulnerability
+categories, of which 142 are compiled with Solidity 0.4.x. Each file is compiled with the newest compiler release that
+satisfies its pragma, which is the rule of SmartBugs. The dataset labels lines, whereas we score functions. Step~1
+therefore assigns each Reentrancy label to the innermost function that contains the labelled line. The 32 Reentrancy
+labels, in 31 files, give 31 units $(\mathit{file}, \mathit{contract}, \mathit{function})$ because two labels lie in
+the same function. All 143 files are scanned, so a Reentrancy report in any other file counts as a false positive.
+
+\subsection{Tools and baseline}\label{sec:tools}
+
+\Cref{tab:tools} lists the six tool versions. The baseline is the 2024 version of each tool, as used
+in~\cite{li2024sast}. SmartCheck has no newer release and serves as a control: its coverage must not change.
+Aderyn has no 2024 counterpart and is reported separately. Mythril 0.24.8 dates from March 2024, so for
+Mythril ``2026'' means the newest available version, not a recent one. No detector is switched off.
+
+\begin{table}[t]
+\centering
+\caption{Tool versions. Each image is pinned by digest in \texttt{tools/tool\_versions.csv}.}
+\label{tab:tools}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Tool & 2024 (baseline) & 2026 & Technique \\
+\midrule
+Slither~\cite{slither2019} & 0.9.3 & 0.11.6 & static analysis \\
+Mythril~\cite{mythril} & 0.23.15 & 0.24.8 & symbolic execution \\
+SmartCheck~\cite{smartcheck2018} & 2.0 & -- (control) & static analysis \\
+Aderyn~\cite{aderyn} & -- & 0.6.8 (optional) & static analysis \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Before comparing versions we check that our 2024 results reproduce~\cite{li2024sast} (H0). The published reference
+values are a coverage of 43, 17 and 14 of 45 types and a success rate of 97.34\%, 74.87\% and 100\% for Slither,
+Mythril and SmartCheck. Absolute times depend on the machine, so only the speed ranking is compared.
+
+\subsection{Run configuration}\label{sec:config}
+
+A task is one tool version on one file. SmartBugs 2.2.0~\cite{angelo2023smartbugs,smartbugs} (commit \texttt{a2460036})
+executes $6 \times 143 = 858$ tasks per run. Three runs, as in~\cite{li2024sast}, give 2{,}574 tasks. Each task
+has a limit of 3{,}600\,s and 4\,GB of memory. Four tasks run in parallel, but only two for Mythril, because WSL2 is
+limited to 10\,GB on every machine. SmartBugs gives Mythril an internal limit of 80\% of the task limit for 0.23.15
+(2{,}880\,s) and 90\% for 0.24.8 (3{,}240\,s). This confounds the comparison of the two Mythril versions; we report it
+and do not correct it.
+
+The three runs were executed in parallel on three machines (\cref{tab:machines}), one complete run per machine. All
+versions within a run therefore share the same hardware, whereas differences between runs also contain machine
+differences. A calibration with Slither 0.9.3 on the 31 Reentrancy files gives the relative speed of the machines.
+
+\begin{table}[t]
+\centering
+\caption{Machines of the three registered runs (WSL2 limited to 10\,GB on each).}
+\label{tab:machines}
+\begin{tabular}{@{}clr@{}}
+\toprule
+Run & CPU & RAM \\
+\midrule
+1 & Intel Core i7-1355U & 16\,GB \\
+2 & Intel Core i7-13700H & 32\,GB \\
+3 & Intel Core i5-11400H & 16\,GB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each task receives exactly one status: \emph{success}, \emph{timeout}, \emph{out of memory}, \emph{compile failure} or
+\emph{other error}. Findings of a task that is not successful are dropped, so its labelled units become false
+negatives, as in~\cite{li2024sast}. A Mythril task that stops at its internal limit with partial results is a success
+and is flagged.
+
+\paragraph{Frozen configuration.}
+Tool digests, run parameters, hypothesis margins and the hash of the test plan are combined into one configuration
+hash (\texttt{0x0a2bad0e\ldots4051}), frozen on 27 November 2026 at the Git tag \texttt{m2-config-freeze}, before the
+first registered run. The hash was written to Sepolia on 1 December 2026 (block 12248648). At that time the runs had
+already started, but no result hash had been registered. That the freeze preceded the runs therefore rests on the
+Git history; the on-chain timestamp supports only the order tested by H9. Later changes are listed in
+\texttt{results/DEVIATIONS.md}.
+
+\subsection{Metrics}\label{sec:metrics}
+
+\paragraph{Coverage (RQ1).}
+Let $S(t,v)$ be the set of the 45 types of~\cite{li2024sast} that at least one detector of tool $t$ in version $v$
+supports. Then $\mathrm{Coverage}(t,v) = |S(t,v)|/45$. The 2024 mapping is the published one~\cite{li2024site}. For
+new and renamed detectors, two members each prepared a mapping, and disagreements are resolved before coverage is
+computed. \ph{Confirm that the two mappings are reconciled, and state the use of an AI assistant for the mapping draft
+(docs/week5/README\_Nhi\_RQ2.md).}
+
+\paragraph{Detection (RQ2).}
+Let $G$ be the 31 ground-truth units and $R$ the units reported by a Reentrancy detector in a successful task. Both are
+sets, so duplicate reports count once. With $\mathit{TP}=|R\cap G|$, $\mathit{FP}=|R\setminus G|$ and
+$\mathit{FN}=|G\setminus R|$,
+\[
+\mathrm{Recall}=\frac{\mathit{TP}}{\mathit{TP}+\mathit{FN}},\qquad
+\mathrm{Precision}=\frac{\mathit{TP}}{\mathit{TP}+\mathit{FP}},\qquad
+F_1=\frac{2\cdot\mathrm{Precision}\cdot\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}} .
+\]
+Scores use run~1; runs 2 and 3 only check stability, through the Jaccard index of the reported sets. The sensitivity
+analysis repeats the comparison with line-level matching~\cite{durieux2020} and with any finding inside the function.
+For Slither, all false negatives and at most 20 randomly drawn false positives per version (seed 355) are reviewed by
+hand, and a second member re-assesses ten items.
+
+\paragraph{Efficiency (RQ3).}
+The success rate is the number of successful tasks divided by 143, computed on run~1. The run time per contract is the
+mean over the successful tasks of all runs. Tasks that time out are excluded from this mean and reported as a separate
+rate, so the mean understates the cost of a tool that often times out.
+
+\paragraph{Registry (RQ4).}
+We measure gas per call, total gas for a set of records, the latency from sending a transaction to its receipt, and
+the share of functional and abuse cases with the expected outcome.
+
+\subsection{Statistical analysis}\label{sec:stats}
+
+Recall, precision and success rate are proportions and carry a Wilson 95\% interval. For $x$ successes out of $n$, with
+$\hat p = x/n$ and $z = 1.96$, it is
+\[
+\frac{1}{1+z^2/n}\left(\hat p+\frac{z^2}{2n}\;\pm\; z\sqrt{\frac{\hat p(1-\hat p)}{n}+\frac{z^2}{4n^2}}\right).
+\]
+$F_1$ and the differences $\Delta m = m(2026)-m(2024)$ in recall, precision and $F_1$ carry a 95\% percentile interval
+from a paired cluster bootstrap. The 143 files are drawn with replacement $B=10{,}000$ times (seed 355), and both
+versions are scored on the same draw. We call a change clear only if its interval excludes 0.
+% Week 4 report (Step 6) says "draw the 31 files"; metrics.py and rq2_analysis.py draw all 143 files.
+
+The sample is small. Before the runs we estimated that 31 paired units can reveal a recall difference of about 0.16 if
+the versions disagree on 10\% of the units, and of about 0.22 if they disagree on 20\%. Smaller differences are
+reported as ``no clear change'', which does not mean ``no change''. Run-to-run variation of time is summarised as mean
+$\pm$ standard deviation over three runs. With $t_{0.975;2}=4.303$, three runs check stability but cannot detect small
+differences.
+
+\subsection{Blockchain environment}\label{sec:chainenv}
+
+The contracts are written in Vyper 0.4.3. Three designs are compared: \texttt{ResultRegistry} stores label and URI with
+each file hash, \texttt{ResultRegistryLite} keeps them only in the event, and \texttt{MerkleRegistry} stores one root
+for all task logs. Their design and trust model are described in the smart-contract section.
+% TODO: replace "the smart-contract section" by \cref{...} with the label of that section.
+Functional tests, abuse tests and gas measurements use a local Anvil chain (Foundry). Each gas configuration
+is measured with ten calls at three label/URI lengths (10/20, 30/100 and 64/128 characters). Latency is measured on the
+Sepolia testnet with 30 \texttt{register} transactions in two time windows (09--11h and 20--22h), polling for the
+receipt every 0.5\,s. The end-to-end scenario is planned three times on fresh Anvil chains and once on Sepolia.
+Transactions are signed with a local owner key that is never stored in the repository.
+
+\subsection{Hypotheses}\label{sec:hypotheses}
+
+\Cref{tab:hypotheses} gives the hypotheses and the rule by which each is judged. They come from the revised Week~4
+report (21 November 2026), written before the registered runs. The configuration hash covers the test plan, the H0
+tolerances and the H1b margin; the thresholds of H1a, H2a, H3a and H4 as worded here are recorded in the report. H2b
+and H2c are descriptive because 31 units cannot support a meaningful margin. A rejected hypothesis is reported as such,
+and no run is repeated to obtain a better result.
+
+\begin{table}[t]
+\centering
+\caption{Hypotheses and decision rules. $\Delta$ is 2026\,$-$\,2024; pp = percentage points.}
+\label{tab:hypotheses}
+\footnotesize
+\begin{tabular}{@{}lp{0.38\linewidth}p{0.48\linewidth}@{}}
+\toprule
+ID & Hypothesis & Supported if \\
+\midrule
+H0 & The pipeline reproduces~\cite{li2024sast} for the 2024 versions & Coverage exactly 43/17/14; success rate within $\pm$10\,pp; time ranking Slither $<$ SmartCheck $<$ Mythril \\
+H1a & Slither 2026 closes a 2024 coverage gap & At least 44/45, gaining Integer Overflow/Underflow or Transaction Order Dependency \\
+H1b & Newer versions do not lose coverage (non-inferiority) & $\Delta$Coverage $\geq -0.15$ for Slither and Mythril; lost types are listed \\
+H1c & SmartCheck coverage is unchanged (control) & $\Delta$Coverage $= 0$ \\
+H2a & Slither 0.9.3 detects most Reentrancy units & Recall $\geq 0.70$ \\
+H2b & Slither 2026 does not lose recall & Descriptive: $\Delta$Recall with interval \\
+H2c & Slither 2026 changes precision & Descriptive: $\Delta$Precision, $\Delta F_1$ with interval \\
+H2d & H2b/H2c do not depend on the matching rule & Same sign of $\Delta F_1$ under three rules \\
+H3a & 2026 versions still handle Solidity 0.4.x & Success rate at most 10\,pp below 2024, for each tool \\
+H3b & The speed ranking of~\cite{li2024sast} holds & Ranking holds in both years; Mythril at least $10\times$ slower than Slither \\
+H4 & Aderyn analyses most files (optional) & Success rate $\geq 80\%$ \\
+H5 & The pipeline is reproducible & One command; identical metrics across clean runs; time within $\pm$10\% \\
+H6 & The registry behaves correctly & 100\% of functional and abuse cases as expected \\
+H7 & Registering is cheap and fast, verifying is free & Gas within $2\times$ of the estimate; Lite at least 50\% cheaper at typical size, with label and URI readable from the log; views free; median latency $\leq 2$ blocks (about 24\,s) \\
+H8 & One Merkle root replaces one record per log & At least 99\% less gas; valid proofs (12 hashes) accepted; altered log, wrong index or wrong $n$ rejected \\
+H9 & The configuration is anchored before the results & Configuration timestamp earlier than that of every result hash; \texttt{config\_hash.py -{}-check} passes before the run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+H5 was planned as two full runs from a clean clone. It is judged on runs 1--3 instead, which started from clean clones
+on three machines, so its time criterion also contains hardware differences.

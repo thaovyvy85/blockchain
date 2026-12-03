@@ -1,0 +1,564 @@
+% =====================================================================
+% IS355 – Blockchain Technology · Course project report (Springer LNCS)
+% ---------------------------------------------------------------------
+% Overleaf: New Project > Upload Project > select this .zip.
+%           Menu > Settings: Compiler = pdfLaTeX, Main document = main.tex.
+% Rules (see IS355_Week5_Project_Requirements):
+%   * English, at most 15 pages INCLUDING references, no appendix in the PDF.
+%   * Do not change the class options, fonts, margins or spacing of llncs.
+%   * Every figure/table comes from results/figures and results/tables of your
+%     GitHub repository (copy the files into figures/ and tables/ here).
+%   * Before submitting: set \guidefalse below and delete all [placeholders].
+% =====================================================================
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}      % \toprule \midrule \bottomrule (pandas to_latex uses them)
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}       % \num{131136}, \SI{9.8}{\second}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}          % workflow figure (Fig. 1)
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{cleveref}      % \cref{tab:main} -> "Table 2"
+
+% ---------- Template helpers (remove nothing; switch the guide off) ----------
+\newif\ifguide
+\guidetrue        % <-- change to \guidefalse before submitting
+\definecolor{guidecol}{HTML}{F48120}
+\newcommand{\guide}[1]{\ifguide\par\noindent\fcolorbox{guidecol}{guidecol!8}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize\sffamily\textbf{Guide:} #1}}\par\smallskip\fi}
+\newcommand{\ph}[1]{\textcolor{gray}{[#1]}}   % placeholder text: replace it
+
+% Repository information: used in the abstract footnote and in Sect. 4.6
+\newcommand{\repourl}{https://github.com/thaovyvy85/blockchain}
+\newcommand{\repotag}{v1.0-report}
+\newcommand{\repocommit}{[abc1234]}
+
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,frame=single,breaklines=true}
+
+\begin{document}
+
+\title{\ph{Paper-style title: method + problem + key result, max.\ about 15 words}}
+\titlerunning{\ph{Short title}}
+
+\author{\ph{Ngoc Thao Vy Tran}\orcidID{0009-0006-5593-0776} \and
+\ph{Khoi Nguyen Pham} \and \ph{Truong Yen Nhi Nguyen} \and \ph{Thi Nhu Y Do} \and \ph{Tram Anh Dang}}
+\authorrunning{\ph{Member 1} et al.}
+
+\institute{Faculty of Information Systems, University of Information Technology,\\
+Vietnam National University Ho Chi Minh City, Vietnam\\
+\email{\{\ph{23521836},\ph{23521055}\}@gm.uit.edu.vn}}
+
+\maketitle
+
+\begin{abstract}
+Static application security testing (SAST) supports the review of smart contracts before deployment, but published benchmarks capture particular tool versions. Comparing releases requires a fixed benchmark, and auditing the resulting files requires a way to check their integrity. We partially replicate the evaluation of Li et al.~\cite{li2024sast} on 143 Solidity files from SmartBugs-Curated. The study compares pinned baseline and newer releases of Slither and Mythril and includes SmartCheck as a reference. It measures detector coverage across 45 vulnerability types, function-level reentrancy recall, precision and F1, execution success, and runtime. The protocol specifies three runs across three machines, with Wilson intervals for proportions and paired-bootstrap intervals for version differences in detection. A one-command pipeline supports reproducibility. The on-chain evaluation uses Anvil and Sepolia and compares three Vyper registry designs: one storage record per file, an event-only record, and a single Merkle root for a batch of logs. \ph{Report coverage changes and reentrancy recall differences with 95\% confidence intervals and sample sizes.} \ph{Report gas savings and the practical implications for tool selection and log verification.} The project repository contains the source code and experimental configuration.\footnote{\url{\repourl}. \ph{Add the report release and commit when published.}}
+
+\keywords{Smart contracts \and Static analysis \and Reproducibility \and Merkle trees \and Vyper}
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+\guide{About 1 page. Paragraphs: (1) context and why it matters; (2) what existing work does
+and what is missing (the gap, with citations); (3) what you do; (4) research questions;
+(5) contributions as a list of 2--4 items, each \emph{measurable}. ``We build a system that
+integrates A and B'' is not a contribution; ``we show that X reduces Y by Z under condition W'' is.}
+
+Smart contracts can hold and transfer assets, and patching deployed code can be difficult. Static analysis helps developers identify vulnerabilities before deployment. SmartBugs provides a common execution framework for Ethereum analysis tools~\cite{angelo2023smartbugs}, making it possible to compare their behaviour on the same benchmark.
+
+Durieux et al.~\cite{durieux2020} evaluated nine tools on two datasets totalling 47,587 contracts. Ghaleb and Pattabiraman~\cite{ghaleb2020} used bug injection to assess detection, and Li et al.~\cite{li2024sast} proposed a taxonomy of 45 vulnerability types and compared detector coverage, detection effectiveness, runtime, and execution success. These studies establish benchmarks for particular tool releases. A comparison across releases needs a consistent detector mapping and uncertainty estimates, especially when few examples are labelled for a given vulnerability type. Reproducing an analysis also involves two separate checks: recovering the configuration used for the run and verifying that the resulting log matches a published digest.
+
+We partially replicate the evaluation of Li et al.\ using the pinned SmartBugs-Curated dataset~\cite{curated}. We compare baseline and newer releases, score reentrancy at the function level, and use Vyper contracts to evaluate ways of anchoring configuration and result hashes. The team fixed the experimental protocol and froze the configuration hash before the main evaluation. The on-chain evaluation includes a check of whether the configuration commitment on Sepolia precedes the first result commitment.
+
+The study addresses four research questions.
+\begin{description}
+  \item[RQ1] How does detector coverage across the 45 vulnerability types change between the baseline and newer releases of Slither and Mythril, and does the newer coverage meet the prespecified non-inferiority margin?
+  \item[RQ2] How do function-level reentrancy recall, precision, and F1 change between the pinned releases?
+  \item[RQ3] How do execution success and runtime compare on a benchmark composed predominantly of Solidity 0.4.x contracts?
+  \item[RQ4] What are the gas and verification trade-offs of recording metadata in events or committing a batch of logs through a single Merkle root, relative to a storage record per log?
+\end{description}
+
+We make four contributions.
+\begin{itemize}
+  \item A version comparison across six tool configurations on 143 Solidity files. The protocol specifies three runs on separate machines. \ph{Report the coverage difference by tool and the completed run count.}
+  \item A function-level reentrancy evaluation on 31 labelled units, with Wilson intervals for proportions and paired-bootstrap intervals for between-version changes. \ph{Report recall and its change with 95\% confidence intervals.}
+  \item A comparison of three Vyper registry designs covering gas costs and log verification. \ph{Report gas savings, the number of logs in a Merkle batch, and the verification outcome.}
+  \item A reproducible implementation with pinned tool environments, experimental configurations, registry contracts, and a one-command pipeline~\cite{repo}.
+\end{itemize}
+
+\Cref{sec:related} reviews prior work. \Cref{sec:method,sec:setup} describe the method and experimental setup. \Cref{sec:results,sec:discussion} present and interpret the findings. \Cref{sec:threats,sec:conclusion} discuss threats to validity and outline future work.
+
+% =====================================================================
+\section{Related Work}\label{sec:related}
+\guide{About 1 page. Group prior work by approach, not one paragraph per paper. End with how your
+work differs. A compact comparison table is welcome. Cite only sources you have read and checked;
+every entry in \texttt{references.bib} must be real and complete (authors, title, venue, year, DOI or URL).}
+
+\ph{\dots}
+
+\begin{table}[t]
+\caption{Comparison with related work. \ph{Columns = properties that matter for your RQs.}}\label{tab:related}
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Work & \ph{Data} & \ph{Leakage-safe split} & \ph{On-chain} & \ph{Open code}\\
+\midrule
+\ph{Author et al.~\cite{example-paper}} & \ph{\dots} & \ph{no} & \ph{no} & \ph{yes}\\
+\ph{\dots} & \ph{\dots} & \ph{\dots} & \ph{\dots} & \ph{\dots}\\
+\textbf{This work} & \ph{\dots} & \ph{yes} & \ph{yes} & yes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Method}\label{sec:method}
+\guide{2--3 pages. Start with the workflow figure (from your Week 4 report, updated): numbered
+steps, improvements I1/I2 marked, off-chain/on-chain boundary. Then describe only what a reader
+needs to reproduce the method: for each improvement, what differs from the baseline; the
+contract design (state, functions, events, access control); the off-chain model or rules.
+Long specifications stay in the repository; refer to them.}
+
+% ---------- BEGIN Tram Anh (Sect. 3.1-3.3) ----------
+\subsection{Overview}\label{sec:overview}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,text width=1.8cm,minimum height=1.35cm,align=center,
+              inner sep=2pt,font=\scriptsize},
+  imp/.style={box,fill=yellow!30},
+  arr/.style={->,thick}]
+\node[box] (s1) at (0,0)    {\textbf{1} Dataset preparation};
+\node[imp] (s2) at (2.4,0)  {\textbf{2} Tool images\\(I1, I2)};
+\node[imp] (s3) at (4.8,0)  {\textbf{3} SmartBugs runs\\(I1, I3)};
+\node[imp] (s4) at (7.2,0)  {\textbf{4} Parse, normalise\\(I3)};
+\node[imp] (s5) at (9.6,0)  {\textbf{5} Taxonomy mapping\\(I1, I2)};
+\node[imp] (s6) at (9.6,-2.2) {\textbf{6} Match, metrics\\(I3)};
+\node[imp] (s7) at (7.2,-2.2) {\textbf{7} Compare versions\\(I1)};
+\node[box] (s8) at (4.8,-2.2) {\textbf{8} Hash files\\(SHA-256)};
+\node[box,fill=orange!30] (s9) at (2.4,-2.2) {\textbf{9} Register hashes\\(I4)};
+\node[box] (s10) at (0,-2.2) {\textbf{10} Verify (any reader)};
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\draw[arr] (s3) -- (s4);
+\draw[arr] (s4) -- (s5);
+\draw[arr] (s5) -- (s6);
+\draw[arr] (s6) -- (s7);
+\draw[arr] (s7) -- (s8);
+\draw[arr] (s8) -- (s9);
+\draw[arr] (s9) -- (s10);
+\draw[dashed,thick,red!70!black] (1.27,-3.35) rectangle (3.53,-1.35);
+\node[font=\scriptsize,text=red!70!black] at (2.4,-3.15) {on-chain};
+\node[font=\scriptsize,align=left,anchor=west] (cfg) at (4.0,-3.4) {configuration hash, Merkle root of task logs};
+\draw[arr] (cfg.west) -- (3.53,-3.2);
+\end{tikzpicture}
+\caption{Workflow of the proposed method. Shaded steps carry the improvements I1--I4; the dashed
+line separates the on-chain step from the off-chain steps. Step~6 also reads the ground truth of Step~1 and the
+task status of Step~4.}\label{fig:workflow}
+\end{figure}
+
+The pipeline has ten steps (\cref{fig:workflow}) that exchange only CSV and JSON files. Step~1 records the MD5 and
+compiler version of each file and builds the ground truth. Step~2 pins one Docker image per tool version by digest, with
+all detectors enabled. Step~3 runs every version on every file, and Step~4 turns the raw output into one table of
+findings and one of task status. Step~5 maps detectors to the 45 vulnerability types of Li et al.~\cite{li2024sast},
+Step~6 computes the metrics, and Step~7 compares versions with each other and with the published values. Step~8 hashes
+the final files, Step~9 registers the hashes, and Step~10 lets any reader check a downloaded file. Only Step~9 writes
+on-chain. The full step specifications are in the repository.
+
+\subsection{Improvements over the Baseline}\label{sec:improvements}
+
+\textbf{I1, version comparison.} Li et al.\ evaluate one version of each tool. We run the version they used (``2024'')
+and the newest version shipped with SmartBugs 2.2.0 (``2026'') on identical files, compilers and limits, so that a
+difference comes from the tool and not from the set-up. SmartCheck has no newer release and serves as a control.
+\textbf{I2, optional.} Aderyn, which has no 2024 counterpart, is added. \textbf{I3, reproducible pipeline.} Versions,
+limits, seeds and the test plan are fixed before the runs and scripted, and each metric carries an interval.
+\textbf{I4, registry.} The configuration and the result files are anchored on-chain (\cref{sec:contract}).
+
+\subsection{Off-chain Rules}\label{sec:rules}
+
+The project uses no learned model; the off-chain part consists of the following rules.
+
+\textbf{Unit of comparison.} Reentrancy is scored on units $(\mathit{file},\mathit{contract},\mathit{function})$. Each
+labelled line is assigned to the innermost function containing it. Units form sets, so repeated reports count once. A
+finding outside any function is always a false positive.
+
+\textbf{Task status.} Each task is a success, timeout, out-of-memory, compile failure or other error. Findings of an
+unsuccessful task are dropped, so its labelled units become false negatives, as in~\cite{li2024sast}. A Mythril task
+that stops at its own internal limit with partial results counts as a success and is flagged.
+
+\textbf{Detector mapping.} The 2024 mapping is the published one. For new and renamed detectors, two members each
+prepared a mapping, and disagreements are resolved before coverage is computed. \ph{Confirm that the two mappings are
+reconciled; the AI assistance used for the mapping draft must be stated in ``Use of AI Tools''.}
+% ---------- END Tram Anh (Sect. 3.1-3.3) ----------
+
+\subsection{Smart Contract Design}
+
+\label{sec:contract}
+
+The on-chain part anchors the SHA-256 hashes of the result files in a Vyper 0.4.3 contract.
+Three contracts were written and tested. \texttt{ResultRegistry} stores one record per file hash.
+\texttt{ResultRegistryLite} stores the same record but keeps label and URI only in the event log.
+\texttt{MerkleRegistry} anchors one Merkle root for all task logs of a run. All three are
+append-only: a hash or root is written once and never updated or deleted. Only the account that
+deployed the contract (the \emph{owner}) can write; any account can read.
+
+\subsubsection{ResultRegistry: state and interface}
+
+State: \texttt{owner} (address, set once in the constructor, no transfer function), \texttt{records}
+(\texttt{HashMap[bytes32, Record]} with \texttt{Record = \{submitter, timestamp, label, uri\}}), and
+\texttt{count} (number of registered hashes). Table~\ref{tab:registry} lists the functions. Gas is the
+pilot mean over 10 calls per configuration on Anvil, with the EVM estimate from the gas schedule
+(21,000 base + 22,100 per new storage slot + calldata + event) in brackets.
+
+\begin{table}[t]
+\caption{ResultRegistry functions. Revert messages are the strings in the contract source.}
+\label{tab:registry}
+\begin{tabular}{p{2.6cm}p{2.2cm}p{4.6cm}p{3.6cm}}
+\hline
+Function & Caller & Checks (revert message) & Gas, pilot mean [estimate]\\
+\hline
+\texttt{register(hash, label, uri)} & owner & sender is owner (``not owner''); hash $\neq 0$ (``empty hash''); hash not yet registered (``already registered'') & 167,957 (10/20 characters), 234,320 (30/100), 257,601 (64/128) [170,148 / 238,035 / 261,007]\\
+\texttt{verify(hash)} & anyone, view & none & no gas for an external call\\
+\texttt{get\_record(hash)} & anyone, view & none; an unknown hash returns an empty record & no gas for an external call\\
+\texttt{\_\_init\_\_()} & deployer & none & deployment 341,817\\
+\hline
+\end{tabular}
+\end{table}
+
+The event \texttt{ResultRegistered(file\_hash, submitter, label, timestamp)} is emitted on every
+successful \texttt{register}; \texttt{file\_hash} and \texttt{submitter} are indexed. Step 10 and any
+auditor read it with a log filter on the contract address. The first registration in a fresh contract costs
+more than later ones (183,351 gas for the first 10-character call, against 166,251 for the second), because
+the \texttt{count} slot changes from zero to non-zero.
+
+\subsubsection{Variants and the registration design}
+
+Table~\ref{tab:variants} compares the two single-hash designs with the Merkle design. The pilot measures
+only the first two; the Merkle root cost is still to be measured.
+
+\begin{table}[t]
+\caption{Gas per registration on Anvil (pilot mean over 10 calls, three label/URI sizes) and deployment cost.}
+\label{tab:variants}
+\begin{tabular}{p{3.4cm}rrrr}
+\hline
+Design & Small & Typical & Max & Deployment\\
+\hline
+ResultRegistry (label, uri stored) & 167,957 & 234,320 & 257,601 & 341,817\\
+ResultRegistryLite (label, uri in event) & 79,919 & 80,591 & 81,716 & 267,652\\
+Saving of Lite & 52.4\% & 65.6\% & 68.3\% & --\\
+MerkleRegistry (one root per run) & \multicolumn{3}{c}{to be measured (T5-05)} & to be measured\\
+\hline
+\end{tabular}
+\end{table}
+
+\texttt{ResultRegistryLite} keeps \texttt{submitter} and \texttt{timestamp} in storage, so \texttt{verify}
+and \texttt{get\_record} still work, while \texttt{label} and \texttt{uri} remain readable from the
+transaction log. The pre-registered rule for the final registration (H7) chooses Lite if it saves at least
+50\% at the typical size and the label and URI can be read back from the log. The pilot satisfies the saving
+criterion (65.6\% at the typical size). The final design is recorded in the report when the registration is
+run.
+
+\subsubsection{MerkleRegistry: one root for many logs}
+
+For a run with $n$ task logs, the pipeline computes $\ell_i = H(\texttt{0x00}\,\|\,h_i)$ for each log hash
+$h_i$, and an inner node $H(\texttt{0x01}\,\|\,a\,\|\,b)$. An odd node at the end of a level is promoted
+unchanged. The value written on-chain is the commitment $c = H(\texttt{0x02}\,\|\,n\,\|\,\text{root})$, which
+binds the leaf count so that a proof cannot be replayed against a tree of another size. The domain prefixes
+$\texttt{0x00}$ and $\texttt{0x01}$ stop an inner node from being presented as a leaf. \texttt{register\_root}
+is owner-only and rejects a repeated commitment; \texttt{verify\_proof} recomputes the path from one log
+hash, its index, $n$ and the $\lceil \log_2 n \rceil$ siblings, and returns whether it matches a registered
+commitment. The Merkle design lowers the on-chain cost of the 2,574 logs of one run from one registration each
+to a single root, at the price that a reader needs the log and its proof to check one file.
+
+\subsubsection{Configuration hash (M2)}
+
+At milestone M2 the configuration is frozen. The pipeline computes the SHA-256 of a canonical JSON
+containing the tool versions with their image digests, the run parameters, the non-inferiority and
+descriptive margins of H1b--H2c, and the hash of the registered test plan. The value is
+\texttt{0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051}. It is written on-chain with the
+label \texttt{IS355-config-m2} before any result hash, so that H9 can check that the configuration was fixed
+first. The check \texttt{config\_hash.py --check} fails if the configuration changed after M2.
+
+\subsubsection{Trust model}
+
+The contract guarantees that a registered file is byte-identical to the one whose hash was registered, that
+a hash cannot be registered twice or overwritten, and that the registration time is the block timestamp. It
+does not guarantee that the contents of the file are correct, that the owner is honest, or that the file is
+still available at its URI: the contract stores the hash, not the file. A leaked owner key lets an attacker
+register any hash. The contract does not check the label or the URI beyond their maximum length
+(64 and 128 bytes).
+
+\subsubsection{Testing}
+
+The functional and security tests run on Anvil with \texttt{ape test}. 42 tests pass. Three tests are marked as
+expected failures because the specification lists two behaviours that the contract does not implement: an
+empty URI is accepted (the specification says it must revert with ``Empty URI''), and \texttt{get\_record} of
+an unknown hash returns an empty record (the specification says it must revert with ``Not registered''). The
+specification also named the messages ``Only owner'' and ``Already registered'' and ``Empty hash''; the contract
+uses ``not owner'', ``already registered'' and ``empty hash''. These three differences are recorded as deviations
+8 and 9 in the registered plan. A Hypothesis property test runs 200 random hashes against the contract. The
+design limits (owner key leak, a wrong file registered by the owner, a deleted file) cannot be tested and are
+discussed in the trust model above.
+
+
+\ph{Roles, state variables, main functions, events, life cycle. Summarise in a table; full spec in the repository.}
+
+\begin{table}[t]
+\caption{Main external functions of \ph{Contract}. Gas is measured on Anvil (Sect.~\ref{sec:res-chain}).}\label{tab:functions}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Function & Caller & Checks (revert message) & Event\\
+\midrule
+\ph{recordBatch(root, n)} & \ph{WRITER} & \ph{caller is writer; root unused} & \ph{BatchRecorded}\\
+\ph{\dots} & \ph{\dots} & \ph{\dots} & \ph{\dots}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Experimental Setup}\label{sec:setup}
+\guide{About 1 page. Everything a reviewer needs to judge fairness and reproduce the numbers.}
+
+% ---------- BEGIN Tram Anh (Sect. 4.1-4.6) ----------
+\subsection{Data}\label{sec:data}
+We use SmartBugs-Curated~\cite{curated} at commit \texttt{230e649}: 143 Solidity files in ten vulnerability categories,
+142 of them compiled with Solidity 0.4.x. Each file is compiled with the newest release that satisfies its pragma, which is the
+rule of SmartBugs. The 32 Reentrancy labels lie in 31 files and give 31 units, because two labels fall in the same
+function. All 143 files are scanned, so a Reentrancy report elsewhere counts as a false positive. Nothing is trained or
+tuned, so no data split is needed.
+
+\subsection{Tools, Baselines and Metrics}\label{sec:metrics}
+\begin{table}[t]
+\caption{Tool versions. Image digests are in \texttt{tools/tool\_versions.csv}.}\label{tab:tools}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Tool & 2024 (baseline) & 2026 & Technique\\
+\midrule
+Slither~\cite{slither2019} & 0.9.3 & 0.11.6 & static analysis\\
+Mythril~\cite{mythril} & 0.23.15 & 0.24.8 & symbolic execution\\
+SmartCheck~\cite{smartcheck2018} & 2.0 & -- (control) & static analysis\\
+Aderyn~\cite{aderyn} & -- & 0.6.8 (optional) & static analysis\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:tools} lists the six tool versions. Mythril 0.24.8 dates from March 2024, so its ``2026'' version is the newest
+available one, not a recent one. Our 2024 results are first checked against~\cite{li2024sast} (H0), which reports a
+coverage of 43, 17 and 14 of 45 types and a success rate of 97.34\%, 74.87\% and 100\% for Slither, Mythril and
+SmartCheck.
+
+\textbf{RQ1.} Coverage is the number of types supported by at least one detector, divided by 45.
+\textbf{RQ2.} With $G$ the ground-truth units and $R$ the units reported by Reentrancy detectors,
+$\mathit{TP}=|R\cap G|$, $\mathit{FP}=|R\setminus G|$ and $\mathit{FN}=|G\setminus R|$; then
+$\mathrm{Recall}=\mathit{TP}/(\mathit{TP}+\mathit{FN})$, $\mathrm{Precision}=\mathit{TP}/(\mathit{TP}+\mathit{FP})$, and
+$F_1$ is their harmonic mean. Scores use run~1; runs 2 and 3 check stability through the Jaccard index of the reported
+sets. A sensitivity analysis repeats the comparison with line-level matching~\cite{durieux2020} and with any finding
+inside the function. For Slither, all false negatives and up to 20 random false positives per version are reviewed by hand.
+\textbf{RQ3.} The success rate is the number of successful tasks divided by 143 (run~1). The mean run time covers the
+successful tasks of all runs; timeouts are reported as a separate rate, so the mean understates the cost of a tool that
+often times out. \textbf{RQ4.} We measure gas per call and in total, latency from sending to receipt, and the share of
+test cases with the expected outcome.
+
+\subsection{Runs and Statistics}\label{sec:stats}
+A task is one tool version on one file. SmartBugs 2.2.0~\cite{angelo2023smartbugs} (commit \texttt{a2460036}) executes
+$6\times143=858$ tasks per run; three runs, as in~\cite{li2024sast}, give 2,574. Each task is limited to
+\SI{3600}{\second} and 4\,GB. Four tasks run in parallel, but two for Mythril because of memory. SmartBugs gives Mythril an
+internal limit of 80\% of the task limit for 0.23.15 and 90\% for 0.24.8, a confound that we report and do not correct.
+Each run was executed on its own machine (\cref{sec:repro}). Versions within a run share the same hardware, whereas
+differences between runs also contain machine differences.
+
+Recall, precision and success rate carry a Wilson 95\% interval. $F_1$ and the differences
+$\Delta=m(2026)-m(2024)$ in recall, precision and $F_1$ carry a 95\% percentile interval from a paired cluster bootstrap:
+the 143 files are drawn with replacement $B=10{,}000$ times (seed 355), and both versions are scored on the same draw. A
+change is called clear only if its interval excludes 0. Before the runs we estimated that 31 paired units can reveal a
+recall difference of about 0.16 if the versions disagree on 10\% of the units, and 0.22 at 20\%. ``No clear change''
+therefore does not mean ``no change''. Run times are summarised as mean $\pm$ SD over three runs.
+% Week 4 report (Step 6) says "draw the 31 files"; metrics.py and rq2_analysis.py draw all 143 files.
+
+\subsection{Blockchain Environment}\label{sec:chainenv}
+The contracts (\cref{sec:contract}) are compiled with Vyper 0.4.3. Functional tests, security tests and gas measurements
+use a local Anvil chain (Foundry), with ten calls for each of three label/URI lengths (10/20, 30/100 and 64/128
+characters). Latency is measured on Sepolia through the Alchemy RPC with 30 \texttt{register} transactions in two time
+windows (09--11h and 20--22h, 15 each), one confirmation, polling every \SI{0.5}{\second}. The end-to-end scenario is
+planned three times on fresh Anvil chains and once on Sepolia. The owner key stays on the owner's machine and is never
+stored in the repository.
+
+\subsection{Hypotheses}\label{sec:hypotheses}
+\begin{table}[t]
+\caption{Hypotheses and acceptance criteria, from the Week~4 test plan and report. $\Delta$ is 2026\,$-$\,2024;
+pp = percentage points.}\label{tab:hyp}
+\centering\footnotesize
+\begin{tabular}{@{}lp{4.1cm}p{2.3cm}p{4.3cm}@{}}
+\toprule
+& Hypothesis & Primary metric & Accepted if\\
+\midrule
+H0 & The pipeline reproduces~\cite{li2024sast} & coverage, success rate, time & 43/17/14 exactly; $\pm$10\,pp; Slither $<$ SmartCheck $<$ Mythril\\
+H1a & Slither 2026 closes a coverage gap & $\Delta$Coverage & $\geq 44/45$, gaining integer overflow or transaction order dependency\\
+H1b & Slither and Mythril do not lose coverage & $\Delta$Coverage & $\geq -0.15$ (non-inferiority)\\
+H1c & SmartCheck is unchanged (control) & $\Delta$Coverage & $=0$\\
+H2a & Slither 0.9.3 finds most units & Recall & $\geq 0.70$\\
+H2b & Slither 2026 keeps its recall & $\Delta$Recall & descriptive, no threshold\\
+H2c & Slither 2026 changes precision & $\Delta$Precision, $\Delta F_1$ & descriptive, no threshold\\
+H2d & H2b/H2c hold for other matching rules & sign of $\Delta F_1$ & same sign under three rules\\
+H3a & 2026 versions handle Solidity 0.4.x & success rate & at most 10\,pp below 2024\\
+H3b & The published speed ranking holds & mean time & ranking in both years; Mythril $\geq 10\times$ Slither\\
+H4 & Aderyn analyses most files (optional) & success rate & $\geq 80\%$\\
+H5 & The pipeline is reproducible & metrics, time & one command; identical metrics; time $\pm$10\%\\
+H6 & The registry behaves correctly & test outcome & 100\% of cases as expected\\
+H7 & Registering is cheap and fast & gas, latency & gas $\leq 2\times$ estimate; Lite $\geq 50\%$ cheaper at typical size, label/URI readable from log; views free; median $\leq 2$ blocks\\
+H8 & One Merkle root replaces one record per log & total gas, proofs & $\geq 99\%$ less gas; valid proofs accepted, altered ones rejected\\
+H9 & The configuration is anchored before the results & block timestamp & earlier than every result hash; configuration check passes before the run\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:hyp} lists the hypotheses, written before the registered runs. H2b and H2c are descriptive because 31 units
+cannot support a meaningful margin. The configuration hash covers the test plan, the H0 tolerances and the H1b margin;
+the thresholds of H1a, H2a, H3a and H4 as worded here are recorded in the revised Week~4 report. The configuration was
+frozen on 27 November 2026 (tag \texttt{m2-config-freeze}), before the first registered run. Its hash reached Sepolia on
+1 December (block 12248648), after the runs had started but before any result hash. The order of freeze and runs
+therefore rests on the Git history, and the on-chain timestamp supports only H9. H5 was planned as two full runs from a
+clean clone; it is judged on runs 1--3 instead. All changes are listed in \texttt{results/DEVIATIONS.md}.
+
+\subsection{Reproducibility}\label{sec:repro}
+All code, configurations and raw results are in the repository~\cite{repo}, release
+\texttt{\repotag} (commit \texttt{\repocommit}). All tables and figures in this paper are
+regenerated from the raw results with \texttt{make results}. Hardware: Intel Core i7-1355U, 16\,GB RAM (run~1);
+i7-13700H, 32\,GB (run~2); i5-11400H, 16\,GB (run~3); no GPU. Software: Windows with WSL2 limited to 10\,GB,
+Docker, SmartBugs 2.2.0 and Python 3.10 or later; the exact environment of each run is recorded in \texttt{env.json}.
+% ---------- END Tram Anh (Sect. 4.1-4.6) ----------
+
+% =====================================================================
+\section{Results}\label{sec:results}
+\guide{3--4 pages. One subsection per scenario group (delete those you did not run). For every
+result: the table or figure, then 2--4 sentences that state the number with its uncertainty and
+what it is compared with. Interpretation goes to Sect.~\ref{sec:discussion}. Figures: PDF from
+\texttt{results/figures}, width \texttt{\textbackslash linewidth} (single column), never a screenshot.
+Tables: from \texttt{results/tables} (\texttt{\textbackslash input\{tables/Tab\_...tex\}} or copied), booktabs, with $n$ and units.}
+
+\subsection{Main Comparison (T1)}\label{sec:res-main}
+\Cref{tab:main} and \cref{fig:main} show \ph{\dots}. Our method improves PR-AUC by \ph{+0.017}
+(95\% CI \ph{+0.015} to \ph{+0.020}; $p_\text{Holm}<\ph{0.001}$), and wins in \ph{25/25} folds.
+The reproduced baseline (\ph{0.799}) is within the registered $\pm0.02$ of the published value (\ph{0.80}).
+
+\begin{table}[t]
+\caption{Main results (mean $\pm$ SD over \ph{5 seeds $\times$ 5 folds}). $\Delta$: paired
+difference to the reproduced baseline with 95\% CI. Random-classifier PR-AUC $=\ph{0.12}$.}\label{tab:main}
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & PR-AUC & F1 & $\Delta$ PR-AUC [95\% CI]\\
+\midrule
+\ph{Baseline [x] (reported)} & \ph{0.80} & -- & --\\
+\ph{Baseline [x] (reproduced)} & \ph{0.799 $\pm$ 0.006} & \ph{0.749 $\pm$ 0.007} & ref.\\
+\ph{Ours (I1+I2)} & \ph{0.817 $\pm$ 0.006} & \ph{0.764 $\pm$ 0.006} & \ph{+0.017 [+0.015, +0.020]}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/Fig_T1-01_pr_auc_by_method.pdf}
+\caption{PR-AUC per run (dots) with mean and 95\% CI (bars), $n=\ph{25}$ paired runs.
+\ph{EXAMPLE figure with synthetic data: replace it.}}\label{fig:main}
+\end{figure}
+
+\subsection{Ablation and Sensitivity (T2)}\label{sec:res-ablation}
+\ph{Which component explains the gain; how results change with the key parameter.}
+
+\subsection{On-chain Cost and Latency (T5)}\label{sec:res-chain}
+\ph{Gas per function and input size (measured vs.\ estimated), cost in ETH at a stated gas price;
+latency on Sepolia (median, p95) per function and time window.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{figures/Fig_T5-01_gas_per_record.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{figures/Fig_T5-02_latency_ecdf.pdf}
+\caption{Left: gas per record vs.\ input size ($n=10$ calls per configuration, Anvil).
+Right: confirmation latency on Sepolia, ECDF ($n=\ph{60}$ transactions per function, 2 time windows,
+1 confirmation). \ph{EXAMPLE figures with synthetic data: replace them.}}\label{fig:chain}
+\end{figure}
+
+\subsection{Functional and Security Tests (T3, T4)}\label{sec:res-sec}
+\ph{Pass counts; attacks blocked; at least one scenario at the edge of the design with a measured impact;
+what the design cannot prevent. Full case list: repository.}
+
+\subsection{End-to-End and Robustness (T6, T7)}\label{sec:res-e2e}
+\ph{Fresh end-to-end runs; off-chain/on-chain consistency; behaviour under distribution shift or on a second dataset.}
+
+% =====================================================================
+\section{Discussion}\label{sec:discussion}
+\guide{About 1.5 pages. This is where you judge whether the results are good. Use the six benchmarks
+of the requirements: baseline, published results, Week~4 expectation, reference bound, stability,
+trade-offs. Verdicts use the criteria registered in Week~4: Supported / Rejected / Inconclusive.
+A rejected hypothesis, analysed honestly, is a valid result.}
+
+\subsection{Hypotheses: Expected vs.\ Observed}
+\begin{table}[t]
+\caption{Hypothesis outcomes. Expected values are from the Week~4 test plan.}\label{tab:verdict}
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+& Expected & Observed (95\% CI, $n$) & Verdict & Note\\
+\midrule
+H1 & \ph{+0.01 to +0.03} & \ph{+0.017 [+0.015, +0.020], 25} & \ph{Supported} & \ph{\dots}\\
+H2 & \ph{$-$99\%} & \ph{$-$99.4\%, 10} & \ph{Supported} & \ph{\dots}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Is the Improvement Meaningful?}
+\ph{Practical significance vs.\ statistical significance; comparison with published results (only like-for-like);
+stability across seeds/windows; trade-offs (proof size, waiting time, cost vs.\ decentralisation).}
+
+\subsection{Error Analysis}
+\ph{3--5 typical failure cases and why they happen; link to mechanism (ablation, SHAP, storage layout).}
+
+% =====================================================================
+\section{Threats to Validity}\label{sec:threats}
+\ph{\textbf{Internal:} implementation bugs, leakage, uneven tuning, and how they were mitigated.
+\textbf{External:} one dataset, testnet vs.\ mainnet/L2, synthetic data.
+\textbf{Construct:} does the metric reflect the goal (gas vs.\ real cost, F1 vs.\ error costs).
+\textbf{Conclusion:} number of runs, test choice, multiple comparisons.}
+
+% =====================================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+This study applies the evaluation framework of Li et al.~\cite{li2024sast} to pinned smart-contract analysis tools on SmartBugs-Curated and evaluates a Vyper registry for verifying experimental logs. The registry compares a storage record per log, an event-only record, and a batch commitment using a Merkle root.
+
+\begin{description}
+  \item[RQ1] \ph{Report coverage out of 45 types for each pinned Slither and Mythril release, the coverage differences, and the H1b decision at the 0.15 non-inferiority margin.}
+  \item[RQ2] \ph{Report function-level recall and its change with 95\% confidence intervals and sample size, followed by the descriptive precision and F1 results.}
+  \item[RQ3] \ph{Report execution success rates, runtime by tool and release, and the completed run count.}
+  \item[RQ4] \ph{Report gas savings for event-only records and the Merkle batch, proof verification, and whether Sepolia transaction ordering supports H9.}
+\end{description}
+
+\ph{Summarise what the findings imply for tool selection and independent log verification.}
+
+The 31 labelled reentrancy units limit the precision of the detection estimates. The dataset consists mainly of Solidity 0.4.x contracts, which limits generalisation to newer Solidity versions. Runtime comparisons across machines are sensitive to hardware, and the registry measurements use Anvil and the Sepolia testnet. On-chain commitments let a reader check the integrity and ordering of recorded digests. The accuracy of the underlying measurements still depends on the experimental pipeline and ground truth.
+
+Future work could expand the labelled benchmark to newer Solidity contracts and additional vulnerability types, evaluate Aderyn, measure registry costs on a layer-2 network, and test a multisignature registry owner.
+
+% =====================================================================
+\begin{credits}
+\subsubsection{Code and Data Availability.} Source code, smart contracts, configurations and raw
+results: \url{\repourl}, release \texttt{\repotag}. \ph{Dataset source and licence.}
+
+\subsubsection{Author Contributions.} \ph{Member 1: method design, T1/T2 experiments, writing (Sect.~3, 5.1).
+Member 2: \dots}
+
+\subsubsection{Use of AI Tools.} \ph{Which tools were used, for what, and how the output was verified; or ``None''.}
+
+\subsubsection{\discintname} The authors have no competing interests to declare.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}
