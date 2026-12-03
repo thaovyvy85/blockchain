@@ -5,7 +5,7 @@
 
 \subsection{RQ2: Effectiveness on Reentrancy}\label{sec:rq2}
 
-\paragraph{Set-up.}
+\paragraph{Set-up:}
 Point estimates and intervals use run~1, as registered: one evaluation per tool version, 31 labelled units in
 143 files. Table~\ref{tab:rq2runs} repeats the scores for runs 1--3 (\(n = 3\) runs) as mean \(\pm\) SD. A unit is a function (file, contract, function);
 the 32 Reentrancy labels of SmartBugs-Curated fall in 31 such units. A finding counts only if its detector is
@@ -70,11 +70,11 @@ H5 (findings) & runs 1--3 & identical TP/FP/FN & identical except Mythril & hold
 \end{tabular}}
 \end{table}
 
-\paragraph{H2a (Slither 2024 recall \(\geq 0.70\)): holds.}
+\paragraph{H2a (Slither 2024 recall \(\geq 0.70\)) holds:}
 Slither 0.9.3 reports all 31 labelled functions (recall 1.00, 95\% CI [0.89, 1.00]), above the threshold and in
 line with the 85.63\% category-level detection rate reported in~\cite{li2024sast}.
 
-\paragraph{H2b, H2c (descriptive): no clear change, slightly lower in 2026.}
+\paragraph{H2b, H2c (descriptive) show no clear change, slightly lower in 2026:}
 For Slither, \(\Delta\)Recall \(= -0.065\) (CI [$-$0.16, 0.00]), \(\Delta\)Precision \(= -0.008\) (CI [$-$0.03, 0.02])
 and \(\Delta\)F1 \(= -0.016\) (CI [$-$0.06, 0.02]). The whole recall loss comes from two files on which Slither 0.11.6
 crashes (\texttt{AssertionError} on the Solidity 0.4.x form \texttt{call.value(x)("")}); on every file it analyses,
@@ -84,7 +84,7 @@ direction is a small loss, not the improvement one might expect from two years o
 picture is the same: Slither F1 0.437 vs.\ 0.420 with SD 0 in both versions, Mythril 0.390 \(\pm\) 0.002 vs.\
 0.357 \(\pm\) 0.012 (Table~\ref{tab:rq2runs}, R-T1-03-8).
 
-\paragraph{H2d (robustness to the matching rule): does not hold.}
+\paragraph{H2d (robustness to the matching rule) does not hold:}
 \(\Delta\)F1 keeps the same sign under all three rules for neither tool (Table~\ref{tab:t201}), so the H2c direction
 is not robust. Two caveats explain most of the spread. Under line-level matching~\cite{durieux2020} Slither scores almost no true
 positives in either version, because it reports the first line of the function while the labels mark the line of
@@ -107,14 +107,14 @@ Rule & Slither 0.9.3 \(\rightarrow\) 0.11.6 & Mythril 0.23.15 \(\rightarrow\) 0.
 \end{tabular}}
 \end{table}
 
-\paragraph{Mythril detector scope.}
+\paragraph{Mythril detector scope:}
 Following the detector map of~\cite{li2024sast}, both Mythril findings tagged SWC-107 count as Reentrancy
 (\emph{State access after external call} and \emph{External call to user-supplied address}). The second mapper of
 T1-02 kept only the first. With that narrower scope recall is unchanged, while precision rises to 0.69 (2024) and
 0.64 (2026) and F1 to 0.79 and 0.71; \(\Delta\)Precision then becomes clearly negative ($-$0.05, CI [$-$0.11, $-$0.001])
 (R-T1-03-4). The Mythril precision reported for RQ2 therefore depends mostly on this mapping choice.
 
-\paragraph{Comparison with~\cite{li2024sast}.}
+\paragraph{Comparison with~\cite{li2024sast}:}
 The comparison is one of direction only: \cite{li2024sast} uses its own benchmark of 788 files and 1{,}434
 Reentrancy cases, reports a detection rate per category rather than precision per category, and does not state its
 exact matching rule. Three results agree. Slither is the strongest Reentrancy detector in both studies (85.63\%
@@ -127,15 +127,15 @@ within the time limit, and we count both SWC-107 findings. SmartCheck detects 20
 in~\cite{li2024sast} but none here, for the mapping reason given above. These are differences of benchmark and
 mapping, not evidence that the tools changed.
 
-\paragraph{Stability across runs (H5, findings).}
+\paragraph{Stability across runs (H5, findings):}
 Runs 2 and 3, on two other machines, give exactly the same reported Reentrancy set as run~1 for Slither (both
 versions), SmartCheck and Aderyn (Jaccard 1.00). Mythril varies slightly: Jaccard 0.99 (0.23.15) and 0.94 (0.24.8);
 TP/FP/FN of Mythril 0.24.8 are 25/79/6, 25/86/6 and 24/83/7 in runs 1--3, because a few files switch between
 finishing and hitting the time limit. By the registered rule (any TP/FP/FN difference) H5 fails for Mythril only,
 which the plan anticipated for a symbolic-execution tool (R-H5-1).
 
-\paragraph{Error analysis.}
-\emph{False negatives.} All false negatives of Slither are crashes: 0.9.3 has none and the two of 0.11.6 are the
+\paragraph{Error analysis:}
+\emph{False negatives:} All false negatives of Slither are crashes: 0.9.3 has none and the two of 0.11.6 are the
 files above. Mythril 0.23.15 misses 2 units (one timeout on \texttt{spank\_chain\_payment.sol}, one analysed but
 not reported). Mythril 0.24.8 misses 6: the same timeout plus five \texttt{Collect} functions in five near-identical
 wallet contracts (e.g.\ \texttt{U\_BANK}, \texttt{MY\_BANK}) that it analyses without error but no longer flags,
@@ -146,7 +146,7 @@ map of~\cite{li2024sast} (RE2, reentrancy through \texttt{transfer}) never fires
 \texttt{SOLIDITY\_CALL\_WITHOUT\_DATA} rule does fire inside 28 of the 31 labelled functions, but~\cite{li2024sast}
 maps it to no type; counted as Reentrancy, SmartCheck would reach recall 0.90 and precision 0.61. We keep the
 original mapping and report this only as a sensitivity result (R-T1-03-9).
-\emph{False positives.} The 80 false
+\emph{False positives:} The 80 false
 positives of Slither 0.9.3 are concentrated: 38 (48\%) come only from \texttt{reentrancy-unlimited-gas}, which flags
 \texttt{send}/\texttt{transfer} calls that forward 2{,}300 gas and cannot re-enter; without that detector precision
 is 0.42 and F1 0.60 with recall unchanged (0.42 and 0.58 for 0.11.6). Most false positives sit in
