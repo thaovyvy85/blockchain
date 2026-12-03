@@ -1,0 +1,12 @@
+\begin{table}
+\caption{T1-04_mythril: paired difference vs mythril-0.23.15 (95\% CI, Holm-adjusted p)}
+\label{tab:Tab_T1-04_mythril_paired_vs_mythril-0.23.15}
+\begin{tabular}{lllrrrrrrrrrrr}
+\toprule
+method & baseline & metric & n_pairs & mean_diff & sd_diff & ci95_low & ci95_high & p_ttest & p_wilcoxon & wins & losses & p_holm & ci_excludes_0 \\
+\midrule
+mythril-0.24.8 & mythril-0.23.15 & success & 429 & -0.03263 & 0.1779 & -0.04951 & -0.01575 & 0.0001658 & 0.0001828 & 0 & 14 & 0.0001658 & True \\
+mythril-0.24.8 & mythril-0.23.15 & time_s & 406 & 213.5 & 377.2 & 176.7 & 250.3 & 2.599e-26 & 5.61e-51 & 359 & 47 & 5.198e-26 & True \\
+\bottomrule
+\end{tabular}
+\end{table}

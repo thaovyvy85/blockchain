@@ -60,6 +60,6 @@ tables:
 	$(PY) scripts/aggregate.py latency results/raw/T5-02_latency.csv
 
 figures:
-	cd scripts && $(PY) make_figures.py runs    ../results/raw/T1-04_runs.csv --metric time_s --baseline slither-0.9.3
+	cd scripts && $(PY) make_figures.py runs    ../results/raw/T1-04_runs.csv --metric time_s --baseline slither-0.9.3 --log
 	cd scripts && $(PY) make_figures.py gas     ../results/raw/T5-04_gas.csv
 	cd scripts && $(PY) make_figures.py latency ../results/raw/T5-02_latency.csv

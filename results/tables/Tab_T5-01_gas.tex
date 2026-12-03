@@ -1,0 +1,14 @@
+\begin{table}
+\caption{T5-01: gas per call (cost at 2 gwei)}
+\label{tab:Tab_T5-01_gas}
+\begin{tabular}{llrlrrrrrrrr}
+\toprule
+contract & function & input_size & state & n & mean & min & max & estimated_gas & diff_vs_estimate_pct & gas_per_item & cost_eth_at_2gwei \\
+\midrule
+ResultRegistry & register (storage) & 30 & first-call & 1 & 1.834e+05 & 183351 & 183351 & 187252 & -2.083 & 6112 & 0.0003667 \\
+ResultRegistry & register (storage) & 30 & new & 9 & 1.662e+05 & 166239 & 166251 & 170152 & -2.295 & 5542 & 0.0003325 \\
+ResultRegistry & register (storage) & 130 & new & 10 & 2.343e+05 & 234309 & 234321 & 238036 & -1.561 & 1802 & 0.0004686 \\
+ResultRegistry & register (storage) & 192 & new & 10 & 2.576e+05 & 257590 & 257602 & 261008 & -1.305 & 1342 & 0.0005152 \\
+\bottomrule
+\end{tabular}
+\end{table}

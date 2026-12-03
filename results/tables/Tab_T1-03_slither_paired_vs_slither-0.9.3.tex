@@ -1,0 +1,13 @@
+\begin{table}
+\caption{T1-03_slither: paired difference vs slither-0.9.3 (95\% CI, Holm-adjusted p)}
+\label{tab:Tab_T1-03_slither_paired_vs_slither-0.9.3}
+\begin{tabular}{lllrrrrrrrrrrr}
+\toprule
+method & baseline & metric & n_pairs & mean_diff & sd_diff & ci95_low & ci95_high & p_ttest & p_wilcoxon & wins & losses & p_holm & ci_excludes_0 \\
+\midrule
+slither-0.11.6 & slither-0.9.3 & detected & 31 & -1 & 0 & -1 & -1 & 0 & 2.58e-08 & 0 & 31 & 0 & True \\
+slither-0.11.6 & slither-0.9.3 & tp & 62 & -0.5 & 0.5041 & -0.628 & -0.372 & 9.331e-11 & 2.58e-08 & 0 & 31 & 1.866e-10 & True \\
+slither-0.11.6 & slither-0.9.3 & fp & 62 & -1.29 & 2.819 & -2.006 & -0.5744 & 0.0006314 & 2.561e-07 & 0 & 33 & 0.0006314 & True \\
+\bottomrule
+\end{tabular}
+\end{table}
