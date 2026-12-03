@@ -180,3 +180,91 @@ securify2,2.0,SM8,Uninitialized variable,Storage & Memory,Li2024 Table 2
 slither,0.9.3,SM8,Uninitialized variable,Storage & Memory,Li2024 Table 2
 smartcheck,2.0,SM8,Uninitialized variable,Storage & Memory,Li2024 Table 2
 csa,anonymous,SM8,Uninitialized variable,Storage & Memory,Li2024 Table 2
+slither,0.11.6,AC1,Arbitrary `from` in transferFrom() without msg.sender Check,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC10,Missing msg.sender Check for transferFrom(),Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC11,Missing Input Validation (Call Inject),Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC12,Sending Ether to Arbitrary Destinations,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC13,Unprotected Contract Destruction,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC14,Unprotected Ether Withdrawal,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC15,Unsafe Delegatecall,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC16,Unused Return Value,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC17,Usage of Public Mint or Burn,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC18,Write to Arbitrary Storage Location,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC2,Call to Arbitrary Addresses with Unchecked Calldata,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC3,Caller Not Checked,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC4,Logic Contract Could be Destructed,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC5,Dangerous Immediate Initialization of State Variables,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC6,Dangerous Usage of tx.origin,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC7,Default Function Visibility,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC8,Initializing Method without Permission Check,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AC9,Method permit() Used for Arbitrary `from` in transferFrom(),Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AR1,Inappropriate Integer Division before Multiplication,Arithmetic,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,AR3,Unsafe Array Length Assignment,Arithmetic,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,BM1,Dangerous Usage of block.timestamp,Block Manipulation,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,BM3,Weak PRNG (Pseudorandom Number Generator),Block Manipulation,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,CR1,Lack of Proper Signature Verification,Cryptographic,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,CR2,Signature Malleability,Cryptographic,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,DS1,transfer() and send() with Hardcoded Gas Amount,Denial of Services,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,DS2,Contract Could Lock Ether,Denial of Services,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,DS3,DoS with Block Gas Limit,Denial of Services,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,DS4,DoS With Failed Call,Denial of Services,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,DS5,Force Sending Ether with this.balance Check,Denial of Services,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,DS6,Unsafe send() in the require() Condition,Denial of Services,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,RE1,Reentrancy Vulnerability with Negative Events,Reentrancy,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,RE2,Reentrancy Vulnerability with Transfer,Reentrancy,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,RE3,Reentrancy Vulnerability with Same Effect,Reentrancy,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,RE4,Reentrancy Vulnerability with Token Transfer,Reentrancy,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,RE5,Reentrancy Vulnerability without Token Transfer,Reentrancy,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,SM1,Arbitrary Function Jump via Inline Assembly,Storage & Memory,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,SM2,Bytes Variables Risk,Storage & Memory,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,SM3,Dangerous Usage of msg.value inside a Loop,Storage & Memory,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,SM4,Error-prone Assembly Usage,Storage & Memory,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,SM5,Memory Manipulation,Storage & Memory,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,SM6,Modifying Storage Array by Value,Storage & Memory,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,SM7,Payable Functions Using delegatecall inside a Loop,Storage & Memory,T1-02 reconciled (2024 Table 2 + new detectors)
+slither,0.11.6,SM8,Uninitialized variable,Storage & Memory,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,AC11,Missing Input Validation (Call Inject),Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,AC12,Sending Ether to Arbitrary Destinations,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,AC13,Unprotected Contract Destruction,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,AC14,Unprotected Ether Withdrawal,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,AC15,Unsafe Delegatecall,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,AC16,Unused Return Value,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,AC18,Write to Arbitrary Storage Location,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,AC6,Dangerous Usage of tx.origin,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,AC7,Default Function Visibility,Access Control,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,AR1,Inappropriate Integer Division before Multiplication,Arithmetic,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,AR2,Integer Overflow/Underflow,Arithmetic,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,BM1,Dangerous Usage of block.timestamp,Block Manipulation,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,BM2,Transaction Order Dependency,Block Manipulation,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,DS4,DoS With Failed Call,Denial of Services,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,DS5,Force Sending Ether with this.balance Check,Denial of Services,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,DS6,Unsafe send() in the require() Condition,Denial of Services,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,RE2,Reentrancy Vulnerability with Transfer,Reentrancy,T1-02 reconciled (2024 Table 2 + new detectors)
+mythril,0.24.8,RE4,Reentrancy Vulnerability with Token Transfer,Reentrancy,T1-02 reconciled (2024 Table 2 + new detectors)
+aderyn,0.6.8,AC1,Arbitrary `from` in transferFrom() without msg.sender Check,Access Control,T1-02 reconciled
+aderyn,0.6.8,AC10,Missing msg.sender Check for transferFrom(),Access Control,T1-02 reconciled
+aderyn,0.6.8,AC11,Missing Input Validation (Call Inject),Access Control,T1-02 reconciled
+aderyn,0.6.8,AC12,Sending Ether to Arbitrary Destinations,Access Control,T1-02 reconciled
+aderyn,0.6.8,AC15,Unsafe Delegatecall,Access Control,T1-02 reconciled
+aderyn,0.6.8,AC16,Unused Return Value,Access Control,T1-02 reconciled
+aderyn,0.6.8,AC5,Dangerous Immediate Initialization of State Variables,Access Control,T1-02 reconciled
+aderyn,0.6.8,AC6,Dangerous Usage of tx.origin,Access Control,T1-02 reconciled
+aderyn,0.6.8,AC8,Initializing Method without Permission Check,Access Control,T1-02 reconciled
+aderyn,0.6.8,AR1,Inappropriate Integer Division before Multiplication,Arithmetic,T1-02 reconciled
+aderyn,0.6.8,AR3,Unsafe Array Length Assignment,Arithmetic,T1-02 reconciled
+aderyn,0.6.8,BM1,Dangerous Usage of block.timestamp,Block Manipulation,T1-02 reconciled
+aderyn,0.6.8,BM3,Weak PRNG (Pseudorandom Number Generator),Block Manipulation,T1-02 reconciled
+aderyn,0.6.8,CR2,Signature Malleability,Cryptographic,T1-02 reconciled
+aderyn,0.6.8,DS2,Contract Could Lock Ether,Denial of Services,T1-02 reconciled
+aderyn,0.6.8,DS3,DoS with Block Gas Limit,Denial of Services,T1-02 reconciled
+aderyn,0.6.8,DS4,DoS With Failed Call,Denial of Services,T1-02 reconciled
+aderyn,0.6.8,DS5,Force Sending Ether with this.balance Check,Denial of Services,T1-02 reconciled
+aderyn,0.6.8,RE4,Reentrancy Vulnerability with Token Transfer,Reentrancy,T1-02 reconciled
+aderyn,0.6.8,RE5,Reentrancy Vulnerability without Token Transfer,Reentrancy,T1-02 reconciled
+aderyn,0.6.8,SM1,Arbitrary Function Jump via Inline Assembly,Storage & Memory,T1-02 reconciled
+aderyn,0.6.8,SM3,Dangerous Usage of msg.value inside a Loop,Storage & Memory,T1-02 reconciled
+aderyn,0.6.8,SM4,Error-prone Assembly Usage,Storage & Memory,T1-02 reconciled
+aderyn,0.6.8,SM5,Memory Manipulation,Storage & Memory,T1-02 reconciled
+aderyn,0.6.8,SM6,Modifying Storage Array by Value,Storage & Memory,T1-02 reconciled
+aderyn,0.6.8,SM7,Payable Functions Using delegatecall inside a Loop,Storage & Memory,T1-02 reconciled
+aderyn,0.6.8,SM8,Uninitialized variable,Storage & Memory,T1-02 reconciled

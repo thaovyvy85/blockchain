@@ -1,7 +1,7 @@
 tool,v_old,v_new,metric,delta,ci_lo,ci_hi,significant
-slither,0.9.3,0.11.6,recall,-1.0000,-1.0000,-1.0000,yes
-slither,0.9.3,0.11.6,precision,,,,
-slither,0.9.3,0.11.6,f1,-0.4366,-0.6129,-0.2911,yes
-mythril,0.23.15,0.24.8,recall,0.0000,0.0000,0.0000,no
-mythril,0.23.15,0.24.8,precision,,,,
-mythril,0.23.15,0.24.8,f1,0.0000,0.0000,0.0000,no
+slither,0.9.3,0.11.6,recall,-0.0645,-0.1623,0.0000,no
+slither,0.9.3,0.11.6,precision,-0.0083,-0.0320,0.0230,no
+slither,0.9.3,0.11.6,f1,-0.0163,-0.0551,0.0207,no
+mythril,0.23.15,0.24.8,recall,-0.1290,-0.2812,0.0000,no
+mythril,0.23.15,0.24.8,precision,-0.0075,-0.0464,0.0304,no
+mythril,0.23.15,0.24.8,f1,-0.0215,-0.0825,0.0369,no

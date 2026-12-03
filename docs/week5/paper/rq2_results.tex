@@ -109,7 +109,8 @@ label. We reviewed all false negatives and 20 randomly chosen false positives pe
 20 are true false alarms (2{,}300-gas transfers, calls to owner-set or otherwise trusted contracts, or state updated
 before the call behind a mutex) and 1 is a missing label: \texttt{keepMyEther.withdraw} pays
 \texttt{balances[msg.sender]} with \texttt{call.value} before zeroing it, a textbook reentrancy that the dataset labels
-only as an unchecked low-level call. For 0.11.6, 19 are true false alarms and 1 is unclear (Parity
-\texttt{WalletLibrary.confirm}, exploitable only through a transaction approved by the owners). A second reviewer
-re-assessed 10 of these items independently; agreement is reported with the threats to validity.
-% TODO after Nguyen's review: fill agreement (x/10) and Cohen's kappa here or in Threats.
+only as an unchecked low-level call. For 0.11.6, all 20 are true false alarms. A second reviewer judged 10 of these items without seeing
+the first verdicts and agreed on 9 (90\%, Cohen's \(\kappa = 0.76\)). The one difference, Parity
+\texttt{WalletLibrary.confirm}, calls an owner-approved target before deleting the pending transaction and can be
+abused only if the owners approve a malicious target; we count it as a false alarm under the trusted-owner
+assumption and state that assumption here.

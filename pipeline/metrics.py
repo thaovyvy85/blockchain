@@ -21,6 +21,7 @@ Rules
 """
 import csv
 import math
+import re
 import random
 from collections import defaultdict
 from pathlib import Path
@@ -104,15 +105,23 @@ def percentile(xs, q):
 
 
 # ---------- reported set R ----------
+def detector_key(name):
+    """Compare detector names case- and punctuation-insensitively: tools/detector_map.csv stores Mythril names in
+    snake case ('state_access_after_external_call_swc_107') while SmartBugs writes the title
+    ('State access after external call (SWC 107)'). Without this, every Mythril Reentrancy finding is missed."""
+    return re.sub(r"[^a-z0-9]+", "_", name.strip().lower()).strip("_")
+
+
 def reported_set(findings, status, tool, version, run, reent_detectors):
     """Units flagged by Reentrancy detectors; findings in failed files are dropped."""
+    reent_detectors = {detector_key(d) for d in reent_detectors}
     ok_files = {norm_file(s["file"]) for s in status
                 if s["tool"].lower() == tool and s["version"] == version
                 and str(s["run"]) == str(run) and s["status"].strip().lower() == "success"}
     out = set()
     for f in findings:
         if (f["tool"].lower() == tool and f["version"] == version and str(f["run"]) == str(run)
-                and f["detector"].strip() in reent_detectors):
+                and detector_key(f["detector"]) in reent_detectors):
             u = norm_unit(f["file"], f["contract"], f["function"])
             if u[0] in ok_files:
                 out.add(u)

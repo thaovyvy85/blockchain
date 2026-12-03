@@ -1,0 +1,79 @@
+[
+  {
+    "bytes": 1631,
+    "file": "comparison.csv",
+    "label": "IS355-comparison-v1.0",
+    "sha256": "0x29eed94938919bb8929c2b22c11abadad67e9a38f11dde5df18cdddbea374a30",
+    "uri": "https://github.com/thaovyvy85/blockchain/releases/download/v1.0/comparison.csv"
+  },
+  {
+    "bytes": 2146,
+    "file": "config_m2.json",
+    "label": "IS355-config_m2-v1.0",
+    "sha256": "0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051",
+    "uri": "https://github.com/thaovyvy85/blockchain/releases/download/v1.0/config_m2.json"
+  },
+  {
+    "bytes": 1461,
+    "file": "coverage.csv",
+    "label": "IS355-coverage-v1.0",
+    "sha256": "0x6f468b2e3e138c85f990e1889efe9a410cb23bdf20a642d4e5fe69eac5e6858d",
+    "uri": "https://github.com/thaovyvy85/blockchain/releases/download/v1.0/coverage.csv"
+  },
+  {
+    "bytes": 69653,
+    "file": "coverage.png",
+    "label": "IS355-coverage-v1.0",
+    "sha256": "0xdeb9d40cdf385640cc1849fb33af76a268a3b649994c4fcfd42a9545cbced3b0",
+    "uri": "https://github.com/thaovyvy85/blockchain/releases/download/v1.0/coverage.png"
+  },
+  {
+    "bytes": 93,
+    "file": "coverage_delta.csv",
+    "label": "IS355-coverage_delta-v1.0",
+    "sha256": "0x6c8fcc36e7a2348a4e506e040b308677178b11407233b2bf0411caf68d6f8ff2",
+    "uri": "https://github.com/thaovyvy85/blockchain/releases/download/v1.0/coverage_delta.csv"
+  },
+  {
+    "bytes": 569,
+    "file": "efficiency.csv",
+    "label": "IS355-efficiency-v1.0",
+    "sha256": "0x7a560bfae5b0d539b7df9e51f42a89cdc43dfa5486965db100b7efdc767408a7",
+    "uri": "https://github.com/thaovyvy85/blockchain/releases/download/v1.0/efficiency.csv"
+  },
+  {
+    "bytes": 389,
+    "file": "reentrancy_delta.csv",
+    "label": "IS355-reentrancy_delta-v1.0",
+    "sha256": "0x00f439032cd2b19f85d3a2a5f48b44030a52f076e964149eb2fa839371e1c92f",
+    "uri": "https://github.com/thaovyvy85/blockchain/releases/download/v1.0/reentrancy_delta.csv"
+  },
+  {
+    "bytes": 603,
+    "file": "reentrancy_metrics.csv",
+    "label": "IS355-reentrancy_metrics-v1.0",
+    "sha256": "0xf033e4596787470a61f1f351e507880c5d8ff0b58e1dc12b6ad6b29ff9b8d1c7",
+    "uri": "https://github.com/thaovyvy85/blockchain/releases/download/v1.0/reentrancy_metrics.csv"
+  },
+  {
+    "bytes": 108677,
+    "file": "rpf1_reentrancy.png",
+    "label": "IS355-rpf1_reentrancy-v1.0",
+    "sha256": "0xebddc84c7f2ee22d32fb7e32199a4c040b98f2c7a5ab92adffcc9743b4d6e25a",
+    "uri": "https://github.com/thaovyvy85/blockchain/releases/download/v1.0/rpf1_reentrancy.png"
+  },
+  {
+    "bytes": 220,
+    "file": "stability.csv",
+    "label": "IS355-stability-v1.0",
+    "sha256": "0xd1713a07cfd3cf6e89ea8290fcad435a263771c16676e2993e64a0c3cbed29c0",
+    "uri": "https://github.com/thaovyvy85/blockchain/releases/download/v1.0/stability.csv"
+  },
+  {
+    "bytes": 115219,
+    "file": "time_success.png",
+    "label": "IS355-time_success-v1.0",
+    "sha256": "0x931c1942687d90aafe4fc30aa485e0b07b840a09aa3ed53299d05dd3d124d50c",
+    "uri": "https://github.com/thaovyvy85/blockchain/releases/download/v1.0/time_success.png"
+  }
+]
