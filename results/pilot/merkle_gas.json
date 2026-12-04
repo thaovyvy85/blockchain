@@ -1,0 +1,24 @@
+{
+  "leaves": 2574,
+  "commitment": "0x507ed727d871b641e6ee5d47eb472768d538e7ef64844965db7701a0b187b34d",
+  "register_root_gas": 117847,
+  "proofs_checked": 10,
+  "proofs_all_verified": true,
+  "tampered_log_rejected": true,
+  "per_file_samples": {
+    "ResultRegistry": {
+      "mean": 232270,
+      "min": 212005,
+      "max": 257326,
+      "extrapolated_to_n": 597861950
+    },
+    "ResultRegistryLite": {
+      "mean": 81204,
+      "min": 79917,
+      "max": 97731,
+      "extrapolated_to_n": 209019353
+    }
+  },
+  "seed": 355,
+  "network": "anvil (local)"
+}

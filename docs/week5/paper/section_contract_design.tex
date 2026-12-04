@@ -63,7 +63,7 @@ ResultRegistryLite (label, uri in event) & 79,919 & 80,591 & 81,716 & 267,652\\
 Saving of Lite & 52.4\% & 65.6\% & 68.3\% & --\\
 ResultRegistry, 2,574 files (extrapolated) & \multicolumn{3}{c}{597,861,950} & --\\
 ResultRegistryLite, 2,574 files (extrapolated) & \multicolumn{3}{c}{209,019,353} & --\\
-MerkleRegistry, one root for 2,574 logs & \multicolumn{3}{c}{117,811} & not measured\\
+MerkleRegistry, one root for 2,574 logs & \multicolumn{3}{c}{117,847} & not measured\\
 \hline
 \end{tabular}
 \end{table}
@@ -84,7 +84,7 @@ binds the leaf count so that a proof cannot be replayed against a tree of anothe
 $\texttt{0x00}$ and $\texttt{0x01}$ stop an inner node from being presented as a leaf. \texttt{register\_root}
 is owner-only and rejects a repeated commitment; \texttt{verify\_proof} recomputes the path from one log
 hash, its index, $n$ and the $\lceil \log_2 n \rceil$ siblings, and returns whether it matches a registered
-commitment. On Anvil, registering the root of the 2,574 logs of run T1 costs 117,811 gas, against about 598 million gas
+commitment. On Anvil, registering the root of the 2,574 logs of run T1 costs 117,847 gas, against about 598 million gas
 for one \texttt{ResultRegistry} registration per log and about 209 million for \texttt{ResultRegistryLite}
 (extrapolated from 30 measured registrations per design). The saving is above 99\% in both cases, which
 satisfies H8. On Sepolia the same registration (block 12268880, 4 December 2026) cost 464,612 gas, about
