@@ -1,0 +1,2 @@
+file,sha256,tx_hash,block,gas_used,latency_s,status
+comparison.csv,0x29eed94938919bb8929c2b22c11abadad67e9a38f11dde5df18cdddbea374a30,0xa73d0ec771d6443b7358685f28844329c105c48a5dfd357a1ffc41f6713d67ad,12270072,916487,6.33,failed
