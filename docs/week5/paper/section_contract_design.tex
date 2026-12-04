@@ -87,7 +87,9 @@ hash, its index, $n$ and the $\lceil \log_2 n \rceil$ siblings, and returns whet
 commitment. On Anvil, registering the root of the 2,574 logs of run T1 costs 117,811 gas, against about 598 million gas
 for one \texttt{ResultRegistry} registration per log and about 209 million for \texttt{ResultRegistryLite}
 (extrapolated from 30 measured registrations per design). The saving is above 99\% in both cases, which
-satisfies H8. The price is that a reader needs the log and its proof (12 hashes) to check one file. The
+satisfies H8. On Sepolia the same registration (block 12268880, 4 December 2026) cost 464,612 gas, about
+four times the Anvil figure; the same gap appears for the single-hash designs in the latency run (T5-02),
+and its cause is not yet explained. The price is that a reader needs the log and its proof (12 hashes) to check one file. The
 ten sampled logs were all accepted by \texttt{verify\_proof}, and a log with one flipped bit was rejected.
 
 \subsubsection{Configuration hash (M2)}
