@@ -67,3 +67,25 @@ def test_register_all_on_a_test_chain_skips_what_is_registered(tmp_path):
     ev = rm.evidence(w3, rows, address, cfg_ts=0)
     assert ev["registered"] == 2 and ev["h9_config_before_every_result"] is True
     assert rm.evidence(w3, rows, address, cfg_ts=10**12)["h9_config_before_every_result"] is False
+
+
+def test_a_transaction_of_an_earlier_run_is_kept_when_the_hash_is_already_registered(tmp_path):
+    web3 = pytest.importorskip("web3")
+    pytest.importorskip("eth_tester")
+    pytest.importorskip("vyper")
+    from eth_account import Account
+
+    import measure_latency as ml
+
+    entries = make_final(tmp_path, ["a.csv", "b.csv"])
+    w3 = web3.Web3(web3.EthereumTesterProvider())
+    acct = Account.create()
+    w3.eth.wait_for_transaction_receipt(
+        w3.eth.send_transaction({"from": w3.eth.accounts[0], "to": acct.address, "value": w3.to_wei(5, "ether")}))
+    address, abi, _ = ml.deploy(w3, acct, ROOT / "contracts" / "ResultRegistry.vy", max_gwei=1000)
+    first = rm.register_all(w3, acct, address, abi, entries[:1], max_gwei=1000)            # the "earlier run"
+    prior = {first[0]["file"]: dict(first[0], status="failed")}                            # logged as failed by mistake
+    rows = rm.register_all(w3, acct, address, abi, entries, max_gwei=1000, prior=prior)
+    assert [r["status"] for r in rows] == ["registered", "registered"]
+    assert rows[0]["tx_hash"] == first[0]["tx_hash"] and rows[0]["block"] == first[0]["block"]
+    assert rm.evidence(w3, rows, address, cfg_ts=0)["registered"] == 2

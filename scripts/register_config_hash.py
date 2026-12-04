@@ -64,7 +64,7 @@ def register_config(w3, acct, address, abi, hash_hex, label, uri, max_gwei):
     if receipt.status != 1:
         sys.exit(f"transaction reverted ({tx_hash}); nothing registered")
     block = w3.eth.get_block(receipt.blockNumber)
-    if not reg.functions.verify(h).call():
+    if not reg.functions.verify(h).call(block_identifier=receipt.blockNumber):
         sys.exit("registered, but verify() is false: check the transaction on Etherscan")
     ts = int(block["timestamp"])
     return {"label": label, "config_hash": hash_hex, "uri": uri, "contract": address, "owner": acct.address,

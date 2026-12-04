@@ -57,21 +57,36 @@ def config_timestamp(path=CONFIG_TX):
     return int(json.loads(Path(path).read_text(encoding="utf-8"))["block_timestamp_unix"])
 
 
-def register_all(w3, acct, address, abi, entries, max_gwei):
+def recovered_row(w3, e, prior):
+    """A hash that is registered although this run did not send it: if a previous run sent a transaction for it and that
+    transaction succeeded on-chain, keep it as a registered row (its receipt is the evidence), otherwise it is skipped."""
+    p = (prior or {}).get(e["file"])
+    if p and p.get("tx_hash"):
+        rc = w3.eth.get_transaction_receipt(p["tx_hash"])
+        if rc.status == 1:
+            return {"file": e["file"], "sha256": e["sha256"], "tx_hash": p["tx_hash"], "block": rc.blockNumber,
+                    "gas_used": rc.gasUsed, "latency_s": p.get("latency_s", ""), "status": "registered"}
+    return {"file": e["file"], "sha256": e["sha256"], "tx_hash": "", "block": "", "gas_used": "",
+            "latency_s": "", "status": "already_registered"}
+
+
+def register_all(w3, acct, address, abi, entries, max_gwei, prior=None):
     reg = w3.eth.contract(address=address, abi=abi)
     rows = []
     for e in entries:
         h = bytes.fromhex(e["sha256"][2:])
         if reg.functions.verify(h).call():
-            rows.append({"file": e["file"], "sha256": e["sha256"], "tx_hash": "", "block": "", "gas_used": "",
-                         "latency_s": "", "status": "already_registered"})
-            print(f"skip {e['file']}: already registered")
+            row = recovered_row(w3, e, prior)
+            rows.append(row)
+            print(f"skip {e['file']}: already registered" + (" (transaction of an earlier run kept)" if row["tx_hash"] else ""))
             continue
         tx = reg.functions.register(h, e["label"], e["uri"]).build_transaction(
             {"from": acct.address, "nonce": w3.eth.get_transaction_count(acct.address, "pending"),
              "chainId": w3.eth.chain_id, **ml.fees(w3, max_gwei)})
         tx_hash, receipt, latency, _, _ = ml.send_and_wait(w3, acct, tx)
-        ok = receipt.status == 1 and reg.functions.verify(h).call()
+        # the receipt is the evidence; verify() is read at the block of the receipt because the RPC node that answers a
+        # call right after the receipt may still serve the previous block
+        ok = receipt.status == 1 and reg.functions.verify(h).call(block_identifier=receipt.blockNumber)
         rows.append({"file": e["file"], "sha256": e["sha256"], "tx_hash": tx_hash, "block": receipt.blockNumber,
                      "gas_used": receipt.gasUsed, "latency_s": round(latency, 2),
                      "status": "registered" if ok else "failed"})
@@ -130,7 +145,11 @@ def main(argv=None):
     if a.dry_run:
         print("dry run: nothing sent")
         return
-    rows = register_all(w3, acct, address, abi, entries, a.max_gwei)
+    prior = {}
+    if LOG_CSV.exists():
+        with open(LOG_CSV, newline="", encoding="utf-8") as f:
+            prior = {r["file"]: r for r in csv.DictReader(f)}
+    rows = register_all(w3, acct, address, abi, entries, a.max_gwei, prior)
     LOG_CSV.parent.mkdir(parents=True, exist_ok=True)
     with open(LOG_CSV, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
