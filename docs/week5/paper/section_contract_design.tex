@@ -45,11 +45,14 @@ the \texttt{count} slot changes from zero to non-zero.
 
 \subsubsection{Variants and the registration design}
 
-Table~\ref{tab:variants} compares the two single-hash designs with the Merkle design. The pilot measures
-only the first two; the Merkle root cost is still to be measured.
+Table~\ref{tab:variants} compares the two single-hash designs with the Merkle design. The single-hash
+rows are pilot means over 10 calls per size; the Merkle row is one registration of the root of the
+2,574 logs of run T1, measured on Anvil. Its cost does not depend on the label or URI sizes, so it is
+reported once.
 
 \begin{table}[t]
-\caption{Gas per registration on Anvil (pilot mean over 10 calls, three label/URI sizes) and deployment cost.}
+\caption{Gas on Anvil. Single-hash rows: pilot mean over 10 calls per label/URI size, and the 30-call
+sample extrapolated to 2,574 files. Merkle row: one \texttt{register\_root} for 2,574 logs.}
 \label{tab:variants}
 \begin{tabular}{p{3.4cm}rrrr}
 \hline
@@ -58,7 +61,9 @@ Design & Small & Typical & Max & Deployment\\
 ResultRegistry (label, uri stored) & 167,957 & 234,320 & 257,601 & 341,817\\
 ResultRegistryLite (label, uri in event) & 79,919 & 80,591 & 81,716 & 267,652\\
 Saving of Lite & 52.4\% & 65.6\% & 68.3\% & --\\
-MerkleRegistry (one root per run) & \multicolumn{3}{c}{to be measured (T5-05)} & to be measured\\
+ResultRegistry, 2,574 files (extrapolated) & \multicolumn{3}{c}{597,861,950} & --\\
+ResultRegistryLite, 2,574 files (extrapolated) & \multicolumn{3}{c}{209,019,353} & --\\
+MerkleRegistry, one root for 2,574 logs & \multicolumn{3}{c}{117,847} & not measured\\
 \hline
 \end{tabular}
 \end{table}
@@ -79,8 +84,13 @@ binds the leaf count so that a proof cannot be replayed against a tree of anothe
 $\texttt{0x00}$ and $\texttt{0x01}$ stop an inner node from being presented as a leaf. \texttt{register\_root}
 is owner-only and rejects a repeated commitment; \texttt{verify\_proof} recomputes the path from one log
 hash, its index, $n$ and the $\lceil \log_2 n \rceil$ siblings, and returns whether it matches a registered
-commitment. The Merkle design lowers the on-chain cost of the 2,574 logs of one run from one registration each
-to a single root, at the price that a reader needs the log and its proof to check one file.
+commitment. On Anvil, registering the root of the 2,574 logs of run T1 costs 117,847 gas, against about 598 million gas
+for one \texttt{ResultRegistry} registration per log and about 209 million for \texttt{ResultRegistryLite}
+(extrapolated from 30 measured registrations per design). The saving is above 99\% in both cases, which
+satisfies H8. On Sepolia the same registration (block 12268880, 4 December 2026) cost 464,612 gas, about
+four times the Anvil figure; the same gap appears for the single-hash designs in the latency run (T5-02),
+and its cause is not yet explained. The price is that a reader needs the log and its proof (12 hashes) to check one file. The
+ten sampled logs were all accepted by \texttt{verify\_proof}, and a log with one flipped bit was rejected.
 
 \subsubsection{Configuration hash (M2)}
 

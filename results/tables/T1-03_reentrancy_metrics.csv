@@ -1,7 +1,7 @@
 tool,version,units,TP,FP,FN,recall,recall_lo,recall_hi,precision,precision_lo,precision_hi,f1,f1_lo,f1_hi,detectors,detector_source
-aderyn,0.6.8,31,18,35,13,0.5806,0.4077,0.7358,0.3396,0.2269,0.4741,0.4286,0.2889,0.5682,reentrancy_state_change,T1-02 rater 1 (provisional)
+aderyn,0.6.8,31,18,35,13,0.5806,0.4077,0.7358,0.3396,0.2269,0.4741,0.4286,0.2889,0.5682,reentrancy_state_change,tools/detector_map.csv
 mythril,0.23.15,31,29,88,2,0.9355,0.7928,0.9821,0.2479,0.1785,0.3333,0.3919,0.3022,0.4748,external_call_to_user_supplied_address_swc_107 state_access_after_external_call_swc_107,tools/detector_map.csv
-mythril,0.24.8,31,25,79,6,0.8065,0.6372,0.9081,0.2404,0.1685,0.3308,0.3704,0.2727,0.4593,external_call_to_user_supplied_address_swc_107 state_access_after_external_call_swc_107,T1-02 rater 1 (provisional)
-slither,0.11.6,31,29,78,2,0.9355,0.7928,0.9821,0.2710,0.1958,0.3621,0.4203,0.2754,0.6022,reentrancy_balance reentrancy_benign reentrancy_eth reentrancy_events reentrancy_no_eth reentrancy_unlimited_gas,T1-02 rater 1 (provisional)
+mythril,0.24.8,31,25,79,6,0.8065,0.6372,0.9081,0.2404,0.1685,0.3308,0.3704,0.2727,0.4593,external_call_to_user_supplied_address_swc_107 state_access_after_external_call_swc_107,tools/detector_map.csv
+slither,0.11.6,31,29,78,2,0.9355,0.7928,0.9821,0.2710,0.1958,0.3621,0.4203,0.2754,0.6022,reentrancy_balance reentrancy_benign reentrancy_eth reentrancy_events reentrancy_no_eth reentrancy_unlimited_gas,tools/detector_map.csv
 slither,0.9.3,31,31,80,0,1.0000,0.8897,1.0000,0.2793,0.2043,0.3690,0.4366,0.2911,0.6129,reentrancy_benign reentrancy_eth reentrancy_events reentrancy_no_eth reentrancy_unlimited_gas,tools/detector_map.csv
 smartcheck,2.0,31,0,0,31,0.0000,0.0000,0.1103,,,,0.0000,0.0000,0.0000,(none),none

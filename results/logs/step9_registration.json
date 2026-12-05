@@ -1,0 +1,12 @@
+{
+  "contract": "0xbf79Fba7fF16159246cD0E541CC5fF0AC1e9ADDD",
+  "registered": 10,
+  "already_registered": [
+    "config_m2.json"
+  ],
+  "config_block_timestamp_unix": 1796108136,
+  "first_result_block_timestamp_unix": 1796394864,
+  "last_result_block_timestamp_unix": 1796396028,
+  "first_result_utc": "2026-12-04T14:34:24+00:00",
+  "h9_config_before_every_result": true
+}

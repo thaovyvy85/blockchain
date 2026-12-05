@@ -1,0 +1,7 @@
+tool,version,run,FN,task_failed,failed_by_status,analysed_but_missed
+aderyn,0.6.8,1,13,6,other_error:6,7
+mythril,0.23.15,1,2,1,timeout:1,1
+mythril,0.24.8,1,6,1,timeout:1,5
+slither,0.11.6,1,2,2,other_error:2,0
+slither,0.9.3,1,0,0,,0
+smartcheck,2.0,1,31,0,,31

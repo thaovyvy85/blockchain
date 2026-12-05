@@ -1,0 +1,23 @@
+{
+  "network": "sepolia",
+  "chain_id": 11155111,
+  "contract": "0x5093FFBe501F0dC52ea115c79B2a98eb10794025",
+  "owner": "0x87B27F8103B9610F2bBcB94338a5BB59280C92BA",
+  "commitment": "0x507ed727d871b641e6ee5d47eb472768d538e7ef64844965db7701a0b187b34d",
+  "leaf_count": 2574,
+  "label": "IS355 T1 runs 1-3 (2574 logs)",
+  "uri": "https://github.com/thaovyvy85/blockchain",
+  "deploy": {
+    "tx_hash": "4a8db428ae4f8d4949fcc211c59eba84a77a79f9d8af1ef5bdc6059067cf1337",
+    "block": 12268879,
+    "gas_used": 3336886
+  },
+  "register_root": {
+    "tx_hash": "af5d00578d4abdc1024d81d3d6bcae198fa92801c732199b2f97a2a66223a590",
+    "block": 12268880,
+    "gas_used": 464612,
+    "block_timestamp_utc": "2026-12-04T10:12:24Z"
+  },
+  "is_registered": true,
+  "entry_leaf_count": 2574
+}
