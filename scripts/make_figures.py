@@ -34,11 +34,14 @@ def fig_runs(a):
         h = stats.t.ppf(0.975, len(v) - 1) * v.std(ddof=1) / np.sqrt(len(v))
         ax.errorbar(i + 0.28, v.mean(), yerr=h, fmt=MARKERS[i % 6], color=COLORS[i % 6],
                     capsize=2, markersize=5)
-    ax.set_xticks(range(len(methods)), methods)
-    ax.set_ylabel(a.metric.replace("_", "-").upper())
+    ax.set_xticks(range(len(methods)), methods, rotation=30, ha="right")
+    labels = {"time_s": "Analysis time per contract (s)", "success": "Success rate"}
+    ax.set_ylabel(labels.get(a.metric, a.metric.replace("_", "-").upper()))
+    if a.log:
+        ax.set_yscale("log")
     ax.set_xlim(-0.5, len(methods) - 0.3)
-    ax.text(0.99, 0.02, f"dots: runs (n={len(v)}); bar: mean ± 95% CI",
-            transform=ax.transAxes, ha="right", va="bottom", fontsize=6, color=GREY)
+    ax.set_title(f"dots: one per task (n={len(v)} per method); marker + bar: mean ± 95% CI",
+                 fontsize=6, color=GREY, loc="left")
     save(fig, f"Fig_{sid}_{a.metric}_by_method")
 
 
@@ -82,6 +85,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("runs"); r.add_argument("file"); r.add_argument("--metric", required=True)
     r.add_argument("--baseline", default="baseline")
+    r.add_argument("--log", action="store_true", help="log scale on the y axis")
     g = sub.add_parser("gas"); g.add_argument("file")
     lt = sub.add_parser("latency"); lt.add_argument("file")
     a = p.parse_args()

@@ -1,0 +1,14 @@
+\begin{table}
+\caption{T1-05: paired difference vs aderyn-0.6.8 (95\% CI, Holm-adjusted p)}
+\label{tab:Tab_T1-05_paired_vs_aderyn-0.6.8}
+\begin{tabular}{lllrrrrrrrrrrr}
+\toprule
+method & baseline & metric & n_pairs & mean_diff & sd_diff & ci95_low & ci95_high & p_ttest & p_wilcoxon & wins & losses & p_holm & ci_excludes_0 \\
+\midrule
+slither-0.11.6 & aderyn-0.6.8 & success & 429 & 0.1049 & 0.3495 & 0.07173 & 0.1381 & 1.209e-09 & 2.516e-09 & 51 & 6 & 1.209e-09 & True \\
+slither-0.11.6 & aderyn-0.6.8 & time_s & 246 & 1.433 & 1.112 & 1.293 & 1.573 & 4.299e-54 & 2.598e-41 & 239 & 6 & 1.719e-53 & True \\
+slither-0.9.3 & aderyn-0.6.8 & success & 429 & 0.1259 & 0.3321 & 0.09436 & 0.1574 & 3.358e-14 & 2.005e-13 & 54 & 0 & 6.716e-14 & True \\
+slither-0.9.3 & aderyn-0.6.8 & time_s & 250 & 1.653 & 1.768 & 1.433 & 1.873 & 6.294e-36 & 2.999e-42 & 244 & 6 & 1.888e-35 & True \\
+\bottomrule
+\end{tabular}
+\end{table}

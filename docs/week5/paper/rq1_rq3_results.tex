@@ -1,6 +1,6 @@
 % RQ1 (coverage, H1) and RQ3 (time and success rate, H3), baseline E0 (H0). Scenarios T1-01, T1-02, T1-04.
 % Numbers: results/final/{coverage,efficiency,comparison}.csv, results/tables/Tab_T1-01_summary.csv,
-% Tab_T1-04_summary.csv, Tab_T1-04_{slither,mythril}_paired_vs_*.csv, docs/week5/detector_mapping_mapper2.md,
+% Tab_T1-04_summary.csv, Tab_T1-04_{slither,mythril}_paired_vs_*.csv, docs/week5/detector_mapping_mapper2.md, results/tables/T1-02_mapper_agreement.csv,
 % data/reference_li2024/li2024_numbers.csv; run-3 timing: results/DEVIATIONS.md rows 11-13.
 % Run-time statistics below use runs 1 and 2 only (DEVIATIONS row 13); the Tab_T1-0x tables still pool 3 runs.
 % Needs \usepackage{booktabs}.
@@ -50,33 +50,37 @@ Run times also vary between machines: the per-run means of Mythril 0.23.15 are 4
 \paragraph{Set-up.}
 Coverage is the number of the 45 vulnerability types of~\cite{li2024sast} that at least one detector of a tool
 version addresses. It is deterministic, so there is no interval. T1-02 maps every detector of the six tool versions
-to the 45 types twice, independently (mapper~1 and mapper~2). The numbers below come from mapper~2. They are
-\ph{final after reconciliation with mapper~1; insert agreement (Cohen's \(\kappa\)) here}.
+to the 45 types twice, independently (mapper~1 and mapper~2). On the 112 detectors that are new in 2026 or
+belong to Aderyn, the two mappers agree on 103 (92\%, Cohen's \(\kappa = 0.84\)); the 9 disagreements were settled
+by the written rule (\texttt{tools/detector\_map\_2026\_reconciled.csv}). The official 2026 sets are the 2024 sets
+of Table~2 of~\cite{li2024sast} plus the types of new detectors minus those of removed ones
+(\texttt{results/final/coverage.csv}).
 
 \begin{table}[t]
 \centering
-\caption{Coverage (types of 45). ``Table 2'' = types of~\cite{li2024sast} plus types of detectors added later;
-``detector level'' = our own mapping of each version's detector list (mapper~2).}
+\caption{Coverage (types of 45). ``Official'' = Table~2 of~\cite{li2024sast} plus the reconciled 2026 mapping;
+``detector level'' = mapper~2's mapping of every detector of both versions (sensitivity check).}
 \label{tab:rq1}
 \begin{tabular}{@{}lrrrrl@{}}
 \toprule
-Tool & 2024 version & 2026 version & Table 2 & Detector level & Gained / lost \\
+Tool & 2024 version & 2026 version & Official & Detector level & Gained / lost (official) \\
 \midrule
 Slither    & 0.9.3   & 0.11.6 & 43 \(\rightarrow\) 43 & 34 \(\rightarrow\) 34 & none / none \\
-Mythril    & 0.23.15 & 0.24.8 & 17 \(\rightarrow\) 18 & 15 \(\rightarrow\) 17 & BM2, DS5 / none \\
+Mythril    & 0.23.15 & 0.24.8 & 17 \(\rightarrow\) 18 & 15 \(\rightarrow\) 17 & DS5 / none \\
 SmartCheck & 2.0     & 2.0    & 14 \(\rightarrow\) 14 & 14 \(\rightarrow\) 14 & -- \\
-Aderyn     & --      & 0.6.8  & --                    & 26                    & -- \\
+Aderyn     & --      & 0.6.8  & 27                    & 26                    & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{The 2024 numbers are not reproduced at detector level.}
+\paragraph{Sensitivity: the 2024 numbers are not reproduced at detector level.}
 Mapping the detector names and descriptions gives 34/15/14 instead of 43/17/14. Slither 0.9.3 has, for example,
 no detector for visibility or signature issues, which Table~2 counts. Mythril and SmartCheck differ in both
 directions: for SmartCheck only 5 of the 14 types agree, and Table~2 leaves \texttt{tx.origin} empty although
 SmartCheck has a rule for it. Table~2 was built by three auditors from each tool's documented rules, not from
-detector names, so a name-level mapping cannot reproduce it. We therefore compare 2024 and 2026 with the
-\emph{same} method in both years (the detector-level column) and use Table~2 only for E0.
+detector names, so a name-level mapping cannot reproduce it. Applied to both versions, the detector-level
+mapping still gives the same direction of change as the official one (no loss, Mythril gains), so the conclusions
+below do not depend on which mapping is used.
 
 \paragraph{H1a (Slither closes the two gaps): rejected.}
 Slither 0.11.6 has 17 more detectors than 0.9.3 (e.g.\ \texttt{reentrancy-balance}, \texttt{return-bomb}, oracle and L2 checks),
@@ -86,10 +90,10 @@ expected this outcome in Week~4 (``most likely still 43''): since Solidity 0.8, 
 so an overflow detector matters little for new code.
 
 \paragraph{H1b (non-inferiority, \(\delta = 0.15\)): holds.}
-\(\Delta\)Coverage is 0 for Slither and \(+2/45 = +0.044\) for Mythril (\emph{TransactionOrderDependence} and
-\emph{UnexpectedEther} modules); no type is lost by either tool, so \(S(2024) \setminus S(2026) = \emptyset\).
-On the Table~2 basis the gain is only DS5 (17 \(\rightarrow\) 18), because Table~2 already credits Mythril 0.23.15 with
-BM2. Mythril 0.24.8 was released in March 2024 and Mythril has had no release since, so this ``2026'' gain is
+\(\Delta\)Coverage is 0 for Slither and \(+1/45 = +0.022\) for Mythril (DS5, from the new
+\emph{UnexpectedEther} module); no type is lost by either tool, so \(S(2024) \setminus S(2026) = \emptyset\).
+The new \emph{TransactionOrderDependence} module adds no type on the official basis, because Table~2 already
+credits Mythril 0.23.15 with BM2; at detector level it counts, and the gain is +2. Mythril 0.24.8 was released in March 2024 and Mythril has had no release since, so this ``2026'' gain is
 really a 2024 change.
 
 \paragraph{H1c (control): holds.}
@@ -97,7 +101,7 @@ SmartCheck is the same version in both years and gives 14 \(\rightarrow\) 14, so
 create spurious differences.
 
 \paragraph{Aderyn.}
-Aderyn 0.6.8 covers 26 types with the same method, fewer than Slither 0.11.6 (34).
+Aderyn 0.6.8 covers 27 types (60\%) officially and 26 at detector level, fewer than Slither 0.11.6 (43 and 34).
 
 \subsection{RQ3: Time and Success Rate (H3)}\label{sec:rq3}
 
@@ -148,10 +152,18 @@ rejected. Compared with the Week~4 ranges, Slither (3.0--3.2\,s) and SmartCheck 
 the 31 Reentrancy files, which are larger. Mythril's times are very skewed (median 47\,s vs.\ mean 453\,s): a few
 files run until the timeout while most finish within a minute. Aderyn is the fastest tool (1.6\,s).
 
+\paragraph{Aderyn vs.\ Slither (T1-05, H4).}
+On the same files, Aderyn 0.6.8 is faster than both Slither versions (paired difference Slither 0.11.6 $-$ Aderyn
+\(+1.43\)\,s per contract, 95\% CI [1.29, 1.57], runs 1--2) but analyses fewer files: its success rate is 10.5\,pp
+below Slither 0.11.6 (CI [7.2, 13.8]) and 12.6\,pp below Slither 0.9.3, all because of the 0.4.x AST it does not
+support (\texttt{Tab\_T1-05\_*}). With 87.4\% it stays above the 50\% stop rule, so Aderyn is kept in RQ1--RQ3.
+
 \paragraph{Runs and machines.}
 Success rates are identical in all three runs for every tool except Mythril 0.24.8 (93.7\%, 95.8\%, 94.4\%).
-Times depend on the machine. Slither 0.9.3 averages 4.6\,s in run~1 and 1.8\,s in run~2, a factor of about 2.5, so
-absolute times are reported only for comparisons on the same machine. Including run~3 would raise the mean of
+Times depend on the machine. The calibration (Slither 0.9.3 on the 31 Reentrancy files, before each run) took
+72, 18 and 1{,}231\,s on the machines of runs 1, 2 and 3, i.e.\ speed factors 4.0, 1 and 68 relative to run~2; the
+mean Slither 0.9.3 task time of the real runs gives similar factors (2.5, 1 and 60; \texttt{T1\_speed\_factor.csv}).
+Absolute times are therefore compared only on the same machine. Including run~3 would raise the mean of
 Slither 0.9.3 to 38.6\,s with a 3-run interval of [$-$114, 191]\,s (\texttt{Tab\_T1-01\_summary}). That value
 reflects the per-task overhead of the run-3 machine, not the tool.
 
@@ -165,7 +177,7 @@ ID & Runs & Expected (Week 4) & Observed & Verdict \\
 \midrule
 H0  & 3 (T1-01) & coverage 43/17/14; success \(\pm\)10\,pp of [1]; time ranking & coverage equal; ranking equal; Mythril success +23.0\,pp & holds except Mythril success \\
 H1a & -- & Slither still lacks AR2, BM2 & still lacks both & rejected (as expected) \\
-H1b & -- & \(\Delta\)Coverage \(\geq -0.15\), no type lost & Slither 0, Mythril +0.044; none lost & holds \\
+H1b & -- & \(\Delta\)Coverage \(\geq -0.15\), no type lost & Slither 0, Mythril +0.022; none lost & holds \\
 H1c & -- & SmartCheck \(\Delta = 0\) & 0 & holds \\
 H3a & 3 (T1-04) & Slither \(\approx -2\)\,pp, Mythril within \(\pm\)5\,pp, no drop \(>\) 10\,pp & $-$2.1\,pp, $-$4.2\,pp (run 1) & holds \\
 H3b & 1--2 (time) & Slither 2--4\,s, SmartCheck 5--10\,s, Mythril 600--1{,}000\,s; ranking kept & 3.0--3.2, 7.2, 453--599\,s; ranking kept & holds \\

@@ -1,0 +1,19 @@
+scenario_id,hypothesis,method,config_id,seed,fold,metric,value,dataset,split,git_commit,run_date,machine
+T1-01,H0,mythril-0.23.15,m2-config-freeze,1,,success_rate_pct,97.9021,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nhi
+T1-01,H0,mythril-0.23.15,m2-config-freeze,1,,mean_time_s,494.9561,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nhi
+T1-01,H0,mythril-0.23.15,m2-config-freeze,2,,success_rate_pct,97.9021,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,tram-anh
+T1-01,H0,mythril-0.23.15,m2-config-freeze,2,,mean_time_s,411.5553,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,tram-anh
+T1-01,H0,mythril-0.23.15,m2-config-freeze,3,,success_rate_pct,97.9021,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nguyen
+T1-01,H0,mythril-0.23.15,m2-config-freeze,3,,mean_time_s,496.1065,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nguyen
+T1-01,H0,slither-0.9.3,m2-config-freeze,1,,success_rate_pct,100.0,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nhi
+T1-01,H0,slither-0.9.3,m2-config-freeze,1,,mean_time_s,4.6195,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nhi
+T1-01,H0,slither-0.9.3,m2-config-freeze,2,,success_rate_pct,100.0,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,tram-anh
+T1-01,H0,slither-0.9.3,m2-config-freeze,2,,mean_time_s,1.8267,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,tram-anh
+T1-01,H0,slither-0.9.3,m2-config-freeze,3,,success_rate_pct,100.0,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nguyen
+T1-01,H0,slither-0.9.3,m2-config-freeze,3,,mean_time_s,109.4204,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nguyen
+T1-01,H0,smartcheck-2.0,m2-config-freeze,1,,success_rate_pct,100.0,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nhi
+T1-01,H0,smartcheck-2.0,m2-config-freeze,1,,mean_time_s,10.2474,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nhi
+T1-01,H0,smartcheck-2.0,m2-config-freeze,2,,success_rate_pct,100.0,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,tram-anh
+T1-01,H0,smartcheck-2.0,m2-config-freeze,2,,mean_time_s,4.0932,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,tram-anh
+T1-01,H0,smartcheck-2.0,m2-config-freeze,3,,success_rate_pct,100.0,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nguyen
+T1-01,H0,smartcheck-2.0,m2-config-freeze,3,,mean_time_s,105.3451,SmartBugs-Curated 230e649,all,39e380d,2026-12-03,nguyen
