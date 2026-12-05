@@ -4,7 +4,19 @@
 
 Tái lập có chọn lọc nghiên cứu *"Static Application Security Testing (SAST) Tools for Smart Contracts: How Far Are We?"* (Li et al., FSE 2024, [doi:10.1145/3660772](https://doi.org/10.1145/3660772)) trên **SmartBugs-Curated** và lỗ hổng **Reentrancy**, và trả lời câu hỏi: *sau hai năm, các công cụ SAST đã cải thiện đến đâu?*
 
-> **Trạng thái:** mới ở giai đoạn dựng khung repo (sau báo cáo Week 3, đang chuẩn bị Week 4). Các file trong `pipeline/`, `scripts/`, `contracts/`, `tests/` và các target trong `Makefile` còn là stub. **Chưa có số liệu thực nghiệm nào**; mọi con số đặt cạnh chữ "bài gốc" bên dưới được trích từ Li et al. (2024), không phải kết quả của nhóm.
+> **Trạng thái (Week 5, release `v1.0-report`):** pipeline Steps 1–10, ba contract Vyper và các script đo đã chạy xong; 3 lượt T1 (858 task mỗi lượt) trên 3 máy; kết quả cuối ở `results/final/` (11 file, hash đã đăng ký trên Sepolia). Mọi sai khác so với kế hoạch đăng ký ở Week 4 nằm trong [`results/DEVIATIONS.md`](results/DEVIATIONS.md); mỗi bảng/hình của báo cáo có một dòng trong [`results/RESULTS_MANIFEST.csv`](results/RESULTS_MANIFEST.csv). **Chưa làm xong:** T6-01/T6-02 (kiểm đầu–cuối), xem DEVIATIONS dòng 20. Con số đặt cạnh chữ "bài gốc" được trích từ Li et al. (2024), không phải kết quả của nhóm.
+
+### Kết quả chính (run 1 cho RQ2; báo cáo đầy đủ ở `docs/week5/paper/`)
+
+| Nội dung | Kết quả |
+|---|---|
+| Coverage 2024 → 2026 | Slither không đổi; Mythril +2 loại (mức detector); Aderyn 26 |
+| Recall Reentrancy 2026 − 2024 | Slither −0,065 [−0,16; 0,00]; Mythril −0,13 [−0,28; 0,00] |
+| Thời gian (run 1–2) | Slither ≈ 3 s < SmartCheck ≈ 7 s < Mythril 453–599 s |
+| Độ trễ Sepolia (`register`, n = 30) | trung vị 11,18 s; p95 28,00 s |
+| Gas `register` | Anvil 234.320; Sepolia 1.026.901 (gấp 4,4 lần, chưa rõ nguyên nhân) |
+| Merkle root của 2.574 log | 464.612 gas trên Sepolia |
+| H9 | hash cấu hình (`0x0a2bad0e…4051`) được đăng ký trước mọi hash kết quả |
 
 ## 1. Bối cảnh
 
@@ -65,24 +77,39 @@ Phiên bản "2026" là bản mới nhất mà SmartBugs 2.2.0 đóng gói; cầ
 
 ## 6. Registry on-chain (`contracts/ResultRegistry.vy`)
 
-Mỗi file kết quả cuối được đăng ký bằng hash, không lưu file lên chain. Hàm chính: `register(hash, label, uri)` (chỉ owner, hash chưa tồn tại), `verify(hash) → bool`, `get_record(hash)`. Mỗi bản ghi lưu submitter, `block.timestamp`, label, URI; event `ResultRegistered` được phát khi đăng ký. Đặc tả chi tiết (trạng thái, hàm, revert message, gas ước tính) sẽ viết ở báo cáo Week 4 và bổ sung vào `docs/week4/`.
+Mỗi file kết quả cuối được đăng ký bằng hash, không lưu file lên chain. Hàm chính: `register(hash, label, uri)` (chỉ owner, hash chưa tồn tại), `verify(hash) → bool`, `get_record(hash)`. Mỗi bản ghi lưu submitter, `block.timestamp`, label, URI; event `ResultRegistered` được phát khi đăng ký. Có thêm `ResultRegistryLite` (label/URI chỉ nằm trong event) và `MerkleRegistry` (một root cho toàn bộ log của một lượt chạy). Registry dùng trên Sepolia: `ResultRegistry` tại `0xbf79Fba7fF16159246cD0E541CC5fF0AC1e9ADDD`; Merkle root tại `0x5093FFBe501F0dC52ea115c79B2a98eb10794025`. Thiết kế, gas và mô hình tin cậy: báo cáo Week 5 (`docs/week5/paper/section_contract_design.tex`).
 
 ## 7. Cách chạy
 
-Yêu cầu: Docker, Python 3.10+, Git; WSL2/Ubuntu 22.04 được khuyến nghị cho SmartBugs. Trên chain: Anvil (local) và một RPC Sepolia, khoá riêng của ví test để trong `.env` (xem `.env.example`, không commit).
+Yêu cầu: Docker, Python 3.10+, Git; WSL2/Ubuntu 22.04 được khuyến nghị cho SmartBugs 2.2.0 (đặt cạnh repo, commit `a2460036`). Trên chain: Anvil (local) và một RPC Sepolia. **Không để khoá riêng trong `.env` hay trong repo**: các script Week 5 đọc keystore Ape `~/.ape/accounts/sepolia-owner.json`, hỏi mật khẩu trên terminal, và đọc `RPC_URL` từ biến môi trường (không in, không lưu).
 
 ```bash
-git clone --recurse-submodules <repo-url> && cd blockchain
-cp .env.example .env     # điền RPC_URL, khoá ví test
-make all                 # = setup run metrics register verify
+git clone <repo-url> && cd blockchain
+git checkout v1.0-report
+make setup                           # venv + requirements
+make run                             # Steps 1-5, rất lâu (xem docs/week5/run-t1-guide.md)
+make metrics                         # Steps 6-8 -> results/final/
+make results                         # bảng/hình của báo cáo (requirements-results.txt)
 ```
 
-Hoặc từng bước: `make setup | run | metrics | register | verify`. **Các target hiện in `TODO`**; sẽ nối với các script ở mục 4 khi cài đặt xong.
+Chạy lại riêng từng phần, không cần cả pipeline:
 
-Nếu chưa có submodule dữ liệu:
 ```bash
-git submodule add https://github.com/smartbugs/smartbugs-curated data/smartbugs-curated
-git -C data/smartbugs-curated checkout 230e649
+python pipeline/config_hash.py --check          # in OK nếu cấu hình khớp hash đã đóng băng ở M2
+pytest tests/test_pipeline_unit.py tests/test_parse_results.py tests/test_compare.py tests/test_hash_results.py
+pytest tests/test_register_manifest.py tests/test_register_config_hash.py tests/test_measure_latency.py   # chain thử trong bộ nhớ, không dùng Sepolia
+ape test tests/test_registry_functional.py tests/test_registry_security.py                                # cần Ape + Anvil
+```
+
+Các bước ghi lên Sepolia (đo độ trễ, đăng ký hash cấu hình và hash kết quả) dùng ví của owner nên chỉ chạy lại được với khoá của họ; người khác có thể kiểm tra mà không cần khoá bằng `verify(hash)` trên contract hoặc bằng `results/final/registry_log.csv` (tx hash từng file). Kiểm tra một file kết quả: `sha256sum results/final/<file>` rồi gọi `verify` với giá trị đó.
+
+Dữ liệu thô của 3 lượt (`results/raw/<tool>/<run>/`) không nằm trong git; lấy từ release `v1.0-report`. Hướng dẫn chạy T1: [`docs/week5/run-t1-guide.md`](docs/week5/run-t1-guide.md).
+
+Dữ liệu SmartBugs-Curated (trước `make run`; thư mục `data/smartbugs-curated/` đã có sẵn file `.gitkeep` nên không dùng `git clone` vào đó):
+```bash
+cd data/smartbugs-curated
+git init && git remote add origin https://github.com/smartbugs/smartbugs-curated
+git fetch origin 230e649 && git checkout 230e649
 ```
 
 ## 8. Cấu trúc repo
@@ -93,9 +120,9 @@ data/        smartbugs-curated/ (submodule), contracts.csv, ground_truth.csv, re
 tools/       slither-0.9.3 (Dockerfile + config), tool_versions.csv, detectors/, detector_map.csv
 pipeline/    prepare_data, run_smartbugs, parse_results, map_taxonomy, metrics, compare, hash_results
 contracts/   ResultRegistry.vy
-scripts/     deploy, register_results, verify_result  (Ape)
+scripts/     deploy, register_results, verify_result (Ape); measure_latency, register_config_hash, register_manifest, register_merkle (web3, Sepolia); rq2_analysis, to_results_kit, aggregate (Week 5)
 tests/       test_registry_functional (T3), test_registry_security (T4), test_pipeline_unit
-results/     raw/ (gitignore, đưa lên GitHub release), final/ (csv, png, manifest.json)
+results/     raw/ (gitignore, đưa lên GitHub release), final/ (11 file + manifest.json + registry_log.csv), tables/, logs/, DEVIATIONS.md, RESULTS_MANIFEST.csv
 app/         dashboard (tuỳ chọn)
 docs/        week3/, week4/, figures/, test-plan.md
 ```
