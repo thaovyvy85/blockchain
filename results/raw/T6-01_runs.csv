@@ -1,0 +1,4 @@
+scenario_id,run,git_commit,run_date,network,anvil,chain_start_block,contract,deploy_tx,task_logs,manifest_files,onchain_count,registered_ok,verify_rows_correct,files_same_as_commit,files_differ_from_commit,duration_s,result
+T6-01,1,5cc3a3d,2026-12-03,anvil,1.9.0,0,0x5FbDB2315678afecb367f032d93F642f64180aa3,0x6495fc732756493edba34953b68c18e382f7762c794304cc3f95f0444ebd8cb4,2574,11,11,11,11,8,coverage.png;rpf1_reentrancy.png;time_success.png,21.1,pass
+T6-01,2,5cc3a3d,2026-12-03,anvil,1.9.0,0,0x5FbDB2315678afecb367f032d93F642f64180aa3,0x6495fc732756493edba34953b68c18e382f7762c794304cc3f95f0444ebd8cb4,2574,11,11,11,11,8,coverage.png;rpf1_reentrancy.png;time_success.png,17.6,pass
+T6-01,3,5cc3a3d,2026-12-03,anvil,1.9.0,0,0x5FbDB2315678afecb367f032d93F642f64180aa3,0x6495fc732756493edba34953b68c18e382f7762c794304cc3f95f0444ebd8cb4,2574,11,11,11,11,8,coverage.png;rpf1_reentrancy.png;time_success.png,18.9,pass
