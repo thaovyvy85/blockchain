@@ -1,0 +1,10 @@
+{
+  "address": "0xCb501EedA57F8f88d5036E0219995BD9535CBa77",
+  "owner": "0x49F29A6d97B9f3eA18e86D679B019FA133d915A6",
+  "network": "sepolia",
+  "contract": "ResultRegistry.vy",
+  "block": 12281066,
+  "deploy_tx": "0x18ebb79648df0109692aab64750ad660080b12b1d2f7f0613fa1c7846e0065fc",
+  "gas_used": 2221801,
+  "date": "2026-12-06"
+}
