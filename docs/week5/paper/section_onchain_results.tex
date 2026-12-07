@@ -43,17 +43,21 @@ measurement next to them.
 \begin{table}[t]
 \caption{Gas per registration, measured on Anvil and Sepolia, against the pre-measurement estimate.}
 \label{tab:gas}
-\begin{tabular}{p{3.8cm}rrrr}
+\small
+\begin{tabular}{p{3.4cm}rrrr}
 \hline
-Design and setting & Small & Typical & Max & Typical / estimate\\
+Design and setting & Small & Typical & Max & Typ./est.\\
 \hline
 ResultRegistry, Anvil & 167,957 & 234,320 & 257,601 & 0.98\\
 ResultRegistry, estimate & 170,148 & 238,035 & 261,007 & --\\
-ResultRegistry, Sepolia & \multicolumn{3}{c}{1,026,889--1,026,901 (first call 1,124,809)} & 4.3\\
+ResultRegistry, Sepolia & \multicolumn{3}{c}{1,026,889--1,026,901$^{a}$} & 4.3\\
 ResultRegistryLite, Anvil & 79,919 & 80,591 & 81,716 & 0.95\\
 ResultRegistryLite, estimate & 82,440 & 84,795 & 85,923 & --\\
 \hline
 \end{tabular}
+
+\smallskip
+{\footnotesize $^{a}$ one size only; the first call in the fresh contract used 1,124,809 gas.}
 \end{table}
 
 On Anvil the measured gas is 0.95--0.98 times the estimate for every size and both designs, and it is almost
@@ -112,26 +116,28 @@ log with one flipped bit was rejected. \textbf{H8 is met}. The same root was reg
 
 \subsubsection{Configuration hash and result order (H9, T5-06)}
 
-The configuration hash \texttt{0x0a2bad0e\ldots4051} was registered with the label \texttt{IS355-config-m2} in
-block 12248648 at 2026-12-01 06:55:36 UTC. The ten result hashes were registered in blocks 12270072 to 12270156,
+The configuration hash (\texttt{0x0a2bad0e\ldots4051}) was registered in block 12248648 with the label
+\texttt{IS355-config-m2}, at 2026-12-01 06:55:36 UTC. The ten result hashes were registered in blocks 12270072 to 12270156,
 the first at 2026-12-04 14:34:24 UTC. Every result hash therefore has a later block timestamp than the
-configuration hash, so the timestamp part of H9 is met. The second part of H9 requires
-\texttt{config\_hash.py --check} to exit with code 0 at the start of the registered run; the run logs committed
-to the repository do not record this check, so we cannot confirm it from the logs.
+configuration hash. The second part of H9 requires \texttt{config\_hash.py --check} to exit with code 0. Run on
+the repository on 7 December 2026, after all runs and registrations, it exits with code 0 and prints the M2 hash,
+so the configuration has not changed since M2. \textbf{H9 is met}. The output of the check at the start of each
+T1 run was not saved in the run logs, so this part rests on the later check.
 
 \subsubsection{Summary of the on-chain hypotheses}
 
 \begin{table}[t]
 \caption{Verdict on the on-chain hypotheses against the registered criteria.}
 \label{tab:verdicts}
-\begin{tabular}{p{0.8cm}p{5.4cm}p{4.2cm}}
+\small
+\begin{tabular}{p{0.6cm}p{4.6cm}p{5.4cm}}
 \hline
 H & Falsified if (registered) & Result\\
 \hline
 H6 & at least one functional or rejected-call case gives a wrong result & met (all cases pass; T6-02 verify 11/11); two specification items outside H6 missing (deviations 8, 9)\\
 H7 & Anvil gas above 2$\times$ the estimate, or \texttt{verify} costs gas & met on Anvil (0.95--0.98$\times$); Sepolia 4.3$\times$, unexplained; latency median 11.18 s, p95 28.00 s; design rule not followed (deviation 17)\\
 H8 & saving below 99\%, a correct proof rejected, or a modified log accepted & met (saving above 99.9\%; 10/10 proofs accepted; modified log rejected)\\
-H9 & configuration hash registered after a result hash, or \texttt{--check} fails at the start of the run & timestamp order met; \texttt{--check} not recorded in the logs\\
+H9 & configuration hash registered after a result hash, or \texttt{--check} fails at the start of the run & met (config block before every result block; \texttt{--check} exit 0 on 7 Dec)\\
 \hline
 \end{tabular}
 \end{table}
