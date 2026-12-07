@@ -72,8 +72,8 @@ MerkleRegistry, one root for 2,574 logs & \multicolumn{3}{c}{117,847} & not meas
 and \texttt{get\_record} still work, while \texttt{label} and \texttt{uri} remain readable from the
 transaction log. The pre-registered rule for the final registration (H7) chooses Lite if it saves at least
 50\% at the typical size and the label and URI can be read back from the log. The pilot satisfies the saving
-criterion (65.6\% at the typical size). The final design is recorded in the report when the registration is
-run.
+criterion (65.6\% at the typical size). The final registration nevertheless used \texttt{ResultRegistry}, which was
+already deployed on Sepolia with the configuration hash (Sect.~\ref{sec:onchain-results}, deviation 17).
 
 \subsubsection{MerkleRegistry: one root for many logs}
 
