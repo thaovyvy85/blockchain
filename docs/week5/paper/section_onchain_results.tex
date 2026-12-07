@@ -1,0 +1,123 @@
+% =====================================================================
+% DRAFT (Ý): on-chain results section for the Week 5 report (LNCS).
+% Sources: results/pilot/gas_register*.csv, results/pilot/merkle_gas.json, results/logs/T5-02_notes.md,
+% results/logs/T5-05_merkle_sepolia.json, results/logs/T5-06_config_tx.json,
+% results/logs/step9_registration.json, results/DEVIATIONS.md (rows 8-20).
+% Anvil numbers are local measurements; Sepolia numbers are from the test network.
+% The criteria in the verdict table are paraphrased; check them against the registered test plan before submission.
+% =====================================================================
+
+\subsection{On-Chain Results}
+\label{sec:onchain-results}
+
+This section reports the on-chain hypotheses H6--H9 and the registry tests T3--T5. The Anvil numbers
+are local measurements; the Sepolia numbers come from the test network and are reported next to them.
+
+\subsubsection{Functional and security tests (H6, T3 and T4)}
+
+The functional and security suites run on Anvil with \texttt{ape test}. 42 tests pass and three are
+marked as expected failures (strict xfail). All three come from two behaviours that the specification
+lists but the contract does not implement: \texttt{ResultRegistry} accepts an empty URI in \texttt{register},
+and \texttt{get\_record} of an unknown hash returns an empty record instead of reverting. The empty-URI case is
+checked in both T3 and T4-03, which accounts for the three expected failures. The specification's error messages
+also differ from the contract's wording (``Only owner'', ``Already registered'', ``Empty hash'' against
+``not owner'', ``already registered'', ``empty hash''). The behaviour is the same; only the text differs.
+These differences are recorded as deviations 8 and 9. Owner-key leakage, a wrong file registered by the
+owner and a deleted file are design limits that the contract cannot block; they are discussed in
+Section~\ref{sec:contract} and are not tested.
+Because two specified behaviours are not implemented, \textbf{H6 is not met in full}.
+
+\subsubsection{Gas and Merkle root (H7, H8 and T5)}
+
+Table~\ref{tab:gas} compares the measured gas with the estimate used in the pilot. The estimate follows the
+EVM gas schedule: 21,000 base cost and 22,100 per new storage slot, plus calldata and event costs. The
+single-hash rows are pilot means over 10 calls for each of three label/URI sizes.
+
+\begin{table}[t]
+\caption{Gas per registration, measured on Anvil and Sepolia, against the pilot estimate.}
+\label{tab:gas}
+\begin{tabular}{p{3.8cm}rrrr}
+\hline
+Design and setting & Small & Typical & Max & Typical / estimate\\
+\hline
+ResultRegistry, Anvil & 167,957 & 234,320 & 257,601 & 0.98\\
+ResultRegistry, estimate & 170,148 & 238,035 & 261,007 & --\\
+ResultRegistry, Sepolia & \multicolumn{3}{c}{1,026,889--1,026,901 (first call 1,124,809)} & 4.3\\
+ResultRegistryLite, Anvil & 79,919 & 80,591 & 81,716 & 0.95\\
+ResultRegistryLite, estimate & 82,440 & 84,795 & 85,923 & --\\
+\hline
+\end{tabular}
+\end{table}
+
+H7 has two gas criteria. On Anvil the measured gas is within 2$\times$ of the estimate for every size
+(ratio 0.95--0.98), so the Anvil criterion is met. On Sepolia the gas is about 4.3$\times$ the estimate, so the
+2$\times$ criterion is not met. The Sepolia value is reported next to the Anvil value, not in place of it. The
+cause is not yet identified: it may come from the client or from the gas schedule of the test network, and we
+did not verify either. The same ratio of about four appears for the Merkle root on Sepolia (464,612 gas against
+117,847 on Anvil).
+
+The Lite design saves 65.6\% of the gas of \texttt{ResultRegistry} at the typical size on Anvil, so the
+registered design rule for H7 would choose Lite. The final registration used \texttt{ResultRegistry}, because it
+was already deployed on Sepolia with the configuration hash, and \texttt{ResultRegistryLite} was not deployed
+there (deviation 17). The design rule was therefore not followed. This does not affect H8 or H9.
+
+For the Merkle design (H8), registering the root of the 2,574 logs of run T1 costs 117,847 gas on Anvil.
+Registering each log separately would cost about 597.9 million gas with \texttt{ResultRegistry} and 209.0 million
+with \texttt{ResultRegistryLite}. These totals are extrapolated from 30 measured registrations per design (the
+\texttt{ResultRegistry} sample ranges from 212,005 to 257,326 gas). The root saves more than 99\% of the gas for
+both designs, so H8's cost criterion is met. Ten random proofs were accepted, and a log with one flipped bit was
+rejected. Verification of all 2,574 logs was not performed; this is a limitation.
+
+\subsubsection{Latency on Sepolia (T5-02)}
+
+Two windows of 15 \texttt{register} transactions each were measured on the same contract: 09--11 h on
+30 November and 20--22 h on 1 December. Table~\ref{tab:latency} gives the results in seconds, as recorded in
+the T5-02 notes.
+
+\begin{table}[t]
+\caption{Latency of \texttt{register} on Sepolia, in seconds.}
+\label{tab:latency}
+\begin{tabular}{lrrrr}
+\hline
+Window & n & Median & p95 & Max\\
+\hline
+09--11 h, 30 Nov & 15 & 11.65 & 23.29 & 23.65\\
+20--22 h, 1 Dec & 15 & 9.23 & 28.00 & 31.11\\
+Both windows & 30 & 11.18 & 28.00 & 31.11\\
+\hline
+\end{tabular}
+\end{table}
+
+The H7 latency criterion (median at most 24 s) is met in both windows. With 15 transactions per window, the p95
+rests on one or two values, so the p95 figures are indicative only.
+
+\subsubsection{Configuration hash and result order (H9)}
+
+The configuration hash \texttt{0x0a2bad0e\ldots4051} was registered with the label \texttt{IS355-config-m2} in
+block 12248648 at 2026-12-01 06:55:36 UTC. The first result hash was registered at 2026-12-04 14:34:24 UTC, and
+the ten result hashes were registered in blocks 12270072 to 12270156. Every result hash therefore has a later
+block timestamp than the configuration hash, so H9 is met.
+
+\subsubsection{Summary of the on-chain hypotheses}
+
+\begin{table}[t]
+\caption{Verdict on the on-chain hypotheses. Criteria are paraphrased from the registered test plan.}
+\label{tab:verdicts}
+\begin{tabular}{p{1.1cm}p{5.6cm}p{3.6cm}}
+\hline
+H & Criterion (paraphrased) & Result\\
+\hline
+H6 & all functional and rejected-call cases return the specified result & not met: two specified behaviours missing (deviations 8, 9)\\
+H7 & gas within 2$\times$ of the estimate; latency median at most 24 s; Lite if saving at least 50\% & gas met on Anvil, not on Sepolia (4.3$\times$); latency met; design rule not followed (deviation 17)\\
+H8 & one root saves at least 99\% of the gas of per-log registration; every log verifies & cost met (saving above 99\% for both designs); verification tested on 10 logs only\\
+H9 & the configuration hash is registered before every result hash & met\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Limitations}
+
+The Anvil measurements use a local chain with its own gas schedule. The Sepolia gas discrepancy is not explained.
+The extrapolated totals for 2,574 files come from 30 samples per design. The Merkle root was verified on 10 logs,
+not on all 2,574. Each latency window has 15 transactions. The end-to-end runs (T6-01 on Anvil and T6-02 on
+Sepolia) were completed after this section was drafted, and their results are recorded in deviation 20.
