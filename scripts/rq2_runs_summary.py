@@ -1,9 +1,9 @@
 """RQ2 supplement: R/P/F1 per run (runs 1-3) with mean +- SD, and the cause of every false negative.
 
 Inputs  results/findings.csv, results/status.csv, data/ground_truth.csv, tools/detector_map.csv
-Outputs results/tables/T1-03_runs_mean_sd.csv   (tool, version, n_runs, R/P/F1 per run, mean, SD)
-        results/tables/T1-03_fn_causes.csv      (tool, version, FN, of which task failed / analysed but missed)
-        results/tables/T1-03_smartcheck_sensitivity.csv (SmartCheck if SOLIDITY_CALL_WITHOUT_DATA counted, run 1)
+Outputs results/tables/Tab_T1-03_runs_mean_sd.csv   (tool, version, n_runs, R/P/F1 per run, mean, SD)
+        results/tables/Tab_T1-03_fn_causes.csv      (tool, version, FN, of which task failed / analysed but missed)
+        results/tables/Tab_T1-03_smartcheck_sensitivity.csv (SmartCheck if SOLIDITY_CALL_WITHOUT_DATA counted, run 1)
 Run     python3 scripts/rq2_runs_summary.py
 """
 import csv
@@ -27,7 +27,7 @@ def main():
     runs = sorted({str(s["run"]) for s in status})
     tables = ROOT / "results" / "tables"
 
-    with open(tables / "T1-03_runs_mean_sd.csv", "w", newline="", encoding="utf-8") as f:
+    with open(tables / "Tab_T1-03_runs_mean_sd.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         head = ["tool", "version", "n_runs"]
         for m in ("recall", "precision", "f1"):
@@ -49,7 +49,7 @@ def main():
                 row += [M.fmt(st.mean(ok)) if ok else "", M.fmt(st.stdev(ok)) if len(ok) > 1 else ""]
             w.writerow(row)
 
-    with open(tables / "T1-03_fn_causes.csv", "w", newline="", encoding="utf-8") as f:
+    with open(tables / "Tab_T1-03_fn_causes.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["tool", "version", "run", "FN", "task_failed", "failed_by_status", "analysed_but_missed"])
         for tv in tvs:
@@ -65,7 +65,7 @@ def main():
     rep = A.reported_units(findings, status, "smartcheck", "2.0", 1, {"solidity_call_without_data"})
     tp, fp, fn = M.confusion(gt, rep)
     r, p, f1 = M.prf(tp, fp, fn)
-    with open(tables / "T1-03_smartcheck_sensitivity.csv", "w", newline="", encoding="utf-8") as f:
+    with open(tables / "Tab_T1-03_smartcheck_sensitivity.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["tool", "version", "run", "extra_detector", "TP", "FP", "FN", "recall", "precision", "f1"])
         w.writerow(["smartcheck", "2.0", 1, "SOLIDITY_CALL_WITHOUT_DATA", tp, fp, fn, M.fmt(r), M.fmt(p), M.fmt(f1)])

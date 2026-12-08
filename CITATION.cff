@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use this replication package, please cite it as below and cite Li et al. (FSE 2024) for the original study."
+title: "How Far Are We Now? Revisiting SAST Tools for Smart Contracts (replication of Li et al., FSE 2024) with an on-chain result registry"
+type: software
+version: v1.0-report
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/thaovyvy85/blockchain"
+authors:
+  - family-names: "Tran"
+    given-names: "Ngoc Thao Vy"
+  - family-names: "Pham"
+    given-names: "Khoi Nguyen"
+  - family-names: "Nguyen"
+    given-names: "Truong Yen Nhi"
+  - family-names: "Do"
+    given-names: "Thi Nhu Y"
+  - family-names: "Dang"
+    given-names: "Thi Tram Anh"
+references:
+  - type: article
+    title: "Static Application Security Testing (SAST) Tools for Smart Contracts: How Far Are We?"
+    authors:
+      - family-names: "Li"
+        given-names: "Kaixuan"
+      - family-names: "Xue"
+        given-names: "Yue"
+      - family-names: "Chen"
+        given-names: "Sen"
+      - family-names: "Liu"
+        given-names: "Han"
+      - family-names: "Sun"
+        given-names: "Kairan"
+      - family-names: "Hu"
+        given-names: "Ming"
+      - family-names: "Wang"
+        given-names: "Haijun"
+      - family-names: "Liu"
+        given-names: "Yang"
+      - family-names: "Chen"
+        given-names: "Yixiang"
+    journal: "Proceedings of the ACM on Software Engineering"
+    volume: 1
+    issue: FSE
+    year: 2024
+    doi: "10.1145/3660772"

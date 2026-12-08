@@ -4,6 +4,7 @@ results/raw/*
 # Week 5 results kit: long-format raw files (one row per observation) are committed;
 # the SmartBugs task folders (results/raw/<tool>/<run>/...) stay ignored and go to the GitHub release
 !results/raw/T*_*.csv
+!results/raw/T3_T4_tests.xml
 .venv/
 __pycache__/
 .build/

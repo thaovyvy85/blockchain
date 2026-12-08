@@ -2,9 +2,9 @@
 FP/FN lists for manual review, H5 (agreement between runs, when runs 2-3 are present).
 
 Inputs  results/findings.csv, results/status.csv (Step 4), data/ground_truth.csv, tools/detector_map.csv
-Outputs results/tables/T1-03_reentrancy_metrics.csv, T1-03_reentrancy_delta.csv,
-        results/raw/T2-01_runs.csv, results/tables/T2-01_delta_f1.csv,
-        results/processed/T1-03_fp_fn_slither.csv (manual review sheet), results/tables/H5_run_agreement.csv
+Outputs results/tables/Tab_T1-03_reentrancy_metrics.csv, Tab_T1-03_reentrancy_delta.csv,
+        results/raw/T2-01_runs.csv, results/tables/Tab_T2-01_delta_f1.csv,
+        results/processed/T1-03_fp_fn_slither.csv (manual review sheet), results/tables/Tab_H5_run_agreement.csv
 Run     python3 scripts/rq2_analysis.py [--B 10000]
 
 Detector names: tools/detector_map.csv stores Mythril names in snake case
@@ -116,7 +116,7 @@ def main():
 
     # ---------- T1-03: function level, run 1 ----------
     counts, res = {}, {}
-    with open(tables / f"T1-03_reentrancy_metrics{sfx}.csv", "w", newline="", encoding="utf-8") as f:
+    with open(tables / f"Tab_T1-03_reentrancy_metrics{sfx}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["tool", "version", "units", "TP", "FP", "FN", "recall", "recall_lo", "recall_hi",
                     "precision", "precision_lo", "precision_hi", "f1", "f1_lo", "f1_hi", "detectors", "detector_source"])
@@ -130,7 +130,7 @@ def main():
             fl, fh = M.bootstrap({"x": c}, files, "f1", B)["x"]
             w.writerow([tv[0], tv[1], len(gt), tp, fp, fn, f3(r), f3(rl), f3(rh), f3(p), f3(pl), f3(ph),
                         f3(f1), f3(fl), f3(fh), " ".join(sorted(dets)) or "(none)", src.get(tv, "none")])
-    with open(tables / f"T1-03_reentrancy_delta{sfx}.csv", "w", newline="", encoding="utf-8") as f:
+    with open(tables / f"Tab_T1-03_reentrancy_delta{sfx}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["tool", "v_2024", "v_2026", "metric", "value_2024", "value_2026", "delta", "ci_lo", "ci_hi",
                     "ci_excludes_0"])
@@ -169,7 +169,7 @@ def main():
         w = csv.writer(f)
         w.writerow(["tool", "version", "rule", "rule_name", "TP", "FP", "FN", "recall", "precision", "f1"])
         w.writerows(rows)
-    with open(tables / f"T2-01_delta_f1{sfx}.csv", "w", newline="", encoding="utf-8") as f:
+    with open(tables / f"Tab_T2-01_delta_f1{sfx}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["tool", "v_2024", "v_2026", "rule", "rule_name", "f1_2024", "f1_2026", "delta_f1",
                     "ci_lo", "ci_hi", "sign"])
@@ -202,7 +202,7 @@ def main():
         w.writerows(rev)
 
     # ---------- FP breakdown for the error analysis (Slither, run 1, all FP units) ----------
-    with open(tables / f"T1-03_fp_breakdown_slither{sfx}.csv", "w", newline="", encoding="utf-8") as f:
+    with open(tables / f"Tab_T1-03_fp_breakdown_slither{sfx}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["version", "fp_units", "fp_only_unlimited_gas", "fp_by_detector", "fp_by_folder",
                     "TP_wo_unlimited_gas", "FP_wo_unlimited_gas", "FN_wo_unlimited_gas", "precision_wo_unlimited_gas",
@@ -229,7 +229,7 @@ def main():
                         "; ".join(f"{k}={fol[k]}" for k in sorted(fol)), tp, fp, fn, f3(p2), f3(f2)])
 
     # ---------- H5: agreement of reported sets between runs ----------
-    with open(tables / f"H5_run_agreement{sfx}.csv", "w", newline="", encoding="utf-8") as f:
+    with open(tables / f"Tab_H5_run_agreement{sfx}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["tool", "version", "runs_present", "jaccard_r1_r2", "jaccard_r1_r3", "TP_FP_FN_by_run"])
         for tv in tvs:

@@ -2,7 +2,7 @@
 
   python3 scripts/t1_extra.py
 Inputs : results/logs/run_meta/run-*/results/raw/run_log.csv (calib rows), results/raw/T1-04_runs.csv
-Outputs: results/tables/T1_speed_factor.csv
+Outputs: results/tables/Tab_T1_speed_factor.csv
          results/raw/T1-05_runs.csv  Aderyn 0.6.8 vs Slither 0.11.6 / 0.9.3, one row per task; time_s rows of
                                      run 3 dropped (DEVIATIONS rows 12-13), success rows of all 3 runs kept
 """
@@ -31,7 +31,7 @@ def main():
     cal = {run: calib_seconds(folder) for run, (_, folder) in RUNS.items()}
     sl = {run: st.mean(float(r["value"]) for r in t104 if r["method"] == "slither-0.9.3"
                        and r["metric"] == "time_s" and r["machine"] == m) for run, (m, _) in RUNS.items()}
-    out = ROOT / "results/tables/T1_speed_factor.csv"
+    out = ROOT / "results/tables/Tab_T1_speed_factor.csv"
     with open(out, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["run", "machine", "calib_31_files_s", "calib_factor_vs_run2",

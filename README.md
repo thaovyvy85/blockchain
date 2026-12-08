@@ -112,10 +112,40 @@ git init && git remote add origin https://github.com/smartbugs/smartbugs-curated
 git fetch origin 230e649 && git checkout 230e649
 ```
 
+### Triển khai contract (Anvil và Sepolia, không cần khoá của nhóm)
+
+Bản chạy thử trên Anvil không cần khoá thật: Ape dùng tài khoản thử `accounts.test_accounts[0]`.
+
+```bash
+anvil &                                              # chain cục bộ
+ape run deploy --network ethereum:local:foundry      # ResultRegistry; địa chỉ ghi vào results/final/deployment.json
+ape run verify_result --network ethereum:local:foundry
+```
+
+Để tự triển khai lên Sepolia, tạo keystore của chính bạn (`ape accounts generate <alias>`, nạp ETH thử từ faucet), rồi `export OWNER_ALIAS=<alias>` và `export RPC_URL=<URL Sepolia của bạn>`; mật khẩu keystore được hỏi trên terminal. Không đưa khoá riêng, mật khẩu hay URL có API key vào repo. Muốn **chỉ kiểm tra** kết quả của nhóm thì không cần khoá: gọi `verify(hash)` trên `ResultRegistry` tại `0xbf79Fba7fF16159246cD0E541CC5fF0AC1e9ADDD` (Sepolia) bằng bất kỳ RPC công khai nào hoặc Etherscan (tab Read Contract).
+
+### Nguồn dữ liệu và mã băm
+
+- Dữ liệu nguồn: SmartBugs-Curated, commit `230e649` (xem mục 5). Mã định danh commit của git đã khoá nội dung; MD5 từng file nằm trong `data/contracts.csv`.
+- Ba file dẫn xuất được sinh bởi `pipeline/prepare_data.py` (lần đầu commit 15/11/2026) và có SHA-256 như sau (kiểm bằng `sha256sum data/*.csv`):
+
+| File | SHA-256 |
+|---|---|
+| `data/contracts.csv` | `2a7092cd983beb730b93b32a13a30428e3c490447faf39ebf0c756b47f575a6f` |
+| `data/functions.csv` | `18330c5784d8603858ed30ba91d6bf5e90987574a3eaa9cf938103274468a748` |
+| `data/ground_truth.csv` | `7a989c128566e2c70004fe8cf868e7dc28c25942a66354e6d929e63fd1e88f78` |
+
+- Hash của 11 file kết quả cuối: `results/final/manifest.json` (kiểm bằng `sha256sum results/final/*` và so với `manifest.json`), đã đăng ký trên Sepolia (`results/final/registry_log.csv`).
+- Ngày tải SmartBugs-Curated không được ghi lại riêng; mốc sớm nhất có bằng chứng là lần commit đầu của các file dẫn xuất (15/11/2026).
+
+### Bài gốc và giấy phép
+
+Bài được tái hiện: K. Li et al., *Static Application Security Testing (SAST) Tools for Smart Contracts: How Far Are We?*, Proc. ACM Softw. Eng. 1 (FSE), 2024, [doi:10.1145/3660772](https://doi.org/10.1145/3660772). Mã nguồn của nhóm theo giấy phép MIT ([LICENSE](LICENSE)); cách trích dẫn: [CITATION.cff](CITATION.cff). SmartBugs-Curated giữ giấy phép Apache-2.0 của nó.
+
 ## 8. Cấu trúc repo
 
 ```
-README.md  Makefile  requirements.txt  ape-config.yaml  .env.example  .gitignore
+README.md  LICENSE  CITATION.cff  Makefile  requirements.txt  ape-config.yaml  .env.example  .gitignore
 data/        smartbugs-curated/ (submodule), contracts.csv, ground_truth.csv, reference_li2024/
 tools/       slither-0.9.3 (Dockerfile + config), tool_versions.csv, detectors/, detector_map.csv
 pipeline/    prepare_data, run_smartbugs, parse_results, map_taxonomy, metrics, compare, hash_results
