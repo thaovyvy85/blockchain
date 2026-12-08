@@ -1,0 +1,22 @@
+
+$ git -c safe.directory=* clone -q /mnt/d/UIT/Năm 4 - HK1 - 26/Blockchain/SOURCE/blockchain /home/danga/is355/t6sepolia/run-1
+
+$ git checkout -q 5cc3a3d7f9d40ebc1c8bb86d865c493eeeaa4b2b
+
+$ /home/danga/is355/venv/bin/python pipeline/parse_results.py
+2574 tasks {'success': 2479, 'other_error': 71, 'timeout': 24}; 24115 findings (2797 duplicates removed)
+
+$ /home/danga/is355/venv/bin/python pipeline/map_taxonomy.py
+Baseline check OK: 43 / 17 / 14 reproduced.
+
+$ /home/danga/is355/venv/bin/python pipeline/metrics.py
+Wrote metrics for 6 tool-versions, |G| = 31, files = 143
+
+$ /home/danga/is355/venv/bin/python pipeline/compare.py
+comparison.csv: 28 rows; charts: ['coverage.png', 'rpf1_reentrancy.png', 'time_success.png']
+E0 outside tolerance: mythril 0.23.15 success_rate = 0.9790 vs [1] 74.87 -> explain in the report
+E0 outside tolerance: slither 0.9.3 avg_time_s = 3.22 vs [1] 16.6 -> explain in the report
+E0 outside tolerance: smartcheck 2.0 avg_time_s = 7.17 vs [1] 112.7 -> explain in the report
+
+$ /home/danga/is355/venv/bin/python pipeline/hash_results.py
+11 files hashed -> /home/danga/is355/t6sepolia/run-1/results/final/manifest.json

@@ -1,0 +1,11 @@
+{
+  "contract": "0xCb501EedA57F8f88d5036E0219995BD9535CBa77",
+  "registered": 10,
+  "already_registered": [],
+  "config_block_timestamp_unix": 1796543868,
+  "first_result_block_timestamp_unix": 1796543892,
+  "last_result_block_timestamp_unix": 1796544060,
+  "first_result_utc": "2026-12-06T07:58:12+00:00",
+  "h9_config_before_every_result": true,
+  "config_tx": "0x34768c25a9499d645a6ebbfc3706d4699ce8496ec563151546f31423075e0c15"
+}

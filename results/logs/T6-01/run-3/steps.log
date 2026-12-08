@@ -1,0 +1,51 @@
+
+$ git -c safe.directory=* clone -q /mnt/d/UIT/Năm 4 - HK1 - 26/Blockchain/SOURCE/blockchain /home/danga/is355/t6work/run-3
+
+$ git checkout -q 5cc3a3d7f9d40ebc1c8bb86d865c493eeeaa4b2b
+
+$ /home/danga/is355/venv/bin/python pipeline/parse_results.py
+2574 tasks {'success': 2479, 'other_error': 71, 'timeout': 24}; 24115 findings (2797 duplicates removed)
+
+$ /home/danga/is355/venv/bin/python pipeline/map_taxonomy.py
+Baseline check OK: 43 / 17 / 14 reproduced.
+
+$ /home/danga/is355/venv/bin/python pipeline/metrics.py
+Wrote metrics for 6 tool-versions, |G| = 31, files = 143
+
+$ /home/danga/is355/venv/bin/python pipeline/compare.py
+comparison.csv: 28 rows; charts: ['coverage.png', 'rpf1_reentrancy.png', 'time_success.png']
+E0 outside tolerance: mythril 0.23.15 success_rate = 0.9790 vs [1] 74.87 -> explain in the report
+E0 outside tolerance: slither 0.9.3 avg_time_s = 3.22 vs [1] 16.6 -> explain in the report
+E0 outside tolerance: smartcheck 2.0 avg_time_s = 7.17 vs [1] 112.7 -> explain in the report
+
+$ /home/danga/is355/venv/bin/python pipeline/hash_results.py
+11 files hashed -> /home/danga/is355/t6work/run-3/results/final/manifest.json
+
+$ /home/danga/is355/ape/bin/ape run deploy --network ethereum:local:foundry
+/home/danga/is355/ape/lib/python3.14/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'import_remapping' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+INFO:     Compiling using Vyper compiler '0.4.3'.
+Input:
+	contracts/MerkleRegistry.vy
+	contracts/ResultRegistry.vy
+	contracts/ResultRegistryLite.vy
+INFO:     Contract will be deployed at: 0x5FbDB2315678afecb367f032d93F642f64180aa3
+INFO:     Confirmed 0x6495fc732756493edba34953b68c18e382f7762c794304cc3f95f0444ebd8cb4 (total fees paid = 683634000000000)
+SUCCESS:  Contract 'ResultRegistry' deployed to: 0x5FbDB2315678afecb367f032d93F642f64180aa3
+ResultRegistry deployed at 0x5FbDB2315678afecb367f032d93F642f64180aa3 (owner=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266)
+
+$ /home/danga/is355/ape/bin/ape run register_results --network ethereum:local:foundry
+/home/danga/is355/ape/lib/python3.14/site-packages/pydantic_settings/sources/utils.py:51: IncompleteFieldDefinitionWarning: Field 'import_remapping' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(  # noqa: B028  (called from many sources at differing depths, so no stacklevel is correct)
+INFO:     Confirmed 0xba571de037ef79ed1bb056527a1c40f0457ca0ec658383b5aab85a631f075665 (total fees paid = 429574739292525)
+INFO:     Confirmed 0xecae3cf023a838e2e346d8841d463df9fae8bda3312d2ebd57e159e307e252a3 (total fees paid = 374570930591007)
+INFO:     Confirmed 0x1b6abb293b28d541cf2ff9c9970d57861f56af549ffc9e3fedb926d848739149 (total fees paid = 354432495135531)
+INFO:     Confirmed 0x5c861855a690e20a71e00671964e3eb266b25b3fc313d9d1c0a1b287a782f746 (total fees paid = 336812562458289)
+INFO:     Confirmed 0x1446b9c8daa6e2979a5c50748cdb7ddeab2110607525de8107e989cee18b31f2 (total fees paid = 321618596024970)
+INFO:     Confirmed 0x99d0c052dd448d336e288cbd1d4582a41770d6287d9236123a0027a210b676b3 (total fees paid = 307922386981611)
+INFO:     Confirmed 0xab9582cf93016117fe07fd9c73361fb551a683f4822306c0954df04c5c717b9c (total fees paid = 296259198314862)
+INFO:     Confirmed 0x603eac901dc8e2e36b9e53b8dee10491deb76bfe57991289dcd3396d8e652027 (total fees paid = 285930734395374)
+INFO:     Confirmed 0xb1dc89a8296a24d4b3431af74e343736bff830f977fcfe541bf688f8d67def4d (total fees paid = 276691796614932)
+INFO:     Confirmed 0xa5b726cd8b7ecee6489bba9c5f7dd7d7cbef8473391693d65248c5d6e7eaf640 (total fees paid = 268523289461745)
+INFO:     Confirmed 0x0bcc8e3591ce8b43598ce7386531f66e7b556d83a71373ee1bf75bec9659de03 (total fees paid = 261601551722781)
+11/11 newly registered -> /home/danga/is355/t6work/run-3/results/final/registry_log.csv
