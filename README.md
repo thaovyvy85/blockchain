@@ -1,133 +1,177 @@
 # How Far Are We Now? Revisiting SAST Tools for Smart Contracts
 
-**IS355 – Blockchain Technology · UIT (VNU-HCM) · Nhóm Jojo Steel Ball Run · Lớp IS355.R11.CTTT.2 · 10/2026 – 12/2026**
+**IS355 – Blockchain Technology · University of Information Technology (UIT), VNU-HCM · Team "Jojo Steel Ball Run" · Class IS355.R11.CTTT.2 · Oct–Dec 2026**
 
-Tái lập có chọn lọc nghiên cứu *"Static Application Security Testing (SAST) Tools for Smart Contracts: How Far Are We?"* (Li et al., FSE 2024, [doi:10.1145/3660772](https://doi.org/10.1145/3660772)) trên **SmartBugs-Curated** và lỗ hổng **Reentrancy**, và trả lời câu hỏi: *sau hai năm, các công cụ SAST đã cải thiện đến đâu?*
+A scoped replication of *"Static Application Security Testing (SAST) Tools for Smart Contracts: How Far Are We?"* (Li et al., FSE 2024, [doi:10.1145/3660772](https://doi.org/10.1145/3660772)) on the **SmartBugs-Curated** benchmark, focused on **Reentrancy**. The question: *two years later, have SAST tools for smart contracts improved?* The project also anchors the SHA-256 hashes of its own result files on-chain, in a Vyper registry on the Sepolia testnet, so that anyone can check later that the published results were not changed.
 
-> **Trạng thái (Week 5, release `v1.0-report`):** pipeline Steps 1–10, ba contract Vyper và các script đo đã chạy xong; 3 lượt T1 (858 task mỗi lượt) trên 3 máy; kết quả cuối ở `results/final/` (11 file, hash đã đăng ký trên Sepolia). Mọi sai khác so với kế hoạch đăng ký ở Week 4 nằm trong [`results/DEVIATIONS.md`](results/DEVIATIONS.md); mỗi bảng/hình của báo cáo có một dòng trong [`results/RESULTS_MANIFEST.csv`](results/RESULTS_MANIFEST.csv). **Chưa làm xong:** T6-01/T6-02 (kiểm đầu–cuối), xem DEVIATIONS dòng 20. Con số đặt cạnh chữ "bài gốc" được trích từ Li et al. (2024), không phải kết quả của nhóm.
+## Status
 
-### Kết quả chính (run 1 cho RQ2; báo cáo đầy đủ ở `docs/week5/paper/`)
+The study is complete and released as tag **`v1.0-report`**:
 
-| Nội dung | Kết quả |
+- The 10-step pipeline, three Vyper contracts and all measurement scripts have run.
+- The full tool × file matrix was executed three times (858 tasks per run), once on each of three machines.
+- Final result files are in `results/final/` (11 files plus `manifest.json` and `registry_log.csv`). Their hashes are registered on Sepolia after the configuration hash.
+- Every difference from the pre-registered test plan is listed in [`results/DEVIATIONS.md`](results/DEVIATIONS.md). Every table and figure of the report has one row in [`results/RESULTS_MANIFEST.csv`](results/RESULTS_MANIFEST.csv) (source data, command, commit).
+- The report (LaTeX source) is in [`docs/week5/paper/`](docs/week5/paper/).
+- Numbers labelled "original paper" come from Li et al. (2024), not from our runs.
+
+### Main results
+
+RQ2 values use run 1 as registered; time values use runs 1–2 (run 3 had a start-up overhead on its machine, see DEVIATIONS rows 11–13).
+
+| Topic | Result |
 |---|---|
-| Coverage 2024 → 2026 | Slither không đổi; Mythril +2 loại (mức detector); Aderyn 26 |
-| Recall Reentrancy 2026 − 2024 | Slither −0,065 [−0,16; 0,00]; Mythril −0,13 [−0,28; 0,00] |
-| Thời gian (run 1–2) | Slither ≈ 3 s < SmartCheck ≈ 7 s < Mythril 453–599 s |
-| Độ trễ Sepolia (`register`, n = 30) | trung vị 11,18 s; p95 28,00 s |
-| Gas `register` | Anvil 234.320; Sepolia 1.026.901 (gấp 4,4 lần, chưa rõ nguyên nhân) |
-| Merkle root của 2.574 log | 464.612 gas trên Sepolia |
-| H9 | hash cấu hình (`0x0a2bad0e…4051`) được đăng ký trước mọi hash kết quả |
+| Coverage, 2024 → 2026 versions (of 45 weakness types) | Slither unchanged (43 → 43); Mythril 17 → 18; Aderyn 27 (26 at detector level) |
+| Reentrancy recall, 2026 − 2024 | Slither −0.065 [−0.16, 0.00]; Mythril −0.13 [−0.28, 0.00] (95% intervals) |
+| Average time per contract | Slither ≈ 3 s < SmartCheck ≈ 7 s < Mythril 453–599 s |
+| Sepolia latency of `register` (n = 30) | median 11.18 s, p95 28.00 s |
+| Gas of `register` | Anvil 234,320; Sepolia 1,026,901 (4.4×, cause not found) |
+| One Merkle root for 2,574 task logs | 464,612 gas on Sepolia; > 99.9% cheaper than one registration per log |
+| Registry tests (Anvil) | 45 tests: 42 pass, 3 expected failures (strict xfail, DEVIATIONS rows 8–9) |
+| End-to-end re-run of steps 4–10 | 3 of 3 runs pass on Anvil; 1 run passes on Sepolia (`verify` correct for 11 of 11 files) |
+| Order of registrations | the configuration hash (`0x0a2bad0e…4051`) was registered before every result hash |
 
-## 1. Bối cảnh
+## 1. Background
 
-Hợp đồng thông minh gần như không thể sửa sau khi deploy nên lỗ hổng phải được phát hiện trước. Li et al. đánh giá 8 công cụ SAST trên benchmark 788 file / 10.394 lỗ hổng và thấy các công cụ bỏ sót khoảng 50% lỗ hổng, precision không vượt quá 10%. Bài dùng Slither v0.9.3, Mythril v0.23.15 và SmartCheck v2.0; từ đó các công cụ đã ra phiên bản mới và xuất hiện công cụ mới như Aderyn, nên chưa rõ kết luận cũ còn đúng không.
+Smart contracts are almost impossible to patch after deployment, so vulnerabilities must be found before. Li et al. evaluated 8 SAST tools on a benchmark of 788 files with 10,394 vulnerabilities and found that tools miss about half of the vulnerabilities and that precision does not exceed 10%. Their study used Slither 0.9.3, Mythril 0.23.15 and SmartCheck 2.0. Since then these tools have released new versions and new tools such as Aderyn have appeared, so it is unclear whether the old conclusions still hold.
 
-## 2. Câu hỏi nghiên cứu
+## 2. Research questions
 
-| RQ | Nội dung | Bài gốc (RQ tương ứng) |
+| RQ | Question | Counterpart in the original paper |
 |---|---|---|
-| RQ1 – Coverage | Bản 2026 của Slither, Mythril, SmartCheck (và Aderyn nếu kịp) hỗ trợ bao nhiêu / 45 loại lỗ hổng? Các khoảng trống như Slither thiếu Integer Overflow/Underflow và TOD đã được lấp chưa? | RQ1 |
-| RQ2 – Effectiveness | Recall / Precision / F1 mức hàm trên tập Reentrancy (31 file) thay đổi thế nào giữa bản 2024 và 2026? | RQ2 (rút gọn) |
-| RQ3 – Efficiency | Thời gian trung bình mỗi contract và tỉ lệ phân tích thành công / timeout / lỗi biên dịch ra sao so với bài gốc? | RQ4 |
+| RQ1 – Coverage | How many of the 45 weakness types do the 2026 versions of Slither, Mythril, SmartCheck (and Aderyn) cover? Are known gaps (e.g. integer overflow, transaction-order dependence in Slither) closed? | RQ1 |
+| RQ2 – Effectiveness | How do function-level recall, precision and F1 on the Reentrancy set (31 files) change between the 2024 and 2026 versions? | RQ2 (reduced to Reentrancy) |
+| RQ3 – Efficiency | What are the average time per contract and the rates of success, timeout and compile failure, compared with the original paper? | RQ4 |
 
-Bài gốc báo cáo: coverage Slither 43/45, Mythril 17/45, SmartCheck 14/45; success rate Slither 97,34%, Mythril 74,87%; thời gian Slither 16,6 s, Mythril 579,0 s mỗi contract.
+Reference values from the original paper: coverage Slither 43/45, Mythril 17/45, SmartCheck 14/45; success rate Slither 97.34%, Mythril 74.87%; time per contract Slither 16.6 s, Mythril 579.0 s.
 
-## 3. Bốn cải tiến so với bài gốc
+## 3. Four contributions beyond the original study
 
-| ID | Cải tiến |
+| ID | Contribution |
 |---|---|
-| I1 | Chạy **cặp phiên bản 2024 (như bài gốc) và 2026** của từng công cụ trên cùng dữ liệu, máy, timeout; báo cáo Δ = 2026 − 2024. SmartCheck không có bản mới nên làm đối chứng |
-| I2 | (Tuỳ chọn) Thêm **Aderyn**, ánh xạ detector vào taxonomy 45 loại |
-| I3 | Pipeline **một lệnh**, hoàn toàn bằng script, chỉ dùng công cụ mã nguồn mở và dữ liệu đã gán nhãn |
-| I4 | **Registry on-chain** (Vyper): lưu SHA-256 của từng file kết quả để phát hiện việc sửa đổi về sau |
+| I1 | Run the **2024 version (as in the paper) and the 2026 version** of each tool on the same data, machine type and timeout, and report Δ = 2026 − 2024. SmartCheck has no new version and serves as a control. |
+| I2 | Add **Aderyn** (a recent Rust-based analyser) and map its detectors to the 45-type taxonomy. |
+| I3 | A fully scripted pipeline using only open-source tools and a labelled dataset; hypotheses and criteria are registered before the runs ([`docs/test-plan.md`](docs/test-plan.md)). |
+| I4 | An **on-chain result registry** (Vyper): the SHA-256 of every final result file is stored so later modification can be detected. Three designs are compared (full records, event-only records, one Merkle root per run). |
 
-## 4. Pipeline 10 bước
+## 4. The 10-step pipeline
 
-Bước 1–8 và 10 chạy off-chain (Python/Docker), bước 9 chạy on-chain. Output của bước trước là input của bước sau. Sơ đồ: [docs/figures/workflow.mmd](docs/figures/workflow.mmd).
+Steps 1–8 and 10 run off-chain (Python, Docker); step 9 runs on-chain. The output files of one step are the input of the next; steps communicate only through CSV/JSON files. Diagram: [`docs/figures/workflow.mmd`](docs/figures/workflow.mmd).
 
-| Bước | Việc làm | Code | Output |
+| Step | Task | Code | Output |
 |---|---|---|---|
-| 1 | Chuẩn bị dữ liệu: 143 file, md5, phiên bản solc, nhãn Reentrancy mức hàm | `pipeline/prepare_data.py` | `data/contracts.csv`, `data/ground_truth.csv` |
-| 2 | Môi trường công cụ: mỗi phiên bản một thư mục config SmartBugs + Docker image ghim digest | `tools/*/config.yaml` | `tools/tool_versions.csv` |
-| 3 | Chạy hàng loạt bằng SmartBugs 2.0 (timeout 1 giờ, 3 lượt r1–r3) | `pipeline/run_smartbugs.sh` | `results/raw/<tool-version>/<run>/<file>/` |
-| 4 | Parse và chuẩn hoá báo cáo | `pipeline/parse_results.py` | `findings.csv`, `status.csv` |
-| 5 | Ánh xạ detector → taxonomy 45 loại (RQ1) | `pipeline/map_taxonomy.py` | `detector_mapping.csv`, `mapped_findings.csv`, `coverage.csv` |
-| 6 | Tính metric: R/P/F1 mức hàm (+ Wilson/bootstrap), success rate, thời gian (RQ2, RQ3) | `pipeline/metrics.py` | `metrics.csv` |
-| 7 | So sánh 2026 vs 2024 và với bài gốc, vẽ biểu đồ | `pipeline/compare.py` | `comparison.csv`, `*.png` |
-| 8 | Băm SHA-256 các file kết quả cuối | `pipeline/hash_results.py` | `manifest.json` |
-| 9 | Ghi hash lên chain (local Anvil, rồi Sepolia), log gas và độ trễ | `contracts/ResultRegistry.vy`, `scripts/deploy.py`, `scripts/register_results.py` | `registry_log.csv` |
-| 10 | Xác minh: băm lại file tải về, gọi `verify` / `get_record` | `scripts/verify_result.py` | `verify_test.csv` |
+| 1 | Prepare data: 143 files, MD5, solc version, function-level Reentrancy labels | `pipeline/prepare_data.py` | `data/contracts.csv`, `data/functions.csv`, `data/ground_truth.csv` |
+| 2 | Tool environments: one SmartBugs config per tool version, Docker image pinned by digest | `tools/*/`, `tools/tool_versions.csv` | `tools/tool_versions.csv` |
+| 3 | Run every tool version on every file with SmartBugs 2.2.0 (1 h timeout per task) | `pipeline/run_smartbugs.sh` | `results/raw/<tool-version>/<run>/<file>/` |
+| 4 | Parse and normalise reports | `pipeline/parse_results.py` | `results/findings.csv`, `results/status.csv` |
+| 5 | Map detectors to the 45-type taxonomy (RQ1) | `pipeline/map_taxonomy.py` | `results/final/coverage.csv`, `coverage_delta.csv` |
+| 6 | Metrics: function-level R/P/F1 with Wilson and bootstrap intervals, success rate, time (RQ2, RQ3) | `pipeline/metrics.py` | `results/final/reentrancy_metrics.csv`, `reentrancy_delta.csv`, `efficiency.csv`, `stability.csv` |
+| 7 | Compare 2026 with 2024 and with the original paper; draw charts | `pipeline/compare.py` | `results/final/comparison.csv`, `*.png` |
+| 8 | SHA-256 of every final result file | `pipeline/hash_results.py` | `results/final/manifest.json` |
+| 9 | Register the hashes on-chain (local Anvil, then Sepolia); log gas and latency | `contracts/ResultRegistry.vy`, `scripts/deploy.py`, `scripts/register_results.py`, `scripts/register_manifest.py` | `results/final/registry_log.csv` |
+| 10 | Verify: re-hash a file and call `verify` / `get_record` | `scripts/verify_result.py` | `verify_test.csv` |
 
-Với bước 3: mỗi lượt có 143 × (số phiên bản công cụ) task, tức 858 task với 6 phiên bản, 1.001 task nếu thêm Aderyn.
+Each run has 143 files × 6 tool versions = 858 tasks; three runs give 2,574 task logs.
 
-## 5. Công cụ và dữ liệu
+## 5. Tools and data
 
-| Công cụ | Bản 2024 (như bài gốc) | Bản 2026 |
+| Tool | 2024 version (as in the paper) | 2026 version |
 |---|---|---|
 | Slither | 0.9.3 | 0.11.6 |
 | Mythril | 0.23.15 | 0.24.8 |
-| SmartCheck | 2.0 | không đổi (đối chứng) |
-| Aderyn (nhóm quyết định giữ, 17/11/2026) | – | 0.6.8 |
+| SmartCheck | 2.0 | unchanged (control) |
+| Aderyn | – | 0.6.8 |
 
-Phiên bản "2026" là bản mới nhất mà SmartBugs 2.2.0 đóng gói; cần đối chiếu lại với trang phát hành của từng công cụ ngày chốt cấu hình (M2). Chỉ `tools/slither-0.9.3` nằm trong repo (SmartBugs không có bản này; thư mục gồm Dockerfile). Các bản còn lại dùng thư mục công cụ có sẵn của SmartBugs 2.2.0; image và digest của cả 6 phiên bản ghi trong `tools/tool_versions.csv`, danh sách detector trong `tools/detectors/`.
+"2026" means the newest release bundled with SmartBugs 2.2.0 on the configuration-freeze date. Only `tools/slither-0.9.3` is in this repository (SmartBugs does not ship that version; the folder holds its Dockerfile). The other versions use the tool folders of SmartBugs 2.2.0. Images and digests of all six versions are in `tools/tool_versions.csv`; detector lists are in `tools/detectors/`.
 
-**Dữ liệu:** [SmartBugs-Curated](https://github.com/smartbugs/smartbugs-curated), ghim commit `230e649` (16/06/2024), Apache-2.0. 143 file Solidity, 207 lỗ hổng được tác giả gán nhãn theo dòng trong 10 hạng mục DASP, gần như toàn bộ dùng solc 0.4.x (142/143 file). RQ2 chỉ dùng tập Reentrancy: 31 file, 32 lỗ hổng. Nhãn dòng được đổi sang mức hàm ở bước 1 và đối chiếu với nhãn do Li et al. công bố.
+**Dataset:** [SmartBugs-Curated](https://github.com/smartbugs/smartbugs-curated), pinned to commit `230e649` (16 Jun 2024), Apache-2.0. It has 143 Solidity files with 207 line-level vulnerability annotations in 10 DASP categories; 142 of 143 files use solc 0.4.x. RQ2 uses only the Reentrancy set (31 files, 32 labelled vulnerabilities). Line labels are converted to function level in step 1 and compared with the labels published by Li et al.
 
-**Phạm vi:** không làm CSA (thương mại), Manticore, Securify2, Osiris, Oyente; không chạy benchmark 788 file; không làm RQ3 của bài gốc (consistency / kết hợp công cụ).
+**Out of scope:** CSA (commercial), Manticore, Securify2, Osiris, Oyente; the 788-file benchmark; the consistency and tool-combination research question of the original paper.
 
-## 6. Registry on-chain (`contracts/ResultRegistry.vy`)
+## 6. On-chain registry (`contracts/`)
 
-Mỗi file kết quả cuối được đăng ký bằng hash, không lưu file lên chain. Hàm chính: `register(hash, label, uri)` (chỉ owner, hash chưa tồn tại), `verify(hash) → bool`, `get_record(hash)`. Mỗi bản ghi lưu submitter, `block.timestamp`, label, URI; event `ResultRegistered` được phát khi đăng ký. Có thêm `ResultRegistryLite` (label/URI chỉ nằm trong event) và `MerkleRegistry` (một root cho toàn bộ log của một lượt chạy). Registry dùng trên Sepolia: `ResultRegistry` tại `0xbf79Fba7fF16159246cD0E541CC5fF0AC1e9ADDD`; Merkle root tại `0x5093FFBe501F0dC52ea115c79B2a98eb10794025`. Thiết kế, gas và mô hình tin cậy: báo cáo Week 5 (`docs/week5/paper/section_contract_design.tex`).
+Each final result file is registered by its hash; the file itself is never stored on-chain.
 
-## 7. Cách chạy
+| Contract | Purpose |
+|---|---|
+| `ResultRegistry.vy` | `register(hash, label, uri)` (owner only; reverts on a repeated hash), `verify(hash) → bool`, `get_record(hash)`. A record stores the submitter, `block.timestamp`, label and URI, and emits `ResultRegistered`. |
+| `ResultRegistryLite.vy` | Same interface, but label and URI live only in the event log (cheaper, about 66% less gas on Anvil). Measured on Anvil only. |
+| `MerkleRegistry.vy` | One Merkle root for all task logs of a run, with `verify_proof` for a single log. |
 
-Yêu cầu: Docker, Python 3.10+, Git; WSL2/Ubuntu 22.04 được khuyến nghị cho SmartBugs 2.2.0 (đặt cạnh repo, commit `a2460036`). Trên chain: Anvil (local) và một RPC Sepolia. **Không để khoá riêng trong `.env` hay trong repo**: các script Week 5 đọc keystore Ape `~/.ape/accounts/sepolia-owner.json`, hỏi mật khẩu trên terminal, và đọc `RPC_URL` từ biến môi trường (không in, không lưu).
+Deployments on Sepolia:
+
+| Contract | Address | Used for |
+|---|---|---|
+| `ResultRegistry` | `0xbf79Fba7fF16159246cD0E541CC5fF0AC1e9ADDD` | configuration hash, 10 result hashes, latency measurements |
+| `MerkleRegistry` | `0x5093FFBe501F0dC52ea115c79B2a98eb10794025` | Merkle root of 2,574 task logs (separate owner) |
+| `ResultRegistry` | `0xCb501EedA57F8f88d5036E0219995BD9535CBa77` | end-to-end re-run on Sepolia |
+
+Design, gas, trust model and limits are discussed in the report (`docs/week5/paper/section_contract_design.tex`). The registry proves integrity and time of existence of a file, not that its content is correct; the owner key is a single point of trust.
+
+## 7. How to run
+
+**Requirements:** Docker, Python 3.10+, Git. WSL2 / Ubuntu 22.04 is recommended for SmartBugs 2.2.0 (checked out next to this repository, commit `a2460036`). For the chain parts: Anvil (local) and, optionally, a Sepolia RPC endpoint.
+
+**Keys and secrets.** Never put a private key, keystore password or RPC URL with an API key in `.env` or in this repository. The Sepolia scripts read an Ape keystore (`~/.ape/accounts/<alias>.json`), ask for its password on the terminal, and read the RPC endpoint from the environment variable `RPC_URL` (it is not printed or stored).
+
+### 7.1 Full pipeline
 
 ```bash
 git clone <repo-url> && cd blockchain
 git checkout v1.0-report
-make setup                           # venv + requirements
-make run                             # Steps 1-5, rất lâu (xem docs/week5/run-t1-guide.md)
-make metrics                         # Steps 6-8 -> results/final/
-make results                         # bảng/hình của báo cáo (requirements-results.txt)
+make setup        # virtual environment + requirements
+make run          # steps 1-5; takes many hours (see docs/week5/run-t1-guide.md)
+make metrics      # steps 6-8 -> results/final/
+make results      # tables and figures of the report (requirements-results.txt)
 ```
 
-Chạy lại riêng từng phần, không cần cả pipeline:
+SmartBugs-Curated must be present before `make run`. The folder `data/smartbugs-curated/` already contains a `.gitkeep`, so do not `git clone` into it:
 
-```bash
-python pipeline/config_hash.py --check          # in OK nếu cấu hình khớp hash đã đóng băng ở M2
-pytest tests/test_pipeline_unit.py tests/test_parse_results.py tests/test_compare.py tests/test_hash_results.py
-pytest tests/test_register_manifest.py tests/test_register_config_hash.py tests/test_measure_latency.py   # chain thử trong bộ nhớ, không dùng Sepolia
-ape test tests/test_registry_functional.py tests/test_registry_security.py                                # cần Ape + Anvil
-```
-
-Các bước ghi lên Sepolia (đo độ trễ, đăng ký hash cấu hình và hash kết quả) dùng ví của owner nên chỉ chạy lại được với khoá của họ; người khác có thể kiểm tra mà không cần khoá bằng `verify(hash)` trên contract hoặc bằng `results/final/registry_log.csv` (tx hash từng file). Kiểm tra một file kết quả: `sha256sum results/final/<file>` rồi gọi `verify` với giá trị đó.
-
-Dữ liệu thô của 3 lượt (`results/raw/<tool>/<run>/`) không nằm trong git; lấy từ release `v1.0-report`. Hướng dẫn chạy T1: [`docs/week5/run-t1-guide.md`](docs/week5/run-t1-guide.md).
-
-Dữ liệu SmartBugs-Curated (trước `make run`; thư mục `data/smartbugs-curated/` đã có sẵn file `.gitkeep` nên không dùng `git clone` vào đó):
 ```bash
 cd data/smartbugs-curated
 git init && git remote add origin https://github.com/smartbugs/smartbugs-curated
 git fetch origin 230e649 && git checkout 230e649
 ```
 
-### Triển khai contract (Anvil và Sepolia, không cần khoá của nhóm)
+Raw results of the three runs (`results/raw/<tool>/<run>/`) are not stored in git; they are attached to the GitHub release `v1.0-report`. The guide for the three-machine run is [`docs/week5/run-t1-guide.md`](docs/week5/run-t1-guide.md).
 
-Bản chạy thử trên Anvil không cần khoá thật: Ape dùng tài khoản thử `accounts.test_accounts[0]`.
+### 7.2 Quick checks (no long run needed)
 
 ```bash
-anvil &                                              # chain cục bộ
-ape run deploy --network ethereum:local:foundry      # ResultRegistry; địa chỉ ghi vào results/final/deployment.json
+python pipeline/config_hash.py --check     # prints OK if the configuration still matches the frozen hash
+pytest tests/test_pipeline_unit.py tests/test_parse_results.py tests/test_compare.py tests/test_hash_results.py
+pytest tests/test_register_manifest.py tests/test_register_config_hash.py tests/test_measure_latency.py   # in-memory chain, no Sepolia
+ape test tests/test_registry_functional.py tests/test_registry_security.py --network ethereum:local:foundry   # needs Ape + Anvil
+```
+
+The contract tests need the Ape plugins `vyper` and `foundry` and the Foundry toolchain (for Anvil). The result of the last run is in [`results/raw/T3_T4_tests.xml`](results/raw/T3_T4_tests.xml) (45 tests: 42 passed, 3 expected failures).
+
+### 7.3 Deploy the contracts yourself (no keys of ours needed)
+
+On a local chain no real key is needed; Ape uses a built-in test account:
+
+```bash
+anvil &                                                  # local chain
+ape run deploy --network ethereum:local:foundry          # deploys ResultRegistry; address -> results/final/deployment.json
 ape run verify_result --network ethereum:local:foundry
 ```
 
-Để tự triển khai lên Sepolia, tạo keystore của chính bạn (`ape accounts generate <alias>`, nạp ETH thử từ faucet), rồi `export OWNER_ALIAS=<alias>` và `export RPC_URL=<URL Sepolia của bạn>`; mật khẩu keystore được hỏi trên terminal. Không đưa khoá riêng, mật khẩu hay URL có API key vào repo. Muốn **chỉ kiểm tra** kết quả của nhóm thì không cần khoá: gọi `verify(hash)` trên `ResultRegistry` tại `0xbf79Fba7fF16159246cD0E541CC5fF0AC1e9ADDD` (Sepolia) bằng bất kỳ RPC công khai nào hoặc Etherscan (tab Read Contract).
+To deploy to Sepolia with your own account, create a keystore (`ape accounts generate <alias>`), fund it from a Sepolia faucet, and set `OWNER_ALIAS=<alias>` and `RPC_URL=<your Sepolia endpoint>`; the password is asked on the terminal.
 
-### Nguồn dữ liệu và mã băm
+### 7.4 Verify our published results (read-only, no key)
 
-- Dữ liệu nguồn: SmartBugs-Curated, commit `230e649` (xem mục 5). Mã định danh commit của git đã khoá nội dung; MD5 từng file nằm trong `data/contracts.csv`.
-- Ba file dẫn xuất được sinh bởi `pipeline/prepare_data.py` (lần đầu commit 15/11/2026) và có SHA-256 như sau (kiểm bằng `sha256sum data/*.csv`):
+Anyone can check a result file without any key:
+
+1. Compute `sha256sum results/final/<file>` (or compare with `results/final/manifest.json`).
+2. Call `verify(hash)` on `ResultRegistry` at `0xbf79Fba7fF16159246cD0E541CC5fF0AC1e9ADDD` (Sepolia) through any public RPC or the "Read Contract" tab on Etherscan. It must return `true`.
+3. `results/final/registry_log.csv` lists the transaction hash and block of every registered file.
+
+Steps that write to Sepolia (latency measurement, registering the configuration and result hashes) used the owner's wallet and can only be repeated with your own key and contract.
+
+## 8. Data source and hashes
+
+- **Source:** SmartBugs-Curated at commit `230e649` (see section 5). The git commit id fixes the content; the MD5 of every file is in `data/contracts.csv`.
+- **Derived files** are produced by `pipeline/prepare_data.py` (first committed on 15 Nov 2026). Check with `sha256sum data/*.csv`:
 
 | File | SHA-256 |
 |---|---|
@@ -135,48 +179,56 @@ ape run verify_result --network ethereum:local:foundry
 | `data/functions.csv` | `18330c5784d8603858ed30ba91d6bf5e90987574a3eaa9cf938103274468a748` |
 | `data/ground_truth.csv` | `7a989c128566e2c70004fe8cf868e7dc28c25942a66354e6d929e63fd1e88f78` |
 
-- Hash của 11 file kết quả cuối: `results/final/manifest.json` (kiểm bằng `sha256sum results/final/*` và so với `manifest.json`), đã đăng ký trên Sepolia (`results/final/registry_log.csv`).
-- Ngày tải SmartBugs-Curated không được ghi lại riêng; mốc sớm nhất có bằng chứng là lần commit đầu của các file dẫn xuất (15/11/2026).
+- **Result files:** the SHA-256 of the 11 final files is in `results/final/manifest.json` and registered on Sepolia (`results/final/registry_log.csv`).
+- The download date of the dataset was not recorded separately; the earliest evidence is the first commit of the derived files (15 Nov 2026).
 
-### Bài gốc và giấy phép
-
-Bài được tái hiện: K. Li et al., *Static Application Security Testing (SAST) Tools for Smart Contracts: How Far Are We?*, Proc. ACM Softw. Eng. 1 (FSE), 2024, [doi:10.1145/3660772](https://doi.org/10.1145/3660772). Mã nguồn của nhóm theo giấy phép MIT ([LICENSE](LICENSE)); cách trích dẫn: [CITATION.cff](CITATION.cff). SmartBugs-Curated giữ giấy phép Apache-2.0 của nó.
-
-## 8. Cấu trúc repo
+## 9. Repository layout
 
 ```
-README.md  LICENSE  CITATION.cff  Makefile  requirements.txt  ape-config.yaml  .env.example  .gitignore
-data/        smartbugs-curated/ (submodule), contracts.csv, ground_truth.csv, reference_li2024/
-tools/       slither-0.9.3 (Dockerfile + config), tool_versions.csv, detectors/, detector_map.csv
-pipeline/    prepare_data, run_smartbugs, parse_results, map_taxonomy, metrics, compare, hash_results
-contracts/   ResultRegistry.vy
-scripts/     deploy, register_results, verify_result (Ape); measure_latency, register_config_hash, register_manifest, register_merkle (web3, Sepolia); rq2_analysis, to_results_kit, aggregate (Week 5)
-tests/       test_registry_functional (T3), test_registry_security (T4), test_pipeline_unit
-results/     raw/ (gitignore, đưa lên GitHub release), final/ (11 file + manifest.json + registry_log.csv), tables/, logs/, DEVIATIONS.md, RESULTS_MANIFEST.csv
-app/         dashboard (tuỳ chọn)
-docs/        week3/, week4/, figures/, test-plan.md
+README.md  LICENSE  CITATION.cff  Makefile  requirements.txt  requirements-results.txt  ape-config.yaml  .env.example
+configs/     one YAML per test scenario (T1-01 ... T7-02), restating the registered plan
+data/        smartbugs-curated/ (pinned checkout), contracts.csv, functions.csv, ground_truth.csv, reference_li2024/ (published numbers)
+tools/       slither-0.9.3/ (Dockerfile + config), tool_versions.csv, detectors/, detector_map*.csv, type_support.csv
+pipeline/    prepare_data, run_smartbugs, parse_results, map_taxonomy, metrics, compare, hash_results, config_hash, merkle
+contracts/   ResultRegistry.vy, ResultRegistryLite.vy, MerkleRegistry.vy
+scripts/     deploy, register_results, verify_result (Ape); measure_latency, register_config_hash, register_manifest, register_merkle,
+             pilot_gas, t6_end_to_end (web3/Sepolia); rq2_analysis, aggregate, to_results_kit, make_figures (tables and figures)
+tests/       registry functional (T3) and security (T4) tests, pipeline unit tests, script tests
+results/     final/ (11 result files + manifest.json + registry_log.csv), tables/ (Tab_*), figures/, logs/, pilot/,
+             raw/ (git-ignored except long-format CSVs and T3_T4_tests.xml; task folders go to the release),
+             DEVIATIONS.md, RESULTS_MANIFEST.csv
+app/         optional dashboard
+docs/        test-plan.md (pre-registered plan), figures/, paper/ (report source), and working notes of the team
 ```
 
-## 9. Kiểm thử
+Table files in `results/tables/` follow the pattern `Tab_<ScenarioID>_<content>.csv` (with a matching `.tex` for report tables).
 
-Kế hoạch kiểm thử đăng ký trước (T1–T7, số lượt chạy, giả thuyết, điều kiện bác bỏ) nằm ở [docs/test-plan.md](docs/test-plan.md). Sau mốc M2 (chốt cấu hình), chỉ chạy đúng các kịch bản và số lượt đã ghi ở đó; mọi thay đổi phải được ghi lại trong báo cáo cuối kỳ.
+## 10. Testing and pre-registration
 
-## 10. Thành viên
+[`docs/test-plan.md`](docs/test-plan.md) registered, before the runs, the scenarios T1–T7, the number of runs, hypotheses H0–H9 and their rejection criteria. The tool configuration was frozen at tag `m2-config-freeze` (commit `ad5fd58`), with configuration hash `0x0a2bad0e2e06636082f0940bc4dc91daa962bdeb648fbafad16cf84d632e4051`, registered on-chain before any result. After the freeze only the registered scenarios and run counts were executed; every change is recorded in `results/DEVIATIONS.md`.
 
-| Họ tên | MSSV |
+## 11. Team
+
+| Name | Student ID |
 |---|---|
-| Trần Ngọc Thảo Vy (Leader) | 23521836 |
+| Trần Ngọc Thảo Vy (leader) | 23521836 |
 | Phạm Khôi Nguyên | 23521055 |
 | Nguyễn Trương Yến Nhi | 23521114 |
 | Đỗ Thị Như Ý | 23521842 |
 | Đặng Thị Trâm Anh | 23520038 |
 
-Phân công chi tiết: xem `docs/week4/`.
+Individual contributions are listed in the report (section "Author Contributions").
 
-## 11. Tài liệu tham khảo chính
+## 12. License and citation
 
-1. K. Li et al., "Static application security testing (SAST) tools for smart contracts: How far are we?", *Proc. ACM Softw. Eng.* 1(FSE), Art. 65, 2024. doi:10.1145/3660772. Website nghiên cứu: https://sites.google.com/view/sc-sast-study-fse2024/home
-2. T. Durieux et al., "Empirical review of automated analysis tools on 47,587 Ethereum smart contracts", ICSE 2020. doi:10.1145/3377811.3380364
-3. A. Ghaleb, K. Pattabiraman, "How effective are smart contract analysis tools? Evaluating smart contract static analysis tools using bug injection", ISSTA 2020. doi:10.1145/3395363.3397385
-4. M. di Angelo et al., "SmartBugs 2.0: An execution framework for weakness detection in Ethereum smart contracts", ASE 2023. doi:10.1109/ASE56229.2023.00060
-5. Slither, Mythril, SmartCheck, Aderyn, SmartBugs-Curated, Vyper: xem mục References của báo cáo Week 3.
+The code of this repository is released under the MIT license ([LICENSE](LICENSE)). SmartBugs-Curated keeps its own Apache-2.0 license. To cite this work use [CITATION.cff](CITATION.cff) and cite the original study as well.
+
+## 13. References
+
+1. K. Li et al., "Static application security testing (SAST) tools for smart contracts: How far are we?", *Proc. ACM Softw. Eng.* 1(FSE), Art. 65, pp. 1447–1470, 2024. [doi:10.1145/3660772](https://doi.org/10.1145/3660772). Study website: https://sites.google.com/view/sc-sast-study-fse2024/home
+2. T. Durieux et al., "Empirical review of automated analysis tools on 47,587 Ethereum smart contracts", ICSE 2020. [doi:10.1145/3377811.3380364](https://doi.org/10.1145/3377811.3380364)
+3. A. Ghaleb, K. Pattabiraman, "How effective are smart contract analysis tools? Evaluating smart contract static analysis tools using bug injection", ISSTA 2020. [doi:10.1145/3395363.3397385](https://doi.org/10.1145/3395363.3397385)
+4. M. di Angelo et al., "SmartBugs 2.0: An execution framework for weakness detection in Ethereum smart contracts", ASE 2023. [doi:10.1109/ASE56229.2023.00060](https://doi.org/10.1109/ASE56229.2023.00060)
+5. J. Feist, G. Grieco, A. Groce, "Slither: A static analysis framework for smart contracts", WETSEB 2019. [doi:10.1109/WETSEB.2019.00008](https://doi.org/10.1109/WETSEB.2019.00008)
+6. S. Tikhomirov et al., "SmartCheck: Static analysis of Ethereum smart contracts", WETSEB 2018. [doi:10.1145/3194113.3194115](https://doi.org/10.1145/3194113.3194115)
+7. Tool and dataset repositories: [Mythril](https://github.com/Consensys/mythril), [Aderyn](https://github.com/Cyfrin/aderyn), [SmartBugs](https://github.com/smartbugs/smartbugs), [SmartBugs-Curated](https://github.com/smartbugs/smartbugs-curated), [Vyper](https://github.com/vyperlang/vyper).
