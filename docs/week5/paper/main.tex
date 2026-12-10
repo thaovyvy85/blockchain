@@ -239,9 +239,14 @@ Aderyn~\cite{aderyn} & -- & 0.6.8 (optional) & static analysis\\
 \end{table}
 
 \Cref{tab:tools} lists the six tool versions. Mythril 0.24.8 dates from March 2024, so its ``2026'' version is the newest
-available one, not a recent one. Our 2024 results are first checked against~\cite{li2024sast} (H0), which reports a
-coverage of 43, 17 and 14 of 45 types and a success rate of 97.34\%, 74.87\% and 100\% for Slither, Mythril and
-SmartCheck.
+available one, not a recent one. Our 2024 results are first checked against~\cite{li2024sast} (H0). This check is a
+\emph{partial} reproduction. The coverage of 43, 17 and 14 of 45 types comes from Table~2 of~\cite{li2024sast}, built
+by its auditors from each tool's documented rules; we take these type sets as published and cannot re-derive them.
+What we re-measure on the same 143 files is the success rate (97.34\%, 74.87\% and 100\% for Slither, Mythril and
+SmartCheck in~\cite{li2024sast}) and the time ranking. We still use the 2024 versions as the baseline for three
+reasons: they are the only versions with published results on these files; they run with the same pinned dataset,
+SmartBugs version and limits as the 2026 versions; and every 2024--2026 comparison applies one mapping method to
+both years, so a gap between our 2024 numbers and~\cite{li2024sast} does not enter the difference.
 
 \textbf{RQ1.} Coverage is the number of types supported by at least one detector, divided by 45. \textbf{RQ2.} $\mathit{TP}=|R\cap G|$, $\mathit{FP}=|R\setminus G|$ and $\mathit{FN}=|G\setminus R|$ for reported units $R$ and ground truth $G$; Recall, Precision and $F_1$ follow. Scores use run~1; runs 2 and 3 check stability with the Jaccard index. \textbf{RQ3.} Success rate (run~1) and mean time of the successful tasks of runs 1--2. \textbf{RQ4.} Gas per call, latency from sending to receipt, and the share of cases with the expected outcome.
 
@@ -281,24 +286,25 @@ T1-01 runs the three 2024 versions (Slither 0.9.3, Mythril 0.23.15, SmartCheck 2
 
 \begin{table}[tbp]
 \centering
-\caption{E0: 2024 versions vs.\ Li et al.~\cite{li2024sast}. Success: run~1, 143 files, Wilson 95\% CI.
+\caption{E0: 2024 versions vs.\ Li et al.~\cite{li2024sast}. Coverage: Table~2 basis copies the type sets
+of~\cite{li2024sast}; detector level is our own mapping of the same detectors (Sect.~\ref{sec:rq1}). Success: run~1, 143 files, Wilson 95\% CI.
 Time: successful tasks of runs 1--2, mean \(\pm\) SD, \(n\) = tasks.}
 \label{tab:e0}
-\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrl@{}}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrrl@{}}
 \toprule
- & \multicolumn{2}{c}{Coverage (of 45)} & \multicolumn{2}{c}{Success rate (\%)} & \multicolumn{2}{c}{Time per contract (s)} & \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Tool & [1] & ours & [1] & ours [95\% CI] & [1] & ours (\(n\)) & Verdict \\
+ & \multicolumn{3}{c}{Coverage (of 45)} & \multicolumn{2}{c}{Success rate (\%)} & \multicolumn{2}{c}{Time per contract (s)} & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Tool & \cite{li2024sast} & Table~2 basis & detector level & \cite{li2024sast} & ours [95\% CI] & \cite{li2024sast} & ours (\(n\)) & Verdict \\
 \midrule
-Slither 0.9.3   & 43 & 43 & 97.34 & 100.0 [97.4, 100.0] & 16.6  & 3.2 \(\pm\) 2.1 (286)   & within tolerance \\
-SmartCheck 2.0  & 14 & 14 & 100   & 100.0 [97.4, 100.0] & 112.7 & 7.2 \(\pm\) 3.4 (286)   & within tolerance \\
-Mythril 0.23.15 & 17 & 17 & 74.87 & 97.9 [94.0, 99.3]   & 579.0 & 453.3 \(\pm\) 789.5 (280) & success +23.0 pp \\
+Slither 0.9.3   & 43 & 43 & 34 & 97.34 & 100.0 [97.4, 100.0] & 16.6  & 3.2 \(\pm\) 2.1 (286)   & within tolerance \\
+SmartCheck 2.0  & 14 & 14 & 14 & 100   & 100.0 [97.4, 100.0] & 112.7 & 7.2 \(\pm\) 3.4 (286)   & within tolerance \\
+Mythril 0.23.15 & 17 & 17 & 15 & 74.87 & 97.9 [94.0, 99.3]   & 579.0 & 453.3 \(\pm\) 789.5 (280) & success +23.0 pp \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\paragraph{H0: holds for coverage and time ranking, not for Mythril's success rate.}
-Coverage reproduces 43/17/14 by construction, because the 2024 type sets are taken from Table~2 of~\cite{li2024sast}. The time ranking Slither $<$ SmartCheck $<$ Mythril holds (3.2 $<$ 7.2 $<$ 453.3\,s). Slither and SmartCheck stay within the registered $\pm$10\,pp on success rate (+2.7 and 0\,pp); Mythril does not: it finishes 140 of 143 files (97.9\%) against 74.87\% in~\cite{li2024sast} (+23.0\,pp). The Week~4 expectation (75--97\%) already allowed a higher value, because SmartBugs-Curated contains only small 0.4.x contracts. We keep the 2024 versions as the baseline and report the deviation as a limitation.
+\paragraph{H0: partly reproduced.}
+Coverage equals 43/17/14 only on the Table~2 basis, because we copy those type sets from~\cite{li2024sast}; this is not an independent result. Mapping the same 2024 detectors ourselves (detector level) gives 34/15/14 (Sect.~\ref{sec:rq1}). The time ranking Slither $<$ SmartCheck $<$ Mythril holds (3.2 $<$ 7.2 $<$ 453.3\,s). Slither and SmartCheck stay within the registered $\pm$10\,pp on success rate (+2.7 and 0\,pp); Mythril does not: it finishes 140 of 143 files (97.9\%) against 74.87\% in~\cite{li2024sast} (+23.0\,pp). The Week~4 expectation (75--97\%) already allowed a higher value, because SmartBugs-Curated contains only small 0.4.x contracts. We keep the 2024 versions as the baseline for the reasons given in Sect.~\ref{sec:metrics} and report these gaps as limitations.
 
 \subsection{RQ1: Coverage of the 45 Types (H1)}\label{sec:rq1}
 
@@ -326,7 +332,7 @@ Aderyn     & --      & 0.6.8  & --                    & 26                    & 
 \end{table}
 
 \paragraph{The 2024 numbers are not reproduced at detector level.}
-Mapping detector names and descriptions gives 34/15/14 instead of 43/17/14, because Table~2 of~\cite{li2024sast} was built by auditors from each tool's documented rules, not from detector names (for SmartCheck only 5 of 14 types agree). We therefore compare 2024 and 2026 with the \emph{same} method in both years and use Table~2 only for E0.
+Mapping detector names and descriptions gives 34/15/14 instead of 43/17/14, because Table~2 of~\cite{li2024sast} was built by auditors from each tool's documented rules, not from detector names (for SmartCheck the count is the same, 14, but only 5 of the 14 types agree, so equal coverage does not mean equal type sets). We therefore compare 2024 and 2026 with the \emph{same} method in both years and use Table~2 only for E0.
 
 \paragraph{H1a (Slither closes the two gaps): rejected.}
 Slither 0.11.6 has 17 more detectors than 0.9.3, but all fall into types that 0.9.3 already covers or into none of the 45. Integer Overflow/Underflow (AR2) and Transaction Order Dependency (BM2) are still not covered, as expected in Week~4: since Solidity 0.8 arithmetic is checked by default.
@@ -434,13 +440,13 @@ Rule & Slither 0.9.3 \(\rightarrow\) 0.11.6 & Mythril 0.23.15 \(\rightarrow\) 0.
 In the first mapper, both Mythril SWC-107 findings count as Reentrancy; the second mapper kept only \emph{State access after external call}. With that scope recall is unchanged, precision rises to 0.69 (2024) and 0.64 (2026), $F_1$ to 0.79 and 0.71, and $\Delta$Precision becomes clearly negative ($-$0.05, CI [$-$0.11, $-$0.001]) (R-T1-03-4).
 
 \paragraph{Comparison with~\cite{li2024sast}:}
-The comparison is one of direction only (788 files, 1{,}434 cases, no stated matching rule). Slither is the strongest Reentrancy detector in both studies (85.63\% there, recall 1.00 here) and false positives dominate (precision below 10\% there; 0.24--0.34 here). Mythril detects 6.8\% there but has recall 0.94 here (short Solidity 0.4 contracts; both SWC-107 findings count), and SmartCheck detects 14\% there but none here (mapping, see below).
+The comparison is one of direction only. Like us, \cite{li2024sast} scores at function level: it relabels each vulnerability at function level and maps each tool's identifiers to its taxonomy. It differs in data (788 files, 1{,}434 Reentrancy cases) and reports a detection rate per category rather than precision per category. Slither is the strongest Reentrancy detector in both studies (85.63\% there, recall 1.00 here) and false positives dominate (precision below 10\% there; 0.24--0.34 here). Mythril detects 6.8\% there but has recall 0.94 here (short Solidity 0.4 contracts; both SWC-107 findings count), and SmartCheck detects 14\% there. Here SmartCheck depends on the mapping: under the mapping of~\cite{li2024sast} its only Reentrancy type (RE2) never fires (recall 0.00); counting \texttt{SOLIDITY\_CALL\_WITHOUT\_DATA} as Reentrancy as well gives recall 0.90 and precision 0.61 (R-T1-03-9).
 
 \paragraph{Stability across runs (H5, findings):}
 Runs 2 and 3 give exactly the same Reentrancy set as run~1 for Slither, SmartCheck and Aderyn (Jaccard 1.00). Mythril varies (0.99 for 0.23.15, 0.94 for 0.24.8; TP/FP/FN of 0.24.8 are 25/79/6, 25/86/6 and 24/83/7) because a few files switch between finishing and timing out. By the registered rule H5 fails for Mythril only (R-H5-1).
 
 \paragraph{Error analysis:}
-\emph{False negatives.} All false negatives of Slither are crashes (none for 0.9.3, two for 0.11.6). Mythril 0.24.8 misses 6 units against 2 for 0.23.15: the same timeout on \texttt{spank\_chain\_payment.sol} plus five \texttt{Collect} functions in near-identical wallet contracts that it no longer flags, which explains its whole recall loss. Aderyn misses 13 (6 files fail to analyse). SmartCheck misses all 31: its only Reentrancy type in the map of~\cite{li2024sast} (RE2) never fires, while its \texttt{SOLIDITY\_CALL\_WITHOUT\_DATA} rule fires in 28 of the 31 labelled functions; counted as Reentrancy it would give recall 0.90 and precision 0.61 (R-T1-03-9).
+\emph{False negatives.} All false negatives of Slither are crashes (none for 0.9.3, two for 0.11.6). Mythril 0.24.8 misses 6 units against 2 for 0.23.15: the same timeout on \texttt{spank\_chain\_payment.sol} plus five \texttt{Collect} functions in near-identical wallet contracts that it no longer flags, which explains its whole recall loss. Aderyn misses 13 (6 files fail to analyse). SmartCheck misses all 31 under the mapping of~\cite{li2024sast}, although its \texttt{SOLIDITY\_CALL\_WITHOUT\_DATA} rule fires in 28 of the 31 labelled functions (both mappings above).
 \emph{False positives.} 38 of the 80 false positives of Slither 0.9.3 come only from \texttt{reentrancy-unlimited-gas}, which flags 2{,}300-gas \texttt{send}/\texttt{transfer} calls; without it precision is 0.42 and $F_1$ 0.60. Of 20 sampled false positives per version, 19 (0.9.3) and 20 (0.11.6) are true false alarms; one is a missing label (\texttt{keepMyEther.withdraw}). A second reviewer agreed on 9 of 10 items (90\%, Cohen's $\kappa=0.76$).
 
 \subsection{On-chain Cost and Latency (T5)}\label{sec:res-chain}
@@ -479,7 +485,7 @@ Table~\ref{tab:verdict} gives one verdict per hypothesis against the criterion r
 \toprule
 H & Criterion & Observed & Verdict\\
 \midrule
-H0 & 43/17/14; $\pm$10\,pp; time order & coverage and order hold; Mythril success 97.9\% (+23.0\,pp), Slither +2.7, SmartCheck 0 & Rejected\\
+H0 & 43/17/14; $\pm$10\,pp; time order & coverage 43/17/14 on the Table~2 basis, 34/15/14 at detector level; order holds; success Slither +2.7, SmartCheck 0, Mythril +23.0\,pp & Partly reproduced\\
 H1a & $\geq 44/45$ for Slither & 43/45 in both versions; AR2, BM2 still uncovered & Rejected\\
 H1b & $\Delta\geq -0.15$ & Slither 0, Mythril $+2/45$ & Supported\\
 H1c & $\Delta=0$ (control) & SmartCheck 14 $\rightarrow$ 14 & Supported\\
@@ -499,7 +505,7 @@ H9 & config before results & block 12248648 before 12270072; repeated in T6-02 &
 \end{table}
 
 \subsection{Is the Result Good?}
-Against the six benchmarks. \textbf{Baseline:} no 2026 version improves on its 2024 version; every CI of $\Delta$recall and $\Delta F_1$ contains zero or lies on the loss side, so the improvement is not meaningful. \textbf{Published results:} coverage and time order are reproduced, Mythril's success rate is not; the comparison with~\cite{li2024sast} is one of direction (143 vs.\ 788 files). \textbf{Week~4 expectation:} time and success are in the expected ranges except Mythril 0.23.15 (453\,s against 600--1,000\,s). \textbf{Reference bound:} at least 21,000 gas and about one block (12\,s) per transaction; we measure 1,026,901 gas (49$\times$) and 11.18\,s. \textbf{Stability:} identical findings in three runs except for Mythril. \textbf{Trade-offs:} one Merkle root saves over 99\% of the gas but a reader needs a proof to check one file; Lite saves 65.6\% but keeps label and URI only in the log. No model is trained, so leakage does not apply; all versions use the same files, compilers and limits. \textbf{Self-rating:} Negative for RQ1 and RQ2; Conditional for the registry (H8 holds, H7 is Inconclusive until the 4.4$\times$ gas gap on Sepolia is explained).
+Against the six benchmarks. \textbf{Baseline:} no 2026 version improves on its 2024 version; every CI of $\Delta$recall and $\Delta F_1$ contains zero or lies on the loss side, so the improvement is not meaningful. \textbf{Published results:} partly reproduced: time order and the success rates of Slither and SmartCheck match, coverage matches only on the Table~2 basis (34/15/14 at detector level), and Mythril's success rate does not; the comparison with~\cite{li2024sast} is one of direction (143 vs.\ 788 files). \textbf{Week~4 expectation:} time and success are in the expected ranges except Mythril 0.23.15 (453\,s against 600--1,000\,s). \textbf{Reference bound:} at least 21,000 gas and about one block (12\,s) per transaction; we measure 1,026,901 gas (49$\times$) and 11.18\,s. \textbf{Stability:} identical findings in three runs except for Mythril. \textbf{Trade-offs:} one Merkle root saves over 99\% of the gas but a reader needs a proof to check one file; Lite saves 65.6\% but keeps label and URI only in the log. No model is trained, so leakage does not apply; all versions use the same files, compilers and limits. \textbf{Self-rating:} Negative for RQ1 and RQ2; Conditional for the registry (H8 holds, H7 is Inconclusive until the 4.4$\times$ gas gap on Sepolia is explained).
 
 \section{Threats to Validity}\label{sec:threats}
 \textbf{Internal.} The 2026 detector mapping and the false-positive review began from an AI-assisted draft (DEVIATIONS 15); agreement is $\kappa=0.84$ and $0.76$. RQ2 uses one run. \textbf{External.} One dataset (142 of 143 files use solc 0.4.x), 143 files instead of 788, four tools. \textbf{Construct.} Function-level matching depends on the annotation; $\Delta F_1$ of Mythril changes sign with the matching rule (T2-01). \textbf{Conclusion.} 31 units give wide intervals, so ``no clear change'' is not ``no change''. \textbf{Chain.} Sepolia gas is 4.4$\times$ Anvil without a known cause; the latency of a test network may not transfer to mainnet; the registry proves integrity and time, not correctness, and the owner key is a single point of trust.
