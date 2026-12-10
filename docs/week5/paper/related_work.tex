@@ -1,56 +1,9 @@
-% Section 2 - Related Work. Replaces the placeholder section in main.tex (\input{related_work}).
-% Numbers: IS355_project_handoff.md, Sect. 3 ("all verified against PDFs"). References: references.bib.
+% Section 2 - Related Work (same text as in main.tex). References: references.bib; search log: docs/lit_search.csv.
 
 \section{Related Work}\label{sec:related}
+\textbf{Benchmark studies of analysis tools.} Durieux et al.~\cite{durieux2020} ran nine tools on SmartBugs-Curated and on 47,587 Ethereum contracts, and Ghaleb and Pattabiraman~\cite{ghaleb2020} measured misses with injected bugs; both report many false negatives and false alarms. Li et al.~\cite{li2024sast} evaluate 8 SAST tools on 788 relabelled files and a taxonomy of 45 weakness types; we replicate their Slither, Mythril and SmartCheck results on SmartBugs-Curated~\cite{curated}. Wei et al.~\cite{wei2024survey} survey smart-contract quality assurance, classify 40 vulnerabilities and compare 14 detection tools on their own labelled benchmark.
+\textbf{Real-world code and practitioners.} DAppSCAN~\cite{zheng2024dappscan} derives SWC-labelled datasets from 1,199 audit reports of real DApp projects and finds that current detectors perform poorly on them, while Chaliasos et al.~\cite{chaliasos2024} report that five tools could have prevented only 8\% of 127 high-impact attacks, all of them reentrancy. These works motivate our reentrancy focus but use other datasets, so we do not compare numbers with them.
+\textbf{Change over time.} di Angelo et al.~\cite{angelo2024evolution} run 12 tools on 248,328 distinct bytecodes deployed over six years and observe fewer reports for newer contracts and tools degrading to varying degrees. They vary the age of the analysed code with fixed tool versions; we keep the code fixed and vary the tool version.
+\textbf{Frameworks and tools.} SmartBugs~\cite{angelo2023smartbugs,smartbugs} runs tools in pinned Docker images. Slither~\cite{slither2019} and SmartCheck~\cite{smartcheck2018} are static analysers, Mythril~\cite{mythril} uses symbolic execution, and Aderyn~\cite{aderyn} is a Rust-based analyser.
+\textbf{Difference.} We do not propose a detector: we repeat the 2024 measurement with newer releases on the same files, register the hypotheses before the runs, and anchor the hashes of the configuration and the result files in a Vyper registry on Sepolia.
 
-\paragraph{Empirical evaluations of smart-contract analysers.}
-Durieux et al.~\cite{durieux2020} built SmartBugs and ran 9 tools on two datasets: SmartBugs-Curated (69 annotated
-contracts, 115 vulnerabilities in the DASP-10 categories) and 47{,}518 unique contracts from Etherscan. Together the tools
-detected only 48 of the 115 vulnerabilities (42\%). Mythril was best alone with 31 (27\%), and Slither found 20 (17\%),
-8 of them found by no other tool. On the real contracts, 93\% were flagged by at least one tool, mostly with false alarms.
-Ghaleb and Pattabiraman~\cite{ghaleb2020} took the opposite route: SolidiFI injects 9{,}369 bugs of 7 types into 50
-real contracts and counts which ones each of 6 tools misses. Slither (0.6.9) missed the fewest bugs and detected all
-injected Reentrancy bugs, but also raised 71 Reentrancy false positives; SmartCheck missed all 1{,}343 injected
-Reentrancy bugs. Li et al.~\cite{li2024sast} are the most complete study and the baseline of this work. They define a
-taxonomy of 45 vulnerability types in 7 categories, map the rules of 8 tools onto it (coverage), relabel a 788-file
-benchmark at function level (10{,}394 vulnerabilities, including SmartBugs-Curated with 257 labels) and measure
-effectiveness, consistency and efficiency. Slither 0.9.3 covers 43 of the 45 types (missing Integer
-Overflow/Underflow and Transaction Order Dependency), Mythril 0.23.15 covers 17 and SmartCheck 2.0 covers 14. The tools
-miss about half of the vulnerabilities, with precision at most 10\%. Their tool versions, taxonomy and detector
-mapping are published on the study website~\cite{li2024site}.
-
-\paragraph{Tools and execution frameworks.}
-Slither~\cite{slither2019} analyses Solidity source through its own intermediate representation (SlithIR) and is
-among the fastest tools in all three studies. SmartCheck~\cite{smartcheck2018} translates the source into an XML parse tree
-and matches XPath patterns; it is no longer maintained, so it serves as a control in our comparison. Mythril~\cite{mythril}
-runs symbolic execution on EVM bytecode and is one to two orders of magnitude slower. Aderyn~\cite{aderyn} is a newer
-Rust-based static analyser for Solidity, not evaluated by any of the studies above. SmartBugs 2.0~\cite{angelo2023smartbugs,smartbugs}
-runs 19 analysers in Docker with a compiler matched to each contract and normalises their output (JSON, SARIF, SWC);
-it supports several versions of the same tool, which we need to run the 2024 and 2026 versions side by side. Its
-authors report failure rates and run times at scale, but no accuracy evaluation.
-
-\paragraph{How this work differs.}
-All three studies evaluate each tool at a single version, so they cannot say whether two years of development changed
-coverage, Reentrancy detection or efficiency. Li et al.~\cite{li2024sast} show where the tools stood in 2024. We rerun
-their 2024 versions as a baseline and compare them with the 2026 versions on the same files, with the same timeout and
-under the same matching rule, with confidence intervals and three full runs. Like~\cite{durieux2020}, we use the
-publicly labelled SmartBugs-Curated dataset~\cite{curated}, not the 788-file relabelled benchmark. Finally, none of these
-studies protects its result files against later changes. We record the SHA-256 hash of every final result file in a
-Vyper~\cite{vyper} contract, so readers can check that the published tables are the ones we produced~\cite{repo}.
-\Cref{tab:related} summarises the differences.
-
-\begin{table}[t]
-\caption{Comparison with related work.}\label{tab:related}
-\centering\small
-\resizebox{\linewidth}{!}{\begin{tabular}{@{}lllccc@{}}
-\toprule
-Work & Data & Tools (versions) & Versions compared & Function-level labels & Results on-chain \\
-\midrule
-Durieux et al.~\cite{durieux2020}   & 69 curated + 47{,}518 wild & 9 (one each)       & no  & no (line) & no \\
-Ghaleb \& Pattabiraman~\cite{ghaleb2020} & 50 contracts, 9{,}369 injected bugs & 6 (one each) & no & no (injected lines) & no \\
-di Angelo et al.~\cite{angelo2023smartbugs} & about 250{,}000 bytecodes & 13 (one each) & no & no accuracy & no \\
-Li et al.~\cite{li2024sast}         & 788 files, 10{,}394 vulns  & 8 (one each)       & no  & yes        & no \\
-\textbf{This work}                  & 143 files (SmartBugs-Curated) & 4 (Slither, Mythril, SmartCheck, Aderyn) & 2024 vs.\ 2026 & yes (Reentrancy) & yes \\
-\bottomrule
-\end{tabular}}
-\end{table}

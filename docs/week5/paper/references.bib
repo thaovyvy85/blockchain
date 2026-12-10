@@ -9,27 +9,7 @@
   howpublished = {GitHub repository, \url{https://github.com/thaovyvy85/blockchain}, release v1.0-report},
   note         = {Accessed 8 December 2026}
 }
-}
 
-% Example of a dataset entry
-@misc{example-dataset,
-  author       = {{[Dataset authors]}},
-  title        = {{[Dataset name]}},
-  year         = {[year]},
-  howpublished = {\url{https://[dataset-url]}},
-  note         = {Version [x], downloaded [dd Month 2026]}
-}
-
-% Example of a conference paper entry (placeholder: replace with a real paper)
-@inproceedings{example-paper,
-  author    = {{[Author 1]} and {[Author 2]}},
-  title     = {[Title of the paper]},
-  booktitle = {Proceedings of [Conference]},
-  pages     = {[1]--[10]},
-  year      = {[2024]},
-  publisher = {[Springer]},
-  doi       = {[10.xxxx/xxxxx]}
-}
 
 
 @article{li2024sast,
@@ -104,7 +84,8 @@
 @misc{mythril,
   author       = {{ConsenSys}},
   title        = {Mythril: Security analysis tool for {EVM} bytecode},
-  howpublished = {GitHub, \url{https://github.com/Consensys/mythril}},
+  year         = {2024},
+  howpublished = {GitHub, \url{https://github.com/Consensys/mythril}, versions 0.23.15 and 0.24.8},
   note         = {Accessed 18 November 2026}
 }
 
@@ -112,7 +93,8 @@
 @misc{aderyn,
   author       = {{Cyfrin}},
   title        = {Aderyn: A {Rust}-based {S}olidity static analyzer},
-  howpublished = {GitHub, \url{https://github.com/Cyfrin/aderyn}},
+  year         = {2026},
+  howpublished = {GitHub, \url{https://github.com/Cyfrin/aderyn}, version 0.6.8},
   note         = {Accessed 18 November 2026}
 }
 
@@ -120,6 +102,7 @@
 @misc{smartbugs,
   author       = {{SmartBugs}},
   title        = {{SmartBugs}: A framework for analysing {E}thereum smart contracts},
+  year         = {2026},
   howpublished = {GitHub, \url{https://github.com/smartbugs/smartbugs}, v2.2.0, commit a2460036 (one commit after the tag)},
   note         = {Accessed 18 November 2026}
 }
@@ -131,4 +114,49 @@
   year         = {2024},
   howpublished = {\url{https://sites.google.com/view/sc-sast-study-fse2024/home}},
   note         = {Accessed 18 November 2026}
+}
+
+
+% Added for the rewritten Related Work (B6, S3, N7). Metadata from Crossref by DOI, content from the
+% abstracts (Crossref / arXiv); search log in docs/lit_search.csv.
+@article{angelo2024evolution,
+  author  = {di Angelo, Monika and Durieux, Thomas and Ferreira, Jo{\~a}o F. and Salzer, Gernot},
+  title   = {Evolution of Automated Weakness Detection in {E}thereum Bytecode: A Comprehensive Study},
+  journal = {Empirical Software Engineering},
+  volume  = {29},
+  number  = {2},
+  pages   = {41},
+  year    = {2024},
+  doi     = {10.1007/s10664-023-10414-8}
+}
+
+@inproceedings{chaliasos2024,
+  author    = {Chaliasos, Stefanos and Charalambous, Marcos Antonios and Zhou, Liyi and Galanopoulou, Rafaila and Gervais, Arthur and Mitropoulos, Dimitris and Livshits, Benjamin},
+  title     = {Smart Contract and {DeFi} Security Tools: Do They Meet the Needs of Practitioners?},
+  booktitle = {Proceedings of the IEEE/ACM 46th International Conference on Software Engineering (ICSE)},
+  pages     = {1--13},
+  year      = {2024},
+  doi       = {10.1145/3597503.3623302}
+}
+
+@article{zheng2024dappscan,
+  author  = {Zheng, Zibin and Su, Jianzhong and Chen, Jiachi and Lo, David and Zhong, Zhijie and Ye, Mingxi},
+  title   = {{DAppSCAN}: Building Large-Scale Datasets for Smart Contract Weaknesses in {DApp} Projects},
+  journal = {IEEE Transactions on Software Engineering},
+  volume  = {50},
+  number  = {6},
+  pages   = {1360--1373},
+  year    = {2024},
+  doi     = {10.1109/TSE.2024.3383422}
+}
+
+@article{wei2024survey,
+  author  = {Wei, Zhiyuan and Sun, Jing and Zhang, Zijian and Zhang, Xianhao and Yang, Xiaoxuan and Zhu, Liehuang},
+  title   = {Survey on Quality Assurance of Smart Contracts},
+  journal = {ACM Computing Surveys},
+  volume  = {57},
+  number  = {2},
+  pages   = {1--36},
+  year    = {2024},
+  doi     = {10.1145/3695864}
 }
