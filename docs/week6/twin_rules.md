@@ -20,7 +20,7 @@ tool's result between the two files can be attributed to syntax, not to the code
 - The original is not copied: the 0.4 side of a pair is `data/smartbugs-curated/dataset/reentrancy/<file>`
   at commit `230e649`. The 0.8 side keeps the same file name:
   - `twins/pilot/<file>`: the 5 pilot twins for S4 (units 1, 6, 23, 26, 30);
-  - `twins/sol08/reentrancy/<file>`: the full set of 31 for X4 (pilot twins are copied here after review).
+  - `twins/sol08/reentrancy/<file>`: the full set of 31 for X4 (pilot twins copied here unchanged on 11/12, so the cross-review covers all files in one folder).
 - Ground truth of a twin = ground truth of the original, unchanged (same file name, contract, function and
   line), because of rule R2.
 
