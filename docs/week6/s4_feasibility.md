@@ -1,17 +1,33 @@
 # S4 feasibility: which tools can analyse the 0.8 twins? (pilot, 5 pairs)
 
-Run 11/12/2026 (Trâm Anh). Pilot only, one run, not part of the registered T1 run.
+Run 10–11/12/2026 (Trâm Anh). Pilot only, one run, not part of the registered T1 run.
 Input: the 5 pilot pairs of `twins/pilot` (twin_rules v1, Ý, commit `f4b194d` on `y-twins`): units 1, 6, 23, 26, 30.
 0.4 side = SmartBugs-Curated `230e649`; 0.8 side = twin (`pragma solidity 0.8.19`).
 Settings as T1: SmartBugs 2.2.0 `a2460036`, timeout 3,600 s, 4 GB per container, Mythril P=2, others P=4;
 images by the digests in `tools/tool_versions.csv`, `slither-0.9.3` = Vy's image (layer chain `496586f068a1`).
 Machine: i7-13700H; Docker Desktop engine 29.9.2 (CLI 29.1.3 in WSL).
-First run 10–11/12: WSL2 without `.wslconfig` (7 GB visible), a `postgres` container running, and the machine
-shut down by hand after 12 Mythril tasks; the 2 tasks running at that moment were re-run from scratch on 11/12
-(SmartBugs re-runs task folders without `smartbugs.json`), the 12 finished tasks were kept.
+First run 10–11/12: WSL2 without `.wslconfig` (7 GB visible), a `postgres` container running.
 Re-run 11/12 of the two uncertain tasks (Mythril 0.24.8 on twins of units 1 and 6) under T1 conditions:
 `.wslconfig` `memory=10GB` (`free -g` = 9), other containers stopped, P=2. Their first-run results are kept in
 `results/raw/s4-pilot-firstrun/` for comparison; the table below uses the re-run.
+
+### Interrupted first run
+
+- Session 1 (10/12 23:31 to about 11/12 00:27): 12 Mythril tasks finished, then the machine was shut down by hand.
+  Docker stopped with it. The two tasks running at that moment were **Mythril 0.24.8 on the twins of units 1
+  and 6** (tasks 12 and 14 of 20 in the SmartBugs log; their task folders had no `smartbugs.json`).
+- Session 2 (11/12 from 10:32, after restarting Docker): SmartBugs skipped the 12 finished tasks and re-ran the two
+  interrupted ones **from scratch** in new containers (a task folder without `smartbugs.json` is re-run), then ran
+  the remaining 6 Mythril tasks and all 30 Slither/SmartCheck tasks.
+- Effect on the result: none on the two layers. Every task is an independent container and no task was assembled
+  from two sessions. The timeout and segmentation fault of those two tasks happened in session 2, in complete runs;
+  they come from the first-run conditions (7 GB, postgres, one run each), not from the shutdown, and they did not
+  repeat under T1 conditions (note 3).
+- Effect on timing: first-run durations come from two boots of the machine and from 7 GB, so they are not
+  comparable with T1 times. S4 reports no time result; do not quote first-run times in the report.
+- For X4: before a long run disable sleep, pause Windows Update and keep the charger in (as in the T1 guide);
+  start the run detached from the terminal so a closed window or ended session does not stop it; after an
+  interruption start Docker first, then repeat the same command (finished tasks are skipped).
 
 Reproduce: `bash scripts/s4_run.sh` (in the WSL clone), then `python3 scripts/s4_feasibility.py`.
 Raw: `results/raw/s4-pilot/` (gitignored). Tables: `results/tables/Tab_S4_feasibility.csv`, `results/processed/S4_tasks.csv`.
