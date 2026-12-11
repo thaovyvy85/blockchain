@@ -1,0 +1,51 @@
+tool,version,side,file,status,time_s,exit_code,detected,n_findings,n_reentrancy,reentrancy_findings,fails,crash,parse_errors
+mythril,0.23.15,sol04,reentrancy/0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f.sol,success,812.01,1,yes,13,6,PERSONAL_BANK.Collect:54:External Call To User-Supplied Address (SWC 107); PERSONAL_BANK.Collect:56:State access after external call (SWC 107); PERSONAL_BANK.Collect:57:State access after external call (SWC 107); PERSONAL_BANK.fallback:44:External Call To User-Supplied Address (SWC 107),,no,0
+mythril,0.23.15,sol04,reentrancy/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol,success,308.48,1,yes,9,5,Token.WithdrawToken:43:External Call To User-Supplied Address (SWC 107); TokenBank.WithdrawToHolder:94:External Call To User-Supplied Address (SWC 107); TokenBank.WithdrawToHolder:96:State access after external call (SWC 107); TokenBank.WithdrawToken:43:External Call To User-Supplied Address (SWC 107),,no,0
+mythril,0.23.15,sol04,reentrancy/modifier_reentrancy.sol,success,31.73,1,yes,5,5,ModifierEntrancy.airDrop:16:State access after external call (SWC 107); ModifierEntrancy.airDrop:21:External Call To User-Supplied Address (SWC 107); attack.call:47:External Call To User-Supplied Address (SWC 107); attack.supportsToken:42:External Call To User-Supplied Address (SWC 107),,no,0
+mythril,0.23.15,sol04,reentrancy/reentrancy_cross_function.sol,success,14.92,1,yes,2,2,Reentrancy_cross_function.withdrawBalance:24:External Call To User-Supplied Address (SWC 107); Reentrancy_cross_function.withdrawBalance:26:State access after external call (SWC 107),,no,0
+mythril,0.23.15,sol04,reentrancy/simple_dao.sol,success,23.06,1,yes,5,3,SimpleDAO.withdraw:19:External Call To User-Supplied Address (SWC 107); SimpleDAO.withdraw:20:State access after external call (SWC 107),,no,0
+mythril,0.23.15,sol08,reentrancy/0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f.sol,other_error,3230.68,1,,0,0,,result.json missing,no,0
+mythril,0.23.15,sol08,reentrancy/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol,success,853.47,1,yes,14,3,TokenBank.WithdrawToHolder:94:External Call To User-Supplied Address (SWC 107); TokenBank.WithdrawToHolder:96:State access after external call (SWC 107),,no,0
+mythril,0.23.15,sol08,reentrancy/modifier_reentrancy.sol,success,26.03,1,yes,5,5,ModifierEntrancy.airDrop:16:State access after external call (SWC 107); ModifierEntrancy.airDrop:21:External Call To User-Supplied Address (SWC 107); attack.call:47:External Call To User-Supplied Address (SWC 107); attack.supportsToken:42:External Call To User-Supplied Address (SWC 107),,no,0
+mythril,0.23.15,sol08,reentrancy/reentrancy_cross_function.sol,success,32.78,1,yes,2,2,Reentrancy_cross_function.withdrawBalance:24:External Call To User-Supplied Address (SWC 107); Reentrancy_cross_function.withdrawBalance:26:State access after external call (SWC 107),,no,0
+mythril,0.23.15,sol08,reentrancy/simple_dao.sol,success,57.38,1,yes,5,3,SimpleDAO.withdraw:19:External Call To User-Supplied Address (SWC 107); SimpleDAO.withdraw:20:State access after external call (SWC 107),,no,0
+mythril,0.24.8,sol04,reentrancy/0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f.sol,success,1419.59,1,yes,8,6,PERSONAL_BANK.Collect:54:External Call To User-Supplied Address (SWC 107); PERSONAL_BANK.Collect:56:State access after external call (SWC 107); PERSONAL_BANK.Collect:57:State access after external call (SWC 107); PERSONAL_BANK.fallback:44:External Call To User-Supplied Address (SWC 107),,no,0
+mythril,0.24.8,sol04,reentrancy/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol,success,645.09,1,yes,8,5,Token.WithdrawToken:43:External Call To User-Supplied Address (SWC 107); TokenBank.WithdrawToHolder:94:External Call To User-Supplied Address (SWC 107); TokenBank.WithdrawToHolder:96:State access after external call (SWC 107); TokenBank.WithdrawToken:43:External Call To User-Supplied Address (SWC 107),,no,0
+mythril,0.24.8,sol04,reentrancy/modifier_reentrancy.sol,success,36.87,1,yes,5,5,ModifierEntrancy.airDrop:16:State access after external call (SWC 107); ModifierEntrancy.airDrop:21:External Call To User-Supplied Address (SWC 107); attack.call:47:External Call To User-Supplied Address (SWC 107); attack.supportsToken:42:External Call To User-Supplied Address (SWC 107),,no,0
+mythril,0.24.8,sol04,reentrancy/reentrancy_cross_function.sol,success,24.17,1,yes,3,2,Reentrancy_cross_function.withdrawBalance:24:External Call To User-Supplied Address (SWC 107); Reentrancy_cross_function.withdrawBalance:26:State access after external call (SWC 107),,no,0
+mythril,0.24.8,sol04,reentrancy/simple_dao.sol,success,42.30,1,yes,5,3,SimpleDAO.withdraw:19:External Call To User-Supplied Address (SWC 107); SimpleDAO.withdraw:20:State access after external call (SWC 107),,no,0
+mythril,0.24.8,sol08,reentrancy/0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f.sol,success,3934.94,1,yes,4,3,PERSONAL_BANK.Collect:54:External Call To User-Supplied Address (SWC 107); PERSONAL_BANK.Collect:56:State access after external call (SWC 107); PERSONAL_BANK.fallback:44:External Call To User-Supplied Address (SWC 107),,no,0
+mythril,0.24.8,sol08,reentrancy/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol,success,2104.24,1,yes,12,1,TokenBank.WithdrawToHolder:94:External Call To User-Supplied Address (SWC 107),,no,0
+mythril,0.24.8,sol08,reentrancy/modifier_reentrancy.sol,success,51.44,1,yes,5,5,ModifierEntrancy.airDrop:16:State access after external call (SWC 107); ModifierEntrancy.airDrop:21:External Call To User-Supplied Address (SWC 107); attack.call:47:External Call To User-Supplied Address (SWC 107); attack.supportsToken:42:External Call To User-Supplied Address (SWC 107),,no,0
+mythril,0.24.8,sol08,reentrancy/reentrancy_cross_function.sol,success,46.34,1,yes,3,2,Reentrancy_cross_function.withdrawBalance:24:External Call To User-Supplied Address (SWC 107); Reentrancy_cross_function.withdrawBalance:26:State access after external call (SWC 107),,no,0
+mythril,0.24.8,sol08,reentrancy/simple_dao.sol,success,128.09,1,yes,5,3,SimpleDAO.withdraw:19:External Call To User-Supplied Address (SWC 107); SimpleDAO.withdraw:20:State access after external call (SWC 107),,no,0
+slither,0.11.6,sol04,reentrancy/0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f.sol,success,1.52,255,yes,23,1,PERSONAL_BANK.Collect:47:reentrancy-eth,,no,0
+slither,0.11.6,sol04,reentrancy/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol,success,2.00,255,yes,23,1,TokenBank.WithdrawToHolder:86:reentrancy-eth,,no,0
+slither,0.11.6,sol04,reentrancy/modifier_reentrancy.sol,success,2.79,255,yes,5,1,ModifierEntrancy.airDrop:15:reentrancy-no-eth,,no,0
+slither,0.11.6,sol04,reentrancy/reentrancy_cross_function.sol,other_error,2.76,1,,0,0,,"analysis unsuccessful, check output.json;error parsing results: file could not be opened successfully: - method gz: ReadError('empty file') - method bz2: ReadError('not a bzip2 file') - method xz: ReadError('not an lzma file') - method zst: ReadError('not a zstd file') - method tar: ReadError('empty",yes,0
+slither,0.11.6,sol04,reentrancy/simple_dao.sol,success,1.81,255,yes,4,1,SimpleDAO.withdraw:16:reentrancy-eth,,no,0
+slither,0.11.6,sol08,reentrancy/0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f.sol,success,1.66,255,yes,20,1,PERSONAL_BANK.Collect:47:reentrancy-eth,,no,0
+slither,0.11.6,sol08,reentrancy/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol,success,1.31,255,yes,21,1,TokenBank.WithdrawToHolder:86:reentrancy-eth,,no,0
+slither,0.11.6,sol08,reentrancy/modifier_reentrancy.sol,success,1.54,255,yes,4,1,ModifierEntrancy.airDrop:15:reentrancy-no-eth,,no,0
+slither,0.11.6,sol08,reentrancy/reentrancy_cross_function.sol,success,1.49,255,yes,5,1,Reentrancy_cross_function.withdrawBalance:21:reentrancy-eth,,no,0
+slither,0.11.6,sol08,reentrancy/simple_dao.sol,success,1.83,255,yes,3,1,SimpleDAO.withdraw:16:reentrancy-eth,,no,0
+slither,0.9.3,sol04,reentrancy/0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f.sol,success,1.73,255,yes,23,1,PERSONAL_BANK.Collect:47:reentrancy-eth,,no,0
+slither,0.9.3,sol04,reentrancy/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol,success,3.22,255,yes,23,1,TokenBank.WithdrawToHolder:86:reentrancy-eth,,no,0
+slither,0.9.3,sol04,reentrancy/modifier_reentrancy.sol,success,1.76,255,yes,5,1,ModifierEntrancy.airDrop:15:reentrancy-no-eth,,no,0
+slither,0.9.3,sol04,reentrancy/reentrancy_cross_function.sol,success,1.85,255,yes,6,1,Reentrancy_cross_function.withdrawBalance:21:reentrancy-eth,,no,0
+slither,0.9.3,sol04,reentrancy/simple_dao.sol,success,1.55,255,yes,4,1,SimpleDAO.withdraw:16:reentrancy-eth,,no,0
+slither,0.9.3,sol08,reentrancy/0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f.sol,success,1.77,255,yes,21,1,PERSONAL_BANK.Collect:47:reentrancy-eth,,no,0
+slither,0.9.3,sol08,reentrancy/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol,success,1.49,255,yes,22,1,TokenBank.WithdrawToHolder:86:reentrancy-eth,,no,0
+slither,0.9.3,sol08,reentrancy/modifier_reentrancy.sol,success,2.01,255,yes,5,1,ModifierEntrancy.airDrop:15:reentrancy-no-eth,,no,0
+slither,0.9.3,sol08,reentrancy/reentrancy_cross_function.sol,success,2.05,255,yes,6,1,Reentrancy_cross_function.withdrawBalance:21:reentrancy-eth,,no,0
+slither,0.9.3,sol08,reentrancy/simple_dao.sol,success,3.07,255,yes,4,1,SimpleDAO.withdraw:16:reentrancy-eth,,no,0
+smartcheck,2.0,sol04,reentrancy/0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f.sol,success,3.99,0,n/a,11,0,,,no,0
+smartcheck,2.0,sol04,reentrancy/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol,success,3.46,0,n/a,11,0,,,no,0
+smartcheck,2.0,sol04,reentrancy/modifier_reentrancy.sol,success,4.04,0,n/a,3,0,,,no,0
+smartcheck,2.0,sol04,reentrancy/reentrancy_cross_function.sol,success,4.24,0,n/a,5,0,,,no,0
+smartcheck,2.0,sol04,reentrancy/simple_dao.sol,success,3.64,0,n/a,6,0,,,no,0
+smartcheck,2.0,sol08,reentrancy/0x01f8c4e3fa3edeb29e514cba738d87ce8c091d3f.sol,parse_error,4.28,0,,0,0,,,no,5
+smartcheck,2.0,sol08,reentrancy/0x627fa62ccbb1c1b04ffaecd72a53e37fc0e17839.sol,parse_error,4.19,0,,0,0,,,no,7
+smartcheck,2.0,sol08,reentrancy/modifier_reentrancy.sol,parse_error,4.18,0,,0,0,,,no,1
+smartcheck,2.0,sol08,reentrancy/reentrancy_cross_function.sol,parse_error,4.16,0,,0,0,,,no,2
+smartcheck,2.0,sol08,reentrancy/simple_dao.sol,parse_error,4.17,0,,0,0,,,no,3

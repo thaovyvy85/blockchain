@@ -1,0 +1,11 @@
+tool,version,side,tasks,ran_ok,ran_ok_pct,status_counts,detected,detected_of_ok
+mythril,0.23.15,sol04,5,5,100,success=5,5,5/5
+mythril,0.23.15,sol08,5,4,80,other_error=1; success=4,4,4/4
+mythril,0.24.8,sol04,5,5,100,success=5,5,5/5
+mythril,0.24.8,sol08,5,5,100,success=5,5,5/5
+slither,0.11.6,sol04,5,4,80,other_error=1; success=4,4,4/4
+slither,0.11.6,sol08,5,5,100,success=5,5,5/5
+slither,0.9.3,sol04,5,5,100,success=5,5,5/5
+slither,0.9.3,sol08,5,5,100,success=5,5,5/5
+smartcheck,2.0,sol04,5,5,100,success=5,n/a,n/a
+smartcheck,2.0,sol08,5,0,0,parse_error=5,n/a,n/a
