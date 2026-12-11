@@ -52,6 +52,10 @@ Apply only the rules that the compiler or rule R12/R13 requires. Each twin lists
 | R15 | function without body; override | `virtual` on the declaration, `override` on the implementation; `abstract contract` if needed | Required since 0.6 |
 | R16 | address literal with a wrong checksum; `address(uint)`, `uint(address)` | checksummed literal; `address(uint160(x))`, `uint160(x)` | Same value, stricter type rules |
 | R17 | another compiler error | the smallest fix, then add a rule `R17.n` to this table and name it in `twins/units.csv` | Keeps the list complete |
+| R17.1 | `msg.value` read in a public function that is not `payable` (`etherbank.sol`: `addToBalance`) | add `payable` | 0.8 forbids `msg.value` in non-payable public functions. **Changes behaviour**: in 0.4 the function rejected Ether, so `msg.value` was always 0 there and the balance could never grow; the twin accepts deposits as the benchmark intends. Added 11/12/2026 (Trâm Anh), reviewers decide |
+| R17.2 | NatSpec `/// @return <text>` on a function with a named return value | `/// @return <name> <text>` | 0.8 requires the `@return` tag to start with the name of the return value. Only the comment changes |
+| R17.3 | `byte(x)` | `bytes1(uint8(x))` | Alias `byte` removed in 0.8; a `uint256` must pass through `uint8` to become `bytes1`. Same value |
+| R17.4 | `bytes1` compared with an integer literal; `uint(bytes1)`; `this` passed as an `address`; literal `0x0` used as `address` or `bytes32` | `uint8(b) >= 48`; `uint(uint8(b))`; `address(this)`; `address(0x0)`, `bytes32(0x00)` | Stricter implicit conversions since 0.5–0.8; same values (`spank_chain_payment.sol`, libraries and `LedgerChannel`) |
 
 ### Never change
 
