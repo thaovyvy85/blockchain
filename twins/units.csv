@@ -15,18 +15,18 @@ unit_id,file,contract,function,label_lines,owner,pilot,twin_path,rules,status,re
 14,reentrancy/0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8.sol,DEP_BANK,Collect,54,Ý,no,twins/sol08/reentrancy/0xaae1f51cf3339f18b6d3f3bdc75a5facd744b0b8.sol,R1 R3a R6 R8 R10 R12,"written 11/12, checked C1-C3",Nhi,yes,review: docs/week6/twin_review_1-16.md
 15,reentrancy/0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12.sol,Private_Bank,CashOut,40,Ý,no,twins/sol08/reentrancy/0xb5e1b1ee15c6fa0e48fce100125569d430f1bd12.sol,R1 R3a R5 R6 R8 R10 R12,"written 11/12, checked C1-C3",Nhi,yes,review: docs/week6/twin_review_1-16.md
 16,reentrancy/0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e.sol,PrivateBank,CashOut,38,Ý,no,twins/sol08/reentrancy/0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e.sol,R1 R3a R5 R6 R7 R8 R10 R12,"written 11/12, checked C1-C3",Nhi,yes,review: docs/week6/twin_review_1-16.md
-17,reentrancy/0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f.sol,ETH_VAULT,CashOut,41,Trâm Anh,no,twins/sol08/reentrancy/0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f.sol,,todo,,,
-18,reentrancy/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol,MONEY_BOX,Collect,63,Trâm Anh,no,twins/sol08/reentrancy/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol,,todo,,,
-19,reentrancy/0xcead721ef5b11f1a7b530171aab69b16c5e66b6e.sol,WALLET,Collect,29,Trâm Anh,no,twins/sol08/reentrancy/0xcead721ef5b11f1a7b530171aab69b16c5e66b6e.sol,,todo,,,
-20,reentrancy/0xf015c35649c82f5467c9c74b7f28ee67665aad68.sol,MY_BANK,Collect,29,Trâm Anh,no,twins/sol08/reentrancy/0xf015c35649c82f5467c9c74b7f28ee67665aad68.sol,,todo,,,
-21,reentrancy/etherbank.sol,EtherBank,withdrawBalance,21,Trâm Anh,no,twins/sol08/reentrancy/etherbank.sol,,todo,,,
-22,reentrancy/etherstore.sol,EtherStore,withdrawFunds,27,Trâm Anh,no,twins/sol08/reentrancy/etherstore.sol,,todo,,,
-23,reentrancy/modifier_reentrancy.sol,ModifierEntrancy,airDrop,15,Trâm Anh,yes,twins/sol08/reentrancy/modifier_reentrancy.sol,R1 R12 R13,"pilot, checked C1-C3",,,
-24,reentrancy/reentrance.sol,Reentrance,withdraw,24,Trâm Anh,no,twins/sol08/reentrancy/reentrance.sol,R1 R3a R6 R12,checked C1-C3,,,
-25,reentrancy/reentrancy_bonus.sol,Reentrancy_bonus,getFirstWithdrawalBonus,28,Trâm Anh,no,twins/sol08/reentrancy/reentrancy_bonus.sol,R1 R3 R12,checked C1-C3,,,
-26,reentrancy/reentrancy_cross_function.sol,Reentrancy_cross_function,withdrawBalance,24,Trâm Anh,yes,twins/sol08/reentrancy/reentrancy_cross_function.sol,R1 R3 R7,"pilot, checked C1-C3",,,
-27,reentrancy/reentrancy_dao.sol,ReentrancyDAO,withdrawAll,18,Trâm Anh,no,twins/sol08/reentrancy/reentrancy_dao.sol,R1 R3b R12,checked C1-C3,,,
-28,reentrancy/reentrancy_insecure.sol,Reentrancy_insecure,withdrawBalance,17,Trâm Anh,no,twins/sol08/reentrancy/reentrancy_insecure.sol,R1 R3,checked C1-C3,,,
-29,reentrancy/reentrancy_simple.sol,Reentrance,withdrawBalance,24,Trâm Anh,no,twins/sol08/reentrancy/reentrancy_simple.sol,R1 R3a R7 R8,checked C1-C3,,,
-30,reentrancy/simple_dao.sol,SimpleDAO,withdraw,19,Trâm Anh,yes,twins/sol08/reentrancy/simple_dao.sol,R1 R3b R7 R12,"pilot, checked C1-C3",,,
-31,reentrancy/spank_chain_payment.sol,LedgerChannel,LCOpenTimeout,426;430,Trâm Anh,no,twins/sol08/reentrancy/spank_chain_payment.sol,R1 R3c R4 R8 R9 R10 R15 R17.2 R17.3 R17.4,checked C1-C3,,,"896 lines, 2 labels in one function; whole file converted (libraries + LedgerChannel)"
+17,reentrancy/0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f.sol,ETH_VAULT,CashOut,41,Trâm Anh,no,twins/sol08/reentrancy/0xbaf51e761510c1a11bf48dd87c0307ac8a8c8a4f.sol,,todo,Vy,yes,review: docs/week6/twin_review_17-31.md
+18,reentrancy/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol,MONEY_BOX,Collect,63,Trâm Anh,no,twins/sol08/reentrancy/0xbe4041d55db380c5ae9d4a9b9703f1ed4e7e3888.sol,,todo,Vy,yes,review: docs/week6/twin_review_17-31.md
+19,reentrancy/0xcead721ef5b11f1a7b530171aab69b16c5e66b6e.sol,WALLET,Collect,29,Trâm Anh,no,twins/sol08/reentrancy/0xcead721ef5b11f1a7b530171aab69b16c5e66b6e.sol,,todo,Vy,yes,review: docs/week6/twin_review_17-31.md
+20,reentrancy/0xf015c35649c82f5467c9c74b7f28ee67665aad68.sol,MY_BANK,Collect,29,Trâm Anh,no,twins/sol08/reentrancy/0xf015c35649c82f5467c9c74b7f28ee67665aad68.sol,,todo,Vy,yes,review: docs/week6/twin_review_17-31.md
+21,reentrancy/etherbank.sol,EtherBank,withdrawBalance,21,Trâm Anh,no,twins/sol08/reentrancy/etherbank.sol,,todo,Vy,yes,"review: docs/week6/twin_review_17-31.md; yes with condition: R17.1 changes run-time behaviour, Nhi and Y to confirm"
+22,reentrancy/etherstore.sol,EtherStore,withdrawFunds,27,Trâm Anh,no,twins/sol08/reentrancy/etherstore.sol,,todo,Vy,yes,review: docs/week6/twin_review_17-31.md
+23,reentrancy/modifier_reentrancy.sol,ModifierEntrancy,airDrop,15,Trâm Anh,yes,twins/sol08/reentrancy/modifier_reentrancy.sol,R1 R12 R13,"pilot, checked C1-C3",Vy,yes,review: docs/week6/twin_review_17-31.md
+24,reentrancy/reentrance.sol,Reentrance,withdraw,24,Trâm Anh,no,twins/sol08/reentrancy/reentrance.sol,R1 R3a R6 R12,checked C1-C3,Vy,yes,review: docs/week6/twin_review_17-31.md
+25,reentrancy/reentrancy_bonus.sol,Reentrancy_bonus,getFirstWithdrawalBonus,28,Trâm Anh,no,twins/sol08/reentrancy/reentrancy_bonus.sol,R1 R3 R12,checked C1-C3,Vy,yes,review: docs/week6/twin_review_17-31.md
+26,reentrancy/reentrancy_cross_function.sol,Reentrancy_cross_function,withdrawBalance,24,Trâm Anh,yes,twins/sol08/reentrancy/reentrancy_cross_function.sol,R1 R3 R7,"pilot, checked C1-C3",Vy,yes,review: docs/week6/twin_review_17-31.md
+27,reentrancy/reentrancy_dao.sol,ReentrancyDAO,withdrawAll,18,Trâm Anh,no,twins/sol08/reentrancy/reentrancy_dao.sol,R1 R3b R12,checked C1-C3,Vy,yes,review: docs/week6/twin_review_17-31.md
+28,reentrancy/reentrancy_insecure.sol,Reentrancy_insecure,withdrawBalance,17,Trâm Anh,no,twins/sol08/reentrancy/reentrancy_insecure.sol,R1 R3,checked C1-C3,Vy,yes,review: docs/week6/twin_review_17-31.md
+29,reentrancy/reentrancy_simple.sol,Reentrance,withdrawBalance,24,Trâm Anh,no,twins/sol08/reentrancy/reentrancy_simple.sol,R1 R3a R7 R8,checked C1-C3,Vy,yes,review: docs/week6/twin_review_17-31.md
+30,reentrancy/simple_dao.sol,SimpleDAO,withdraw,19,Trâm Anh,yes,twins/sol08/reentrancy/simple_dao.sol,R1 R3b R7 R12,"pilot, checked C1-C3",Vy,yes,review: docs/week6/twin_review_17-31.md
+31,reentrancy/spank_chain_payment.sol,LedgerChannel,LCOpenTimeout,426;430,Trâm Anh,no,twins/sol08/reentrancy/spank_chain_payment.sol,R1 R3c R4 R8 R9 R10 R15 R17.2 R17.3 R17.4,checked C1-C3,Vy,yes,"896 lines, 2 labels in one function; whole file converted (libraries + LedgerChannel); review: docs/week6/twin_review_17-31.md"
