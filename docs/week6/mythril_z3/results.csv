@@ -1,0 +1,16 @@
+run_id,mythril_code,image,z3_solver,flags,execution_timeout_s,wall_s,issues,collect_call_found,issue_addresses
+r01,0.23.15,smartbugs/mythril:0.23.15,4.12.1,,900,471,9,yes,273;458;458;458;541;557;573;578;579
+r02,0.24.8,smartbugs/mythril:0.24.8,4.12.5,,900,905,2,no,273;458
+r03,0.24.8,smartbugs/mythril:0.24.8,4.12.5,--solver-timeout 10000,900,816,2,no,273;458
+r04,0.24.8,smartbugs/mythril:0.24.8,4.12.5,,2700,1448,3,no,273;458;541
+r05,0.24.8,smartbugs/mythril:0.24.8,4.12.5,--disable-dependency-pruning,900,904,2,no,273;458
+r06,0.24.8,smartbugs/mythril:0.24.8,4.12.5,--disable-mutation-pruner,900,905,2,no,273;458
+r07,0.23.20,smartbugs/mythril:0.23.15,4.12.1,,900,481,9,yes,273;458;458;458;541;557;573;578;579
+r08,0.23.23,smartbugs/mythril:0.23.15,4.12.1,,900,622,9,yes,273;458;458;458;541;557;573;578;579
+r09,0.23.25,smartbugs/mythril:0.23.15,4.12.1,,900,626,9,yes,273;458;458;458;541;557;573;578;579
+r10,0.24.0,smartbugs/mythril:0.24.8,4.12.5,,900,909,2,no,273;458
+r11,0.24.8,smartbugs/mythril:0.24.8,4.12.1,,900,641,9,yes,273;458;458;458;541;557;573;578;579
+r12,0.23.15,smartbugs/mythril:0.23.15,4.12.5,,900,908,2,no,273;458
+r13,0.24.8,smartbugs/mythril:0.24.8,4.12.2,,900,910,2,no,273;458
+r14,0.24.8,smartbugs/mythril:0.24.8,4.12.3,,900,909,3,no,273;458;541
+r15,0.24.8,smartbugs/mythril:0.24.8,4.12.4,,900,910,2,no,273;458

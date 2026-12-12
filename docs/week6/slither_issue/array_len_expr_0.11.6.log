@@ -1,0 +1,60 @@
+Multiple frameworks detected: solc, Solc-json. Using solc (highest priority). Use --compile-force-framework to override.
+'solc-0.4.26 --version' running
+'solc-0.4.26 array_len_expr.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes,compact-format --allow-paths .,/home/user/blockchain/docs/week6/slither_issue' running
+Traceback (most recent call last):
+  File "v0116/bin/slither", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "v0116/lib/python3.13/site-packages/slither/__main__.py", line 815, in main
+    main_impl(all_detector_classes=detectors, all_printer_classes=printers)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/__main__.py", line 936, in main_impl
+    ) = process_all(filename, args, detector_classes, printer_classes)
+        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/__main__.py", line 111, in process_all
+    ) = process_single(compilation, args, detector_classes, printer_classes)
+        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/__main__.py", line 80, in process_single
+    slither = Slither(target, ast_format=ast, **vars(args))
+  File "v0116/lib/python3.13/site-packages/slither/slither.py", line 197, in __init__
+    self._init_parsing_and_analyses(kwargs.get("skip_analyze", False))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/slither.py", line 211, in _init_parsing_and_analyses
+    raise e
+  File "v0116/lib/python3.13/site-packages/slither/slither.py", line 207, in _init_parsing_and_analyses
+    parser.parse_contracts()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "v0116/lib/python3.13/site-packages/slither/solc_parsing/slither_compilation_unit_solc.py", line 577, in parse_contracts
+    self._analyze_third_part(contracts_to_be_analyzed, libraries)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/solc_parsing/slither_compilation_unit_solc.py", line 696, in _analyze_third_part
+    self._analyze_variables_modifiers_functions(contract)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/solc_parsing/slither_compilation_unit_solc.py", line 802, in _analyze_variables_modifiers_functions
+    contract.analyze_state_variables()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "v0116/lib/python3.13/site-packages/slither/solc_parsing/declarations/contract.py", line 633, in analyze_state_variables
+    var_parser.analyze(self)
+    ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/solc_parsing/variables/variable_declaration.py", line 203, in analyze
+    self._variable.type = parse_type(self._elem_to_parse, caller_context)
+                          ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/solc_parsing/solidity_types/type_parsing.py", line 444, in parse_type
+    return ArrayType(array_type, length)
+  File "v0116/lib/python3.13/site-packages/slither/core/solidity_types/array_type.py", line 32, in __init__
+    cf = ConstantFolding(length, "uint256")
+  File "v0116/lib/python3.13/site-packages/slither/visitors/expression/constants_folding.py", line 59, in __init__
+    super().__init__(expression)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/visitors/expression/expression.py", line 58, in __init__
+    self._visit_expression(self.expression)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/visitors/expression/expression.py", line 77, in _visit_expression
+    self._post_visit(expression)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/visitors/expression/expression.py", line 254, in _post_visit
+    self._post_binary_operation(expression)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "v0116/lib/python3.13/site-packages/slither/visitors/expression/constants_folding.py", line 215, in _post_binary_operation
+    raise NotConstant
+slither.visitors.expression.constants_folding.NotConstant
