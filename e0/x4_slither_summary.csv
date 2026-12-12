@@ -1,0 +1,11 @@
+version,item,units,ran,detected_of_ran,detected_overall,value,p_value
+0.9.3,sol04,31,31,31/31,31/31,success=31,
+0.9.3,sol08,31,31,31/31,31/31,success=31,
+0.9.3,patterns,31,,,,detected_both=31,
+0.9.3,mcnemar_0.4_vs_0.8,31,,,,only_0.4=0; only_0.8=0,1.0000
+0.11.6,sol04,31,29,29/29,29/31,other_error=2; success=29,
+0.11.6,sol08,31,31,31/31,31/31,success=31,
+0.11.6,patterns,31,,,,detected_both=29; syntax_only=2,
+0.11.6,mcnemar_0.4_vs_0.8,31,,,,only_0.4=0; only_0.8=2,0.5000
+0.9.3 vs 0.11.6,mcnemar_sol04,31,,,,only_0.9.3=2; only_0.11.6=0,0.5000
+0.9.3 vs 0.11.6,mcnemar_sol08,31,,,,only_0.9.3=0; only_0.11.6=0,1.0000
