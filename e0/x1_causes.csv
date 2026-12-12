@@ -1,0 +1,10 @@
+tool,version,category,cause,n
+mythril,0.23.15,group_only,same_detector_other_line,3
+mythril,0.23.15,group_only,same_line_other_detector,4
+mythril,0.23.15,li_only,same_line_other_detector,3
+slither,0.9.3,group_only,same_detector_other_line,1
+slither,0.9.3,group_only,same_line_other_detector,34
+slither,0.9.3,li_only,detector_not_in_file,183
+slither,0.9.3,li_only,same_detector_other_line,100
+slither,0.9.3,li_only,same_line_other_detector,243
+smartcheck,2.0,li_only,detector_not_in_file,1

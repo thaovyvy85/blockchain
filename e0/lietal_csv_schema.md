@@ -99,3 +99,5 @@ Những điểm cần lưu ý khi làm X1:
 - Slither của Li et al. có 566 finding `external_function` (nhóm có 75), và báo `arbitrary_send` ở đúng 33 vị trí mà bản của nhóm báo `arbitrary_send_eth`. Tên `arbitrary-send` có trước tên `arbitrary-send-eth`, nên image Slither hoặc parser SmartBugs của Li et al. có thể khác bản 0.9.3 của nhóm. Cần đối chiếu changelog Slither trước khi kết luận.
 - Khi so ở mức hàm phải gán hàm cho **cả hai phía** bằng cùng quy tắc ở bước 3. `results/findings.csv` lấy tên hàm do công cụ báo; nếu trộn hai cách gán thì độ trùng thấp giả.
 - Li et al. chạy mỗi công cụ một lượt, nên so với lượt 1 của nhóm.
+
+Kết quả X1 chính thức (chỉ so trên tệp mà cả hai bên chạy thành công, có giải thích chênh lệch): `e0/x1_report.md`.
