@@ -1,0 +1,2 @@
+tool,version,li_detector,group_detector,n
+slither,0.9.3,arbitrary_send,arbitrary_send_eth,32
