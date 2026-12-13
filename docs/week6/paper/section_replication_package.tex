@@ -1,0 +1,56 @@
+% =====================================================================
+% DRAFT (Ý), Week 6 task S2/N5: the on-chain part reduced to a replication-package section.
+% Replaces in main.tex: Sect. "Smart Contract Design" (3.4), "Blockchain Environment" (4.4), the on-chain
+% sentences of "Hypotheses" (4.5), Results "On-chain Cost and Latency (T5)", "Functional and Security Tests
+% (T3, T4)", "End-to-End and Robustness (T6, T7)", and the chain items of Discussion, Threats and Conclusion.
+% See docs/week6/s2_onchain_edits.md for the line-by-line list.
+% Rules (research_questions.md): the registry is not a research question; no Sepolia gas; the chain shows that a
+% hash existed at a block time, not that the configuration was frozen before the runs or that results are correct.
+% Sources: results/final/manifest.json, results/final/registry_log.csv, results/logs/T5-05_merkle_sepolia.json,
+% results/logs/T5-06_config_tx.json, results/logs/T3_T4_tests.xml, results/pilot/merkle_gas.json,
+% results/pilot/gas_register*.csv, results/raw/T6-0{1,2}_runs.csv, results/DEVIATIONS.md (rows 8-9, 16-21).
+% Checked against these files on 13/12/2026. [DOI pending] must be replaced by the Zenodo DOI before submission.
+% =====================================================================
+
+\section{Replication Package}\label{sec:package}
+
+\textbf{Contents.} The package contains the pipeline code, the frozen configuration
+(\texttt{config\_m2.json}, tag \texttt{m2-config-freeze}), the 2,574 task logs of the three runs
+(858 per run), the result files behind every table and figure (\texttt{results/final}), \texttt{results/DEVIATIONS.md},
+and the contracts and tests described below. It is archived at \textbf{[DOI pending]} and mirrored in the
+repository~\cite{repo}. \texttt{make run} and \texttt{make metrics} rebuild the result files from the logs, and the
+scripts in \texttt{e0/} and \texttt{scripts/} rebuild the tables of X1, X3 and X4.
+
+\textbf{Hash anchoring.} To let a reader check that a downloaded file is the one we analysed, the SHA-256
+hashes of the eleven files listed in \texttt{manifest.json} are registered in a Vyper~0.4.3 contract,
+\texttt{ResultRegistry}, on the Sepolia test network (\texttt{0xbf79\ldots ADDD}): the configuration file in
+block 12248648 and the ten result files in blocks 12270072--12270156.
+A second contract, \texttt{MerkleRegistry} (\texttt{0x5093\ldots 0025}, block 12268880), holds one Merkle
+commitment for all 2,574 logs: leaves $H(\texttt{0x00}\,\|\,h_i)$, inner nodes $H(\texttt{0x01}\,\|\,a\,\|\,b)$,
+and the stored value $H(\texttt{0x02}\,\|\,n\,\|\,\text{root})$, so one log is checked with its hash, its index,
+$n$ and a proof of $\lceil\log_2 2574\rceil=12$ hashes. Both contracts are append-only and owner-only for
+writing; \texttt{verify} and \texttt{verify\_proof} are free view calls. A reader recomputes the hash of a file
+and calls \texttt{verify}; no trust in our server is needed for that step.
+
+\textbf{What the chain does and does not show.} A registration shows that a hash existed at the time of its
+block. It does not show that the configuration was frozen before the runs: the configuration hash reached Sepolia
+on 1 December 2026 (block 12248648), after the runs had started, so the freeze rests on the Git tag. It does not
+show that the results are correct, that the owner is honest, or that a file is still available; a leaked owner
+key would allow any hash to be registered. The configuration hash precedes every result hash on-chain, which
+only fixes the order of the two registrations.
+
+\textbf{Cost of the designs.} Measured on a local Anvil chain, one \texttt{register} costs 234,320 gas when label
+and URI are stored and 80,591 gas when they are kept only in the event log (30/100 characters; 1.6\% and 5.0\% below
+an estimate from the EVM fee schedule). One Merkle commitment for the 2,574 logs costs 117,847 gas, against about
+598 million gas for one stored registration per log (extrapolated from 30 registrations); the price of the Merkle
+design is that a reader needs the proof file. These figures describe cost; they are not used to test a claim.
+The event-only design was not deployed on Sepolia, and Sepolia gas figures are not reported because they are
+about four times the Anvil values for a reason we could not identify (DEVIATIONS 16--17).
+
+\textbf{Checks.} On Anvil we ran 45 functional and security tests (\texttt{results/logs/T3\_T4\_tests.xml}): 42 pass
+and 3 fail as expected. The 3 failures are specification deviations, not test errors: the deployed
+\texttt{ResultRegistry} accepts an empty URI (tested twice) and \texttt{get\_record} of an unknown hash returns an
+empty record instead of reverting (DEVIATIONS 8--9). Ten randomly chosen logs verified against the Merkle
+commitment, and a log hash with one flipped bit was rejected. Steps~4--10 were rerun end to end on three fresh Anvil
+chains and once on Sepolia; in all four runs \texttt{verify} accepted the 11 registered files and rejected a
+modified copy (DEVIATIONS 20--21).
