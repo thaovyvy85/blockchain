@@ -1,0 +1,121 @@
+% Results for X4 (Slither part, RQ-B) and X1 (RQ-C).
+% Sources: e0/x4_report.md, e0/x4_slither.csv, e0/x4_slither_summary.csv (R-X4-1);
+%          e0/x1_report.md, e0/x1_summary.csv (R-X1-1), e0/x1_by_detector.csv, e0/x1_renames.csv (R-X1-2),
+%          e0/x1_reentrancy.csv (R-X1-3).
+% Reproduce: bash scripts/x4_run.sh; python3 e0/x4_slither.py; python3 e0/x1_compare.py
+% Use: \input{results_x1_x4} inside the Results section; labels sec:rqb-x4, sec:rqc-x1, tab:x4, tab:x1, tab:x1det.
+
+\subsection{RQ-B: Old Syntax or Detection? Slither on 0.4/0.8 Twins (X4)}\label{sec:rqb-x4}
+
+\paragraph{Set-up:}
+Each of the 31 labelled Reentrancy functions is analysed twice: in the original Solidity~0.4 file
+(SmartBugs-Curated \texttt{230e649}) and in its 0.8 twin, which changes only the syntax that 0.8 rejects and keeps
+names, line numbers and the vulnerability (\texttt{docs/week6/twin\_rules.md}; all 31 twins cross-reviewed). Slither
+0.9.3 and 0.11.6 run on both sides with the T1 settings, \emph{one run}, 124 tasks. Layer~1 asks whether the task
+succeeds; layer~2 asks, among successful tasks, whether a Reentrancy detector reports the labelled function
+(R-X4-1).
+
+\begin{table}[tbp]
+\centering
+\caption{X4, Slither on 31 twin pairs, one run (R-X4-1). Detected: labelled function reported by a Reentrancy
+detector. Overall detection rate with Wilson 95\% CI.}
+\label{tab:x4}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}llrrll@{}}
+\toprule
+Slither & Syntax & Ran & Detected / ran & Detected / all [95\% CI] & Pair pattern (31) \\
+\midrule
+0.9.3  & 0.4 & 31/31 & 31/31 & 1.00 [0.89, 1.00] & \multirow{2}{*}{detected in both: 31} \\
+0.9.3  & 0.8 & 31/31 & 31/31 & 1.00 [0.89, 1.00] & \\
+0.11.6 & 0.4 & 29/31 & 29/29 & 0.94 [0.79, 0.98] & \multirow{2}{*}{detected in both: 29; failed on 0.4 only: 2} \\
+0.11.6 & 0.8 & 31/31 & 31/31 & 1.00 [0.89, 1.00] & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{The 2026 misses come from old syntax, not from detection:}
+Slither 0.11.6 misses 2 of 31 functions in 0.4 syntax because both tasks abort, not because it runs and stays
+silent (Table~\ref{tab:x4}). The two files, \texttt{reentrancy\_bonus.sol} and
+\texttt{reentrancy\_cross\_function.sol}, contain \texttt{(bool success, ) = a.call.value(x)("")}. In 0.4,
+\texttt{call.value} returns a single \texttt{bool}, so the tuple on the left has one component too many; solc~0.4.26
+accepts this with a warning, Slither 0.9.3 handles it, and Slither 0.11.6 stops with an \texttt{AssertionError} while
+building its intermediate representation. In the 0.8 twins the call returns \texttt{(bool, bytes)}, and 0.11.6
+analyses and detects both functions. Among tasks that ran, both versions detect every labelled function in both
+syntaxes. This explains the recall drop of Slither in Sect.~\ref{sec:rq2} (1.00 to 0.94): it is a loss of support
+for one 0.4 construct, not a weaker detector.
+
+\paragraph{Limits:}
+The two discordant pairs are too few for a statistical claim (exact McNemar, 0.4 vs.\ 0.8 for 0.11.6:
+$p = 0.50$; 0.9.3 vs.\ 0.11.6 on 0.4: $p = 0.50$), so the result is descriptive. It rests on one run (Slither gave
+identical findings in all three T1 runs, H5), on 31 Reentrancy functions only, and the twin rewrite changes the very
+statement that crashes, so syntax and the return type of \texttt{call} cannot be separated. Mythril on the same
+twins is reported separately.
+
+\subsection{RQ-C: Do Our 2024 Runs Reproduce the Published Findings? (X1)}\label{sec:rqc-x1}
+
+\paragraph{Set-up:}
+Li et al.\ publish one row per tool and file with the set of (detector, line) pairs for SmartBugs-Curated
+(\texttt{evaluation\_data.zip}, \texttt{e0/lietal\_csv\_schema.md}). We compare these with our run~1 of the same
+2024 versions on the files where both sides succeed (141 for Slither, 140 for Mythril, 143 for SmartCheck), at
+finding level (file, detector, line) and at function level, mapping lines to functions with the same table on both
+sides because the published data have no function names. The share reproduced is the number of published findings
+we also report divided by the number of published findings, with a file-level bootstrap 95\% CI
+($B = 10{,}000$, seed 355) (R-X1-1).
+
+\begin{table}[tbp]
+\centering
+\caption{X1, our run~1 vs.\ the findings published by~\cite{li2024sast}, same files (R-X1-1, R-X1-3).
+Reproduced = published findings we also report / published findings, bootstrap 95\% CI over files.}
+\label{tab:x1}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrll@{}}
+\toprule
+Tool & Files & Published & Ours & Both & Jaccard & Reproduced [95\% CI] & Reentrancy units (pub./ours) \\
+\midrule
+Slither 0.9.3   & 141 & 2{,}213 & 1{,}722 & 1{,}687 & 0.75 & 76.2\% [72.5, 79.7] & 30 / 30 \\
+Mythril 0.23.15 & 140 & 574     & 578     & 571     & 0.98 & 99.5\% [98.5, 100]  & 29 / 29 \\
+SmartCheck 2.0  & 143 & 1{,}469 & 1{,}468 & 1{,}468 & 1.00 & 99.9\% [99.8, 100]  & 0 / 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Mythril and SmartCheck reproduce; Slither does not, for a traceable reason:}
+For Mythril the few differences lie in three files and change between our own runs: run~2 reproduces 100\%,
+run~3 99.8\%, and the three runs together contain all 574 published findings, so they reflect the run-to-run
+variation of symbolic execution. SmartCheck differs in one finding: a version-pragma warning at line~18 of
+\texttt{parity\_wallet\_bug\_1.sol}, whose pragma the dataset changed from \texttt{\^{}0.4.9} to \texttt{0.4.9} in
+February 2023; the published run used the older file, which likely also explains why the published Slither run fails to
+compile it. Slither reproduces only 76.2\%, a negative result we report as such. Almost all missing findings come from
+two detectors (Table~\ref{tab:x1det}, R-X1-2): 32 \texttt{arbitrary-send} findings that we report at the same file
+and line as \texttt{arbitrary-send-eth}, a name that Slither~0.8.3 did not yet use, and 481
+\texttt{external-function} findings, a detector whose false positives Slither~0.9.0 reduced. Counting the rename and
+leaving out \texttt{external-function}, we reproduce 99.2\% (1{,}654 of 1{,}667); the remaining 13 are
+\texttt{naming-convention} findings outside functions. The published Slither output is therefore consistent with a
+release before 0.9.0 rather than the stated 0.9.3.
+
+\begin{table}[tbp]
+\centering
+\caption{X1, Slither detectors with differences (run~1, finding level, R-X1-2). All other 43 detectors agree exactly.}
+\label{tab:x1det}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Detector & Published & Ours & Published only & Ours only \\
+\midrule
+\texttt{external-function}        & 546 & 65  & 481 & 0  \\
+\texttt{arbitrary-send}           & 32  & 0   & 32  & 0  \\
+\texttt{arbitrary-send-eth}       & 0   & 32  & 0   & 32 \\
+\texttt{naming-convention}        & 551 & 538 & 13  & 0  \\
+\texttt{reentrancy-unlimited-gas} & 40  & 41  & 0   & 1  \\
+\texttt{reentrancy-no-eth}        & 7   & 8   & 0   & 1  \\
+\texttt{solc-version}             & 281 & 282 & 0   & 1  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Effect on RQ2:}
+On the labelled Reentrancy units both sides agree exactly: Slither 30/30, Mythril 29/29 (both miss
+\texttt{reentrancy\_bonus.sol}'s \texttt{getFirstWithdrawalBonus}), SmartCheck 0, in all three of our runs
+(R-X1-3). The differences above therefore do not change the Reentrancy results of Sect.~\ref{sec:rq2}.
+
+\paragraph{Limits:}
+The published data have no function names, so function-level matching relies on line numbers; Li et al.\ ran each
+tool once; the Slither version is inferred from detector names and release notes, not from their raw output or
+image; and the bootstrap treats files as independent.

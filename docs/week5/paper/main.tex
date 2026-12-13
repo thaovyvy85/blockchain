@@ -449,6 +449,8 @@ Runs 2 and 3 give exactly the same Reentrancy set as run~1 for Slither, SmartChe
 \emph{False negatives.} All false negatives of Slither are crashes (none for 0.9.3, two for 0.11.6). Mythril 0.24.8 misses 6 units against 2 for 0.23.15: the same timeout on \texttt{spank\_chain\_payment.sol} plus five \texttt{Collect} functions in near-identical wallet contracts that it no longer flags, which explains its whole recall loss. Aderyn misses 13 (6 files fail to analyse). SmartCheck misses all 31 under the mapping of~\cite{li2024sast}, although its \texttt{SOLIDITY\_CALL\_WITHOUT\_DATA} rule fires in 28 of the 31 labelled functions (both mappings above).
 \emph{False positives.} 38 of the 80 false positives of Slither 0.9.3 come only from \texttt{reentrancy-unlimited-gas}, which flags 2{,}300-gas \texttt{send}/\texttt{transfer} calls; without it precision is 0.42 and $F_1$ 0.60. Of 20 sampled false positives per version, 19 (0.9.3) and 20 (0.11.6) are true false alarms; one is a missing label (\texttt{keepMyEther.withdraw}). A second reviewer agreed on 9 of 10 items (90\%, Cohen's $\kappa=0.76$).
 
+\input{results_x1_x4}  % X4 Slither (RQ-B) and X1 (RQ-C); Vy may move
+
 \subsection{On-chain Cost and Latency (T5)}\label{sec:res-chain}
 \textbf{Latency (T5-02).} We sent 30 \texttt{register} transactions to \texttt{ResultRegistry} on Sepolia (contract \texttt{0xbf79\dots ADDD}), 15 in a morning window (09--11\,h) and 15 in an evening window (20--22\,h), each timed from send to the first receipt (Table~\ref{tab:latency}). The slowest transaction needed 31.1\,s.
 
