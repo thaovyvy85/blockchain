@@ -1,0 +1,84 @@
+% Week 6, rows "X3", "X4-Mythril" and "Threats" (Tram Anh). Paste into main.tex on Overleaf.
+% Number sources: R-X3-1, R-X3-2 (X3), R-X4-2 (X4 Mythril), R-S4-1 (SmartCheck on 0.8) in RESULTS_MANIFEST.csv.
+% \ph{...} = NOT MEASURED YET: fill from e0/x4_mythril_summary.csv when the run is finished. Never estimate.
+
+% ---------------------------------------------------------------- Results: RQ-A
+\subsection{RQ-A: Which Functions Flip, and Why (X3)}\label{sec:x3}
+For each of the 31 labelled Reentrancy functions we compare the older and the newer version of the same tool
+(run~1, function level; a failed task counts as not detected). Table~\ref{tab:x3} gives the flips.
+
+\begin{table}[tbp]
+\centering
+\caption{Function-level flips on 31 Reentrancy units, run 1. Exact McNemar test, Holm-adjusted over the two tools;
+$\Delta$Recall with paired cluster bootstrap 95\% CI.}\label{tab:x3}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrlll@{}}
+\toprule
+Tool & Both detect & Neither & Lost & Gained & $p$ & Holm $p$ & $\Delta$Recall [95\% CI] \\
+\midrule
+Slither 0.9.3 \(\rightarrow\) 0.11.6   & 29 & 0 & 2 & 0 & 0.50 & 0.50 & $-0.065$ [$-$0.162, 0.000] \\
+Mythril 0.23.15 \(\rightarrow\) 0.24.8 & 24 & 1 & 5 & 1 & 0.22 & 0.44 & $-0.129$ [$-$0.281, 0.000] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Neither test is significant and both intervals reach 0, so we do not conclude that a newer version is worse. Run~2
+gives the same counts; in run~3 Mythril loses one more function because its task crashed on that machine. The
+individual flips, however, are stable over the three runs and have identifiable causes, and none of them is a change
+in a Reentrancy detector.
+
+\textbf{Slither, two lost: a crash.} On \texttt{reentrancy\_bonus.sol} and \texttt{reentrancy\_cross\_function.sol}
+version 0.11.6 stops with an \texttt{AssertionError} at \texttt{(bool success, ) = a.call.value(x)("")}, a form that
+solc 0.4.26 accepts with a warning. Minimal reproductions place the regression in release 0.10.2.
+
+\textbf{Mythril, five lost: the solver.} The five functions are \texttt{Collect} in five copies of one wallet
+template. We reproduced the loss on one copy (\texttt{U\_BANK}): Mythril 0.24.8 finds the function again with
+z3-solver 4.12.1, and 0.23.15 loses it with 4.12.5, the version shipped in the 0.24.8 image. The other four copies
+have the same code apart from the contract name, so we attribute them to the same cause without separate runs.
+
+\textbf{Mythril, one gained: a modelling change.} Version 0.24.8 gives a new contract a symbolic initial balance
+instead of 0, which makes the external call in \texttt{reentrancy\_bonus.sol} able to transfer Ether.
+
+% ---------------------------------------------------------------- Results: RQ-B, Mythril
+\subsection{RQ-B, Mythril: Old and New Syntax under One Limit (X4)}\label{sec:x4-mythril}
+We ran Mythril 0.23.15 and 0.24.8 on the same 31 functions in 0.4 syntax and in their 0.8 twins, once. SmartBugs gives
+0.23.15 80\% of the task limit and 0.24.8 90\%; here both received 80\% (\SI{2880}{\second} of \SI{3600}{\second}), so
+these numbers are not mixed with Table~\ref{tab:rq2}. Table~\ref{tab:x4m} separates whether the task ran from whether the
+function was detected. \ph{If partial: N of 31 units had all four tasks finished; counts cover these units only.}
+
+\begin{table}[tbp]
+\centering
+\caption{Mythril on the twin set, one run, internal limit \SI{2880}{\second} for both versions. At limit: finished
+tasks that lasted at least \SI{2880}{\second}, whose result may be cut short.}\label{tab:x4m}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Mythril & Syntax & Ran & Detected / ran & Detected / all & At limit \\
+\midrule
+0.23.15 & 0.4 & \ph{} & \ph{} & \ph{} & \ph{} \\
+0.23.15 & 0.8 & \ph{} & \ph{} & \ph{} & \ph{} \\
+0.24.8  & 0.4 & \ph{} & \ph{} & \ph{} & \ph{} \\
+0.24.8  & 0.8 & \ph{} & \ph{} & \ph{} & \ph{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\ph{Findings: 0.4 vs 0.8 per version (only\_0.4, only\_0.8, exact McNemar p); 0.23.15 vs 0.24.8 per syntax; whether
+the five Collect functions are also lost in 0.8 syntax.}
+
+% ---------------------------------------------------------------- Threats (replaces the Internal/External/Construct/Conclusion part)
+\section{Threats to Validity}\label{sec:threats}
+\textbf{Internal.} The 2026 detector mapping and the false-positive review began from an AI-assisted draft
+(DEVIATIONS 15); agreement is $\kappa=0.84$ and $0.76$. RQ2 uses run~1, and X4 is a single run. A version is tested as
+packaged in its image, so a flip can come from a dependency: the five functions lost by Mythril follow the z3-solver
+version, not Mythril's own code. The registered runs give the two Mythril versions different internal limits (80\% and
+90\%); only X4 uses the same limit, and the two settings never share a table.
+\textbf{External.} One dataset: 142 of 143 files use Solidity 0.4.x, so the results do not describe current contracts.
+The newest Mythril release dates from March 2024, so ``2026'' means the newest version available in 2026, not new
+development. SmartCheck~2.0 could not parse any of the five 0.8 pilot twins and is excluded from X4; we report this as
+a compatibility result.
+\textbf{Construct.} Function-level matching depends on the annotation, and $\Delta F_1$ of Mythril changes sign with the
+matching rule (T2-01). The twins are our own rewrites: each was reviewed by a second member and all 31 compile and keep
+the labelled lines, but syntax and the return type of \texttt{call} change together, so X4 cannot separate them. In
+\texttt{etherbank.sol} the rewrite had to make one function \texttt{payable}, which changes its run-time behaviour.
+\textbf{Conclusion.} There are only 31 labelled Reentrancy functions, many of them near-copies of a few wallet templates,
+so they are not independent; intervals are wide, and ``no clear change'' is not ``no change''.
+% Keep the existing "Chain." sentence of main.tex here if the on-chain section stays (S2, N5: Y decides).
