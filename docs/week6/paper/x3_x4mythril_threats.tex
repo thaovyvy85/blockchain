@@ -1,6 +1,6 @@
 % Week 6, rows "X3", "X4-Mythril" and "Threats" (Tram Anh). Paste into main.tex on Overleaf.
 % Number sources: R-X3-1, R-X3-2 (X3), R-X4-2 (X4 Mythril), R-S4-1 (SmartCheck on 0.8) in RESULTS_MANIFEST.csv.
-% \ph{...} = NOT MEASURED YET: fill from e0/x4_mythril_summary.csv when the run is finished. Never estimate.
+% X4 Mythril numbers: e0/x4_mythril_summary.csv, all 124 tasks finished on 14/12/2026.
 
 % ---------------------------------------------------------------- Results: RQ-A
 \subsection{RQ-A: Which Functions Flip, and Why (X3)}\label{sec:x3}
@@ -43,7 +43,7 @@ instead of 0, which makes the external call in \texttt{reentrancy\_bonus.sol} ab
 We ran Mythril 0.23.15 and 0.24.8 on the same 31 functions in 0.4 syntax and in their 0.8 twins, once. SmartBugs gives
 0.23.15 80\% of the task limit and 0.24.8 90\%; here both received 80\% (\SI{2880}{\second} of \SI{3600}{\second}), so
 these numbers are not mixed with Table~\ref{tab:rq2}. Table~\ref{tab:x4m} separates whether the task ran from whether the
-function was detected. \ph{If partial: N of 31 units had all four tasks finished; counts cover these units only.}
+function was detected. All 124 tasks were run.
 
 \begin{table}[tbp]
 \centering
@@ -53,16 +53,34 @@ tasks that lasted at least \SI{2880}{\second}, whose result may be cut short.}\l
 \toprule
 Mythril & Syntax & Ran & Detected / ran & Detected / all & At limit \\
 \midrule
-0.23.15 & 0.4 & \ph{} & \ph{} & \ph{} & \ph{} \\
-0.23.15 & 0.8 & \ph{} & \ph{} & \ph{} & \ph{} \\
-0.24.8  & 0.4 & \ph{} & \ph{} & \ph{} & \ph{} \\
-0.24.8  & 0.8 & \ph{} & \ph{} & \ph{} & \ph{} \\
+0.23.15 & 0.4 & 30 & 29/30 & 29/31 & 2 \\
+0.23.15 & 0.8 & 30 & 29/30 & 29/31 & 9 \\
+0.24.8  & 0.4 & 30 & 25/30 & 25/31 & 2 \\
+0.24.8  & 0.8 & 27 & 22/27 & 22/31 & 11 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\ph{Findings: 0.4 vs 0.8 per version (only\_0.4, only\_0.8, exact McNemar p); 0.23.15 vs 0.24.8 per syntax; whether
-the five Collect functions are also lost in 0.8 syntax.}
+\textbf{In this run, syntax changed what Mythril finishes, not what it detects.} Whenever a version finished both forms of
+a function, it gave the same answer on both: no function was found in only one syntax. Version 0.23.15 detects the same
+29 functions in 0.4 and 0.8. Version 0.24.8 detects three fewer in 0.8 (exact McNemar $p=0.25$), and all three are
+tasks that hit the \SI{3600}{\second} limit, not missed findings. The twins are slower to analyse: the median 0.8/0.4
+time ratio is 2.8 for 0.23.15 and 2.5 for 0.24.8. \texttt{spank\_chain\_payment.sol} timed out in all four tasks.
+
+\textbf{The loss between versions remains under one limit.} In 0.4 syntax 0.24.8 loses the same five \texttt{Collect}
+functions and gains the same one as in Section~\ref{sec:x3}, so the unequal limits of the registered runs did not cause
+these flips. The five are also not reported in 0.8 syntax; there, however, 0.24.8 reached its internal limit on all
+five, so we can only say that they were not found within \SI{2880}{\second}. In 0.8 syntax the older version detects
+eight functions that the newer one does not (these five and the three timeouts) and the newer one detects one that the
+older does not ($p=0.039$ unadjusted; $p=0.16$ after Holm over the four X4-Mythril comparisons), so we do not claim a
+significant difference.
+
+\textbf{A wrapper error that looks like a tool failure.} For 19 of the 31 twins SmartBugs stored no result for Mythril
+0.23.15, although Mythril had finished and written a complete report. The report contains findings in compiler-generated
+Yul code (\texttt{\#utility.yul}), which the SmartBugs parser for 0.24.8 handles and the one for 0.23.15 rejects. We read
+these 19 reports with the 0.24.8 rule; the same rule reproduces the SmartBugs findings on every task that had a stored
+result. Without this step 0.23.15 would appear to detect 10 of 31 twins instead of 29. The registered runs are
+not affected.
 
 % ---------------------------------------------------------------- Threats (replaces the Internal/External/Construct/Conclusion part)
 \section{Threats to Validity}\label{sec:threats}

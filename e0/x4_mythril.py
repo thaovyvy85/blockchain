@@ -16,6 +16,13 @@ hit_limit            the task succeeded but lasted >= 2,880 s: Mythril may have 
 Pattern per unit and version: detected_both, missed_both, only_0.4, only_0.8 (both sides ran);
 failed_0.4, failed_0.8, failed_both (a task did not succeed); incomplete (a task has not been run).
 
+Repaired tasks: solc 0.8 code contains generated Yul, and Mythril gives such findings the file name "#utility.yul".
+SmartBugs' parser for mythril-0.24.8 drops that file name and line; its parser for mythril-0.23.15 does not, so
+SmartBugs rejects the whole result and writes no result.json although Mythril finished. For these tasks (and only
+when result.log ends with Mythril's complete JSON report) the report is read here with the rule of the 0.24.8 parser.
+The raw folder is not changed; sol04_reparsed / sol08_reparsed = yes marks these tasks. On every task that has a
+result.json, the same reading must give the same findings, otherwise the script stops.
+
 The run may stop before all units are done. Every summary count uses only COMPLETE units (all 4 tasks have a
 log); the number of complete units is in the "units" column and is printed.
 
@@ -27,7 +34,10 @@ Run     python3 e0/x4_mythril.py [--raw results/raw/x4-mythril]
 """
 import argparse
 import csv
+import json
+import shutil
 import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 from statistics import median
@@ -57,6 +67,44 @@ def pattern(s4, d4, s8, d8):
     return "failed_both" if not r4 and not r8 else "failed_0.4" if not r4 else "failed_0.8"
 
 
+def read_report(task_dir):
+    """Findings from the JSON report at the end of result.log, or None if there is no complete report."""
+    path = task_dir / "result.log"
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines() if path.exists() else []
+    try:
+        report = json.loads(lines[-1])
+    except (IndexError, json.JSONDecodeError):
+        return None
+    if report.get("error") or not report.get("success") or any("Traceback" in x or "aborting analysis" in x for x in lines):
+        return None
+    out = []
+    for i in report["issues"]:
+        yul = (i.get("filename") or "").endswith("#utility.yul")
+        out.append({"name": i["title"] + (f" (SWC {i['swc-id']})" if "swc-id" in i else ""),
+                    "contract": i.get("contract"), "function": i.get("function"),
+                    "line": None if yul else i.get("lineno")})
+    return out
+
+
+def parse_task(task_dir, names, locator):
+    """parse_results.parse_task, plus the repair of the module docstring -> (status row, findings, repaired)."""
+    found = read_report(task_dir)
+    if (task_dir / "result.json").exists():
+        if found is not None:
+            rep = json.loads((task_dir / "result.json").read_text(encoding="utf-8"))
+            old = [{k: f.get(k) for k in ("name", "contract", "function", "line")} for f in rep["findings"]]
+            if old != found:
+                sys.exit(f"repair rule and SmartBugs disagree on {task_dir}")
+        return *P.parse_task(task_dir, names, locator), False
+    if found is None:
+        return *P.parse_task(task_dir, names, locator), False
+    with tempfile.TemporaryDirectory() as tmp:
+        for name in ("smartbugs.json", "result.log"):
+            shutil.copy(task_dir / name, tmp)
+        (Path(tmp) / "result.json").write_text(json.dumps({"findings": found, "errors": [], "fails": []}))
+        return *P.parse_task(tmp, names, locator), True
+
+
 def load_tasks(raw, dets):
     """(version, side, file) -> (status row, Reentrancy findings)."""
     names = P.load_tool_names()
@@ -64,10 +112,11 @@ def load_tasks(raw, dets):
     tasks = {}
     for tool_id, ver in TOOL_IDS.items():
         for log in sorted((raw / tool_id).rglob("smartbugs.json")):
-            s, findings = P.parse_task(log.parent, names, locator)
+            s, findings, repaired = parse_task(log.parent, names, locator)
             if not s:
                 print(f"WARNING: unreadable task {log}", file=sys.stderr)
                 continue
+            s["reparsed"] = "yes" if repaired else "no"
             side, _, rel = s["file"].partition("/")
             if side not in SIDES or s["run"] != "1":
                 sys.exit(f"unexpected side or run in {log}")
@@ -96,6 +145,7 @@ def build_rows(units, tasks):
                     f"{side}_time_s": s["time_s"] if s else "",
                     f"{side}_hit_limit": ("yes" if float(s["time_s"]) >= LIMIT_S else "no") if ran else "",
                     f"{side}_fails": s["fails"] if s else "",
+                    f"{side}_reparsed": s["reparsed"] if s else "",
                     f"{side}_findings": "; ".join(sorted({f"{f['line']}:{f['detector']}" for f in hits})) if ran else "",
                 })
             row["pattern"] = pattern(st["sol04"], dt["sol04"], st["sol08"], dt["sol08"])
@@ -122,6 +172,7 @@ def summarise(rows, t1):
             st = Counter(r[f"{side}_status"] for r in rs)
             add(ver, side, "; ".join([f"{k}={v}" for k, v in sorted(st.items())]
                                      + [f"hit_limit={sum(r[f'{side}_hit_limit'] == 'yes' for r in ran)}",
+                                        f"reparsed={sum(r[f'{side}_reparsed'] == 'yes' for r in rs)}",
                                         f"median_time_s={median(times):.1f}" if times else "median_time_s=n/a"]),
                 ran=len(ran), of_ran=f"{det}/{len(ran)}", overall=f"{det}/{n}")
         add(ver, "patterns", "; ".join(f"{k}={v}" for k, v in sorted(Counter(r["pattern"] for r in rs).items())))
