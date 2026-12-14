@@ -1,0 +1,13 @@
+version,item,units,ran,detected_of_ran,detected_overall,value,p_value
+0.23.15,sol04,31,30,29/30,29/31,success=30; timeout=1; hit_limit=2; reparsed=0; median_time_s=558.1,
+0.23.15,sol08,31,30,29/30,29/31,success=30; timeout=1; hit_limit=9; reparsed=19; median_time_s=1687.9,
+0.23.15,patterns,31,,,,detected_both=29; failed_both=1; missed_both=1,
+0.23.15,mcnemar_0.4_vs_0.8,31,,,,only_0.4=0; only_0.8=0,1.0000
+0.23.15,sol04_differs_from_T1_run2,31,,,,0,
+0.24.8,sol04,31,30,25/30,25/31,success=30; timeout=1; hit_limit=2; reparsed=0; median_time_s=586.8,
+0.24.8,sol08,31,27,22/27,22/31,success=27; timeout=4; hit_limit=11; reparsed=0; median_time_s=2186.5,
+0.24.8,patterns,31,,,,detected_both=22; failed_0.8=3; failed_both=1; missed_both=5,
+0.24.8,mcnemar_0.4_vs_0.8,31,,,,only_0.4=3; only_0.8=0,0.2500
+0.24.8,sol04_differs_from_T1_run2,31,,,,0,
+0.23.15 vs 0.24.8,mcnemar_sol04,31,,,,only_0.23.15=5; only_0.24.8=1,0.2188
+0.23.15 vs 0.24.8,mcnemar_sol08,31,,,,only_0.23.15=8; only_0.24.8=1,0.0391
