@@ -41,9 +41,10 @@
 
 \lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,frame=single,breaklines=true}
 
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}\setlength{\intextsep}{6pt plus 2pt minus 2pt}\setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{0pt}
 \begin{document}
 
-\title{Do Newer SAST Tools Find More? Replicating Smart Contract Analysis with Hash-Anchored Results on Sepolia}
+\title{Do Newer SAST Tools Find More? Replicating Smart Contract Analysis}
 \titlerunning{Replicating SAST Tools for Smart Contracts}
 
 \author{Ngoc Thao Vy Tran\orcidID{0009-0006-5593-0776} \and
@@ -57,9 +58,9 @@ Vietnam National University Ho Chi Minh City, Vietnam\\
 \maketitle
  
 \begin{abstract}
-Static application security testing (SAST) supports the review of smart contracts before deployment, but published benchmarks capture particular tool versions. Comparing releases requires a fixed benchmark, and auditing the resulting files requires a way to check their integrity. We partially replicate the evaluation of Li et al.~\cite{li2024sast} on 143 Solidity files from SmartBugs-Curated, comparing pinned 2024 and newer releases of Slither and Mythril, with SmartCheck as a control and Aderyn added. We measure detector coverage across 45 vulnerability types, function-level reentrancy recall, precision and F1, execution success and runtime over three runs on three machines, with Wilson and paired-bootstrap intervals, and we compare three Vyper registry designs on Anvil and Sepolia. Slither's coverage is unchanged and Mythril gains two types; reentrancy recall on 31 labelled units falls by 0.065 (Slither, 95\% CI [$-$0.16, 0.00]) and 0.13 (Mythril, [$-$0.28, 0.00]). One Merkle root for 2,574 logs saves over 99\% of the gas of one registration per log; on Sepolia a registration took a median of 11.2\,s ($n=30$), and the result hashes were registered after the configuration hash.\footnote{Code, data and release: \url{\repourl}, tag \texttt{\repotag}.}
+Static application security testing (SAST) supports the review of smart contracts before deployment, but published benchmarks capture particular tool versions. Comparing releases requires a fixed benchmark, and auditing the resulting files requires a way to check their integrity. We partially replicate the evaluation of Li et al.~\cite{li2024sast} on 143 Solidity files from SmartBugs-Curated, comparing pinned 2024 and newer releases of Slither and Mythril (only Slither spans 2024 to 2026), with SmartCheck as a control and Aderyn added. We measure detector coverage across 45 vulnerability types, function-level reentrancy recall, precision and F1, execution success and runtime over three runs on three machines, with Wilson and paired-bootstrap intervals. Slither's coverage is unchanged and Mythril gains two types. As 142 of 143 files use Solidity 0.4.x, the findings concern 0.4.x code: reentrancy recall on 31 labelled units changes by $-$0.065 (Slither, 95\% CI [$-$0.16, 0.00]) and $-$0.13 (Mythril, [$-$0.28, 0.00]), so no change is clear, and Slither's loss comes from two crashes on old syntax. The hashes of the results and of the 2,574 task logs are anchored on Sepolia as part of the replication package.\footnote{Code, data and release: \url{\repourl}, tag \texttt{\repotag}.}
 
-\keywords{Smart contracts \and Static analysis \and Reproducibility \and Merkle trees \and Vyper}
+\keywords{Smart contracts \and Static analysis \and Reproducibility \and Replication package \and Vyper}
 \end{abstract}
 
 % =====================================================================
@@ -69,37 +70,35 @@ and what is missing (the gap, with citations); (3) what you do; (4) research que
 (5) contributions as a list of 2--4 items, each \emph{measurable}. ``We build a system that
 integrates A and B'' is not a contribution; ``we show that X reduces Y by Z under condition W'' is.}
 
-Smart contracts can hold and transfer assets, and patching deployed code can be difficult. Static analysis helps developers identify vulnerabilities before deployment. SmartBugs provides a common execution framework for Ethereum analysis tools~\cite{angelo2023smartbugs}, making it possible to compare their behaviour on the same benchmark.
+Smart contracts can hold and transfer assets, and patching deployed code can be difficult. Static analysis helps developers identify vulnerabilities before deployment. SmartBugs provides a common execution framework for Ethereum analysis tools~\cite{angelo2023smartbugs}.
 
-Prior studies compared tools on large contract sets~\cite{durieux2020}, with bug injection~\cite{ghaleb2020} and with a taxonomy of 45 vulnerability types~\cite{li2024sast}. They benchmark particular releases; comparing releases needs a consistent detector mapping and uncertainty estimates, especially when few examples are labelled. Reproducing an analysis also needs the configuration of the run and a way to check that a result file was not changed afterwards.
+Prior studies compared tools on large contract sets~\cite{durieux2020}, with bug injection~\cite{ghaleb2020} and with a taxonomy of 45 vulnerability types~\cite{li2024sast}. They benchmark particular releases; comparing releases needs a consistent detector mapping and uncertainty estimates, especially when few examples are labelled.
 
-We partially replicate the evaluation of Li et al.\ using the pinned SmartBugs-Curated dataset~\cite{curated}. We compare baseline and newer releases, score reentrancy at the function level, and use Vyper contracts to evaluate ways of anchoring configuration and result hashes. The team fixed the experimental protocol and froze the configuration hash before the main evaluation. The on-chain evaluation includes a check of whether the configuration commitment on Sepolia precedes the first result commitment.
+We partially replicate the evaluation of Li et al.\ using the pinned SmartBugs-Curated dataset~\cite{curated}. We compare baseline and newer releases, score reentrancy at the function level, and publish the result files with their hashes registered on Sepolia as a replication aid. The team fixed the experimental protocol and froze the configuration (Git tag) before the main evaluation. Because 142 of the 143 files use Solidity 0.4.x and only 31 units are labelled for reentrancy, our conclusions apply to 0.4.x code and not to newer releases in general; only Slither spans 2024 to 2026.
 
-The study addresses four research questions.
+The study addresses three research questions on Solidity 0.4.x code.
 \begin{description}
   \item[RQ1] How does detector coverage across the 45 types change between baseline and newer releases of Slither and Mythril, and does it meet the prespecified non-inferiority margin?
-  \item[RQ2] How do function-level reentrancy recall, precision and F1 change between the pinned releases?
+  \item[RQ2] How do function-level reentrancy recall, precision and F1 change between the pinned releases, and is a change due to a release failing on old syntax rather than to detection?
   \item[RQ3] How do execution success and runtime compare on mostly Solidity 0.4.x contracts?
-  \item[RQ4] What are the gas and verification trade-offs of events, a storage record per log, and a single Merkle root?
 \end{description}
 
-We make four contributions.
+We make three contributions.
 \begin{itemize}
   \item A version comparison across six tool configurations on 143 Solidity files. The protocol specifies three runs on separate machines. Three runs on three machines were completed; coverage is unchanged for Slither (0.9.3 vs.\ 0.11.6) and rises by two types for Mythril.
   \item A function-level reentrancy evaluation on 31 labelled units, with Wilson intervals for proportions and paired-bootstrap intervals for between-version changes. Slither recall changes by $-0.065$ (95\% CI [$-$0.16, 0.00]) and Mythril recall by $-0.13$ ([$-$0.28, 0.00]).
-  \item A comparison of three Vyper registry designs covering gas costs and log verification. On Anvil, one Merkle root for 2,574 logs saves more than 99\% of the gas of one registration per log, and ten sampled proofs verified; the root was registered on Sepolia.
-  \item A reproducible implementation with pinned tool environments, experimental configurations, registry contracts, and a one-command pipeline~\cite{repo}.
+  \item A replication package with pinned tool environments, a frozen configuration, a one-command pipeline and hash-anchored result files (Sect.~\ref{sec:package})~\cite{repo}.
 \end{itemize}
 
 
 
 % =====================================================================
 \section{Related Work}\label{sec:related}
-\textbf{Benchmark studies of analysis tools.} Durieux et al.~\cite{durieux2020} ran nine tools on SmartBugs-Curated and on 47,587 Ethereum contracts, and Ghaleb and Pattabiraman~\cite{ghaleb2020} measured misses with injected bugs; both report many false negatives and false alarms. Li et al.~\cite{li2024sast} evaluate 8 SAST tools on 788 relabelled files and a taxonomy of 45 weakness types; we replicate their Slither, Mythril and SmartCheck results on SmartBugs-Curated~\cite{curated}. Wei et al.~\cite{wei2024survey} survey smart-contract quality assurance, classify 40 vulnerabilities and compare 14 detection tools on their own labelled benchmark.
-\textbf{Real-world code and practitioners.} DAppSCAN~\cite{zheng2024dappscan} derives SWC-labelled datasets from 1,199 audit reports of real DApp projects and finds that current detectors perform poorly on them, while Chaliasos et al.~\cite{chaliasos2024} report that five tools could have prevented only 8\% of 127 high-impact attacks, all of them reentrancy. These works motivate our reentrancy focus but use other datasets, so we do not compare numbers with them.
-\textbf{Change over time.} di Angelo et al.~\cite{angelo2024evolution} run 12 tools on 248,328 distinct bytecodes deployed over six years and observe fewer reports for newer contracts and tools degrading to varying degrees. They vary the age of the analysed code with fixed tool versions; we keep the code fixed and vary the tool version.
-\textbf{Frameworks and tools.} SmartBugs~\cite{angelo2023smartbugs,smartbugs} runs tools in pinned Docker images. Slither~\cite{slither2019} and SmartCheck~\cite{smartcheck2018} are static analysers, Mythril~\cite{mythril} uses symbolic execution, and Aderyn~\cite{aderyn} is a Rust-based analyser.
-\textbf{Difference.} We do not propose a detector: we repeat the 2024 measurement with newer releases on the same files, register the hypotheses before the runs, and anchor the hashes of the configuration and the result files in a Vyper registry on Sepolia.
+\textbf{Benchmark studies.} Durieux et al.~\cite{durieux2020} ran nine tools on SmartBugs-Curated and on 47,587 contracts, and Ghaleb and Pattabiraman~\cite{ghaleb2020} used injected bugs; both report many misses and false alarms. Li et al.~\cite{li2024sast} evaluate 8 SAST tools on 788 relabelled files and 45 weakness types; we replicate their Slither, Mythril and SmartCheck results on SmartBugs-Curated~\cite{curated}.
+\textbf{Real-world code.} DAppSCAN~\cite{zheng2024dappscan} builds SWC-labelled data from 1,199 audit reports and finds that detectors perform poorly on it; Chaliasos et al.~\cite{chaliasos2024} report that five tools could have prevented only 8\% of 127 high-impact attacks. They use other data, so we do not compare numbers.
+\textbf{Change over time.} di Angelo et al.~\cite{angelo2024evolution} run 12 tools on 248,328 bytecodes deployed over six years, varying the age of the code with fixed tool versions; we fix the code and vary the tool version.
+\textbf{Frameworks and tools.} SmartBugs~\cite{angelo2023smartbugs} runs analysis tools in pinned Docker images; the tools we use are listed in Sect.~\ref{sec:metrics}.
+\textbf{Difference.} We do not propose a detector: we repeat the 2024 measurement with newer releases on the same files, write the hypotheses before the runs (Git tag \texttt{m2-config-freeze}), and publish the result files with their hashes registered on Sepolia as a replication aid (Sect.~\ref{sec:package}).
 
 \section{Method}\label{sec:method}
 \guide{2--3 pages. Start with the workflow figure (from your Week 4 report, updated): numbered
@@ -113,7 +112,7 @@ Long specifications stay in the repository; refer to them.}
 
 \begin{figure}[tbp]
 \centering
-\begin{tikzpicture}[
+\resizebox{0.72\linewidth}{!}{\begin{tikzpicture}[
   box/.style={draw,rounded corners=2pt,text width=1.8cm,minimum height=1.35cm,align=center,
               inner sep=2pt,font=\scriptsize},
   imp/.style={box,fill=yellow!30},
@@ -136,15 +135,13 @@ Long specifications stay in the repository; refer to them.}
 \draw[arr] (s6) -- (s7);
 \draw[arr] (s7) -- (s8);
 \draw[arr] (s8) -- (s9);
-\draw[arr] (s9) -- (s10);
+\draw[arr] (s9) -- (s10); 
 \draw[dashed,thick,red!70!black] (1.27,-3.35) rectangle (3.53,-1.35);
 \node[font=\scriptsize,text=red!70!black] at (2.4,-3.15) {on-chain};
 \node[font=\scriptsize,align=left,anchor=west] (cfg) at (4.0,-3.4) {configuration hash, Merkle root of task logs};
 \draw[arr] (cfg.west) -- (3.53,-3.2);
-\end{tikzpicture}
-\caption{Workflow of the proposed method. Shaded steps carry the improvements I1--I4; the dashed
-line separates the on-chain step from the off-chain steps. Step~6 also reads the ground truth of Step~1 and the
-task status of Step~4.}\label{fig:workflow}
+\end{tikzpicture}}
+\caption{Workflow of the method. Shaded steps carry the improvements I1--I4; the dashed line separates the on-chain step from the off-chain steps.}\label{fig:workflow}
 \end{figure}
 
 The pipeline has ten steps (\cref{fig:workflow}) that exchange only CSV and JSON files. Step~1 records the MD5 and
@@ -162,54 +159,11 @@ and the newest version shipped with SmartBugs 2.2.0 (``2026'') on identical file
 difference comes from the tool and not from the set-up. SmartCheck has no newer release and serves as a control.
 \textbf{I2, optional.} Aderyn, which has no 2024 counterpart, is added. \textbf{I3, reproducible pipeline.} Versions,
 limits, seeds and the test plan are fixed before the runs and scripted, and each metric carries an interval.
-\textbf{I4, registry.} The configuration and the result files are anchored on-chain (\cref{sec:contract}).
+\textbf{I4, registry.} The hash of the configuration and of the result files are registered on Sepolia (\cref{sec:package}).
 
 \subsection{Off-chain Rules}\label{sec:rules}
 The project uses no learned model. \textbf{Unit of comparison.} Reentrancy is scored on units $(\mathit{file},\mathit{contract},\mathit{function})$: each labelled line goes to the innermost function containing it, units form sets, and a finding outside any function is a false positive. \textbf{Task status.} Each task is a success, timeout, out-of-memory, compile failure or other error; findings of an unsuccessful task are dropped, so its labelled units become false negatives. A Mythril task that stops at its own limit with partial results counts as a success and is flagged. \textbf{Detector mapping.} The 2024 mapping is the published one; for new and renamed detectors two members each prepared a mapping and disagreements were resolved before coverage was computed. The two mappings agree on 103 of 112 decisions (Cohen's $\kappa=0.84$); the first began from an AI-assisted draft (see Use of AI Tools).
 % ---------- END Tram Anh (Sect. 3.1-3.3) ----------
-
-\subsection{Smart Contract Design}
-\label{sec:contract}
-
-The on-chain part anchors the SHA-256 hashes of the result files in a Vyper 0.4.3 contract.
-Three contracts were written and tested. \texttt{ResultRegistry} stores one record per file hash.
-\texttt{ResultRegistryLite} stores the same record but keeps label and URI only in the event log.
-\texttt{MerkleRegistry} anchors one Merkle root for all task logs of a run. All three are
-append-only: a hash or root is written once and never updated or deleted. Only the account that
-deployed the contract (the \emph{owner}) can write; any account can read.
-
-\subsubsection{ResultRegistry: state and interface}
-State: \texttt{owner} (set once in the constructor, no transfer function), \texttt{records} (\texttt{HashMap[bytes32, Record]} with \texttt{Record = \{submitter, timestamp, label, uri\}}) and \texttt{count}. The owner-only \texttt{register(hash, label, uri)} reverts on a repeated hash; \texttt{verify} and \texttt{get\_record} are free views. Every successful \texttt{register} emits \texttt{ResultRegistered(file\_hash, submitter, label, timestamp)} with \texttt{file\_hash} and \texttt{submitter} indexed, which an auditor reads with a log filter. The first registration in a fresh contract costs more (183,351 gas against 166,251 for the second call of the 10-character pilot) because the \texttt{count} slot changes from zero to non-zero.
-
-\subsubsection{Variants and the registration design}
-
-Table~\ref{tab:variants} compares the two single-hash designs with the Merkle design (single-hash rows: pilot means over 10 calls per size on Anvil).
-
-\begin{table}[tbp]
-\caption{Gas on Anvil. Single-hash rows: pilot mean over 10 calls per label/URI size, and the 30-call
-sample extrapolated to 2,574 files. Merkle row: one \texttt{register\_root} for 2,574 logs.}
-\label{tab:variants}
-\begin{tabular}{p{3.4cm}rrrr}
-\hline
-Design & Small & Typical & Max & Deployment\\
-\hline
-ResultRegistry (label, uri stored) & 167,957 & 234,320 & 257,601 & 341,817\\
-ResultRegistryLite (label, uri in event) & 79,919 & 80,591 & 81,716 & 267,652\\
-Saving of Lite & 52.4\% & 65.6\% & 68.3\% & --\\
-ResultRegistry, 2,574 files (extrapolated) & \multicolumn{3}{c}{597,861,950} & --\\
-ResultRegistryLite, 2,574 files (extrapolated) & \multicolumn{3}{c}{209,019,353} & --\\
-MerkleRegistry, one root for 2,574 logs & \multicolumn{3}{c}{117,847} & 3,336,886 (Sepolia)\\
-\hline
-\end{tabular}
-\end{table}
-
-\texttt{ResultRegistryLite} keeps \texttt{submitter} and \texttt{timestamp} in storage, so \texttt{verify} and \texttt{get\_record} still work, while label and URI remain readable from the transaction log. The pre-registered rule (H7) chooses Lite if it saves at least 50\% at the typical size and the label and URI can be read back from the log; the pilot satisfies the saving criterion (65.6\%). The final registrations nevertheless used \texttt{ResultRegistry}, which was already deployed on Sepolia for T5-02 and for the M2 hash, so the rule was not followed (a deviation); \texttt{ResultRegistryLite} was measured only on Anvil.
-
-\subsubsection{MerkleRegistry: one root for many logs}
-For $n$ task logs with hashes $h_i$ the pipeline computes leaves $H(\texttt{0x00}\,\|\,h_i)$ and inner nodes $H(\texttt{0x01}\,\|\,a\,\|\,b)$ (an odd node is promoted unchanged). The value written on-chain is the commitment $c=H(\texttt{0x02}\,\|\,n\,\|\,\text{root})$, which binds the leaf count; the domain prefixes stop an inner node from being presented as a leaf. \texttt{register\_root} is owner-only and rejects a repeated commitment; \texttt{verify\_proof} recomputes the path from one log hash, its index, $n$ and the $\lceil\log_2 n\rceil$ siblings. For the 2,574 logs of the run the root costs 117,847 gas on Anvil against about 598 million for one \texttt{ResultRegistry} registration per log (extrapolated from 30 registrations), a saving above 99\%, which satisfies H8; on Sepolia it cost 464,612 gas (block 12268880), about four times the Anvil figure, as for the single-hash designs (T5-02), with no explanation yet. A reader needs the log and its proof (12 hashes) to check one file. Ten sampled logs were accepted by \texttt{verify\_proof} and a log with one flipped bit was rejected.
-
-\subsubsection{Configuration hash, trust model and tests}
-The M2 configuration (tool versions with image digests, run parameters, margins of H1b--H2c, hash of the test plan) is hashed as canonical JSON (SHA-256 \texttt{0x0a2bad0e\dots 4051}) and registered with the label \texttt{IS355-config-m2} before any result hash (H9); \texttt{config\_hash.py --check} fails if it changed after M2. The contract guarantees that a registered hash cannot be registered twice or overwritten and that the time is the block timestamp. It does not guarantee that the file is correct, that the owner is honest, or that the file is still available at its URI, and a leaked owner key lets an attacker register any hash. The functional and security tests run on Anvil with \texttt{ape test}: 42 tests pass and three are expected failures (an empty URI is accepted and \texttt{get\_record} of an unknown hash does not revert, DEVIATIONS 8--9).
 
 \section{Experimental Setup}\label{sec:setup}
 \guide{About 1 page. Everything a reviewer needs to judge fairness and reproduce the numbers.}
@@ -223,22 +177,9 @@ function. All 143 files are scanned, so a Reentrancy report elsewhere counts as 
 tuned, so no data split is needed.
 
 \subsection{Tools, Baselines and Metrics}\label{sec:metrics}
-\begin{table}[tbp]
-\caption{Tool versions. Image digests are in \texttt{tools/tool\_versions.csv}.}\label{tab:tools}
-\centering\small
-\begin{tabular}{@{}llll@{}}
-\toprule
-Tool & 2024 (baseline) & 2026 & Technique\\
-\midrule
-Slither~\cite{slither2019} & 0.9.3 & 0.11.6 & static analysis\\
-Mythril~\cite{mythril} & 0.23.15 & 0.24.8 & symbolic execution\\
-SmartCheck~\cite{smartcheck2018} & 2.0 & -- (control) & static analysis\\
-Aderyn~\cite{aderyn} & -- & 0.6.8 (optional) & static analysis\\
-\bottomrule
-\end{tabular}
-\end{table}
 
-\Cref{tab:tools} lists the six tool versions. Mythril 0.24.8 dates from March 2024, so its ``2026'' version is the newest
+
+The six tool versions (image digests in \texttt{tools/tool\_versions.csv}) are Slither~\cite{slither2019} 0.9.3 and 0.11.6, Mythril~\cite{mythril} 0.23.15 and 0.24.8, SmartCheck~\cite{smartcheck2018} 2.0 (control) and Aderyn~\cite{aderyn} 0.6.8 (optional). Mythril 0.24.8 dates from March 2024, so its ``2026'' version is the newest
 available one, not a recent one. Our 2024 results are first checked against~\cite{li2024sast} (H0). This check is a
 \emph{partial} reproduction. The coverage of 43, 17 and 14 of 45 types comes from Table~2 of~\cite{li2024sast}, built
 by its auditors from each tool's documented rules; we take these type sets as published and cannot re-derive them.
@@ -251,24 +192,17 @@ both years, so a gap between our 2024 numbers and~\cite{li2024sast} does not ent
 \textbf{RQ1.} Coverage is the number of types supported by at least one detector, divided by 45. \textbf{RQ2.} $\mathit{TP}=|R\cap G|$, $\mathit{FP}=|R\setminus G|$ and $\mathit{FN}=|G\setminus R|$ for reported units $R$ and ground truth $G$; Recall, Precision and $F_1$ follow. Scores use run~1; runs 2 and 3 check stability with the Jaccard index. \textbf{RQ3.} Success rate (run~1) and mean time of the successful tasks of runs 1--2. \textbf{RQ4.} Gas per call, latency from sending to receipt, and the share of cases with the expected outcome.
 
 \subsection{Runs and Statistics}\label{sec:stats}
-A task is one tool version on one file. SmartBugs 2.2.0~\cite{smartbugs} (commit \texttt{a2460036}) executes $6\times143=858$ tasks per run; three runs, one per machine, give 2,574. Each task is limited to \SI{3600}{\second} and 4\,GB; four tasks run in parallel, two for Mythril because of memory. SmartBugs gives Mythril an internal limit of 80\% of the task limit for 0.23.15 and 90\% for 0.24.8, a confound that we report and do not correct. Each run was executed on its own machine (\cref{sec:repro}), so differences between runs also contain machine differences.
+A task is one tool version on one file. SmartBugs 2.2.0~\cite{angelo2023smartbugs} (commit \texttt{a2460036}) executes $6\times143=858$ tasks per run; three runs, one per machine, give 2,574. Each task is limited to \SI{3600}{\second} and 4\,GB; four tasks run in parallel, two for Mythril because of memory. SmartBugs gives Mythril an internal limit of 80\% of the task limit for 0.23.15 and 90\% for 0.24.8, a confound that we report and do not correct. Each run was executed on its own machine (\cref{sec:repro}), so differences between runs also contain machine differences.
 
 Recall, precision and success rate carry a Wilson 95\% interval. $F_1$ and the differences $\Delta m=m(2026)-m(2024)$ carry a 95\% percentile interval from a paired cluster bootstrap over the 143 files ($B=10{,}000$, seed 355; both versions are scored on the same draw). A change is called clear only if its interval excludes 0; 31 paired units reveal a recall difference of about 0.16 if the versions disagree on 10\% of the units (0.22 at 20\%), so ``no clear change'' does not mean ``no change''. Run times are mean $\pm$ SD over tasks.
-
-\subsection{Blockchain Environment}\label{sec:chainenv}
-The contracts (\cref{sec:contract}) are compiled with Vyper 0.4.3. Functional tests, security tests and gas measurements use a local Anvil chain, with ten calls for each of three label/URI lengths (10/20, 30/100 and 64/128 characters). Latency is measured on Sepolia through the Alchemy RPC: 30 \texttt{register} transactions in two windows (09--11h and 20--22h, 15 each), one confirmation, polling every \SI{0.5}{\second}. The owner key stays on the owner's machine and is never stored in the repository.
 
 \subsection{Hypotheses}\label{sec:hypotheses}
 
 
-The hypotheses H0--H9 and their registered criteria (Table~\ref{tab:verdict}) were written before the runs; H2b and H2c are descriptive because 31 units cannot support a margin. The configuration was frozen on 27 November 2026 (tag \texttt{m2-config-freeze}) and its hash reached Sepolia on 1 December (block 12248648), after the runs started but before any result hash, so the order of freeze and runs rests on the Git history and the on-chain timestamp supports only H9. H5 was planned as two runs from a clean clone and is judged on runs 1--3. All changes are in \texttt{results/DEVIATIONS.md}.
+The hypotheses H0--H9 and their registered criteria (Table~\ref{tab:verdict}) were written before the runs; H2b and H2c are descriptive because 31 units cannot support a margin. The configuration was frozen on 27 November 2026 (tag \texttt{m2-config-freeze}); the order of freeze and runs rests on the Git history, and \cref{sec:package} says what the chain record adds. H5 was planned as two runs from a clean clone and is judged on runs 1--3. All changes are in \texttt{results/DEVIATIONS.md}.
 
 \subsection{Reproducibility}\label{sec:repro}
-All code, configurations and raw results are in the repository~\cite{repo}, release
-\texttt{\repotag} . All tables and figures in this paper are
-regenerated from the raw results with \texttt{make results}. Hardware: Intel Core i7-1355U, 16\,GB RAM (run~1);
-i7-13700H, 32\,GB (run~2); i7-10700K, 47\,GB in WSL2 (run~3, DEVIATIONS 11); no GPU. Software: Windows with WSL2 limited to 10\,GB,
-Docker, SmartBugs 2.2.0 and Python 3.10 or later; the exact environment of each run is recorded in \texttt{env.json}.
+Run~1: i7-1355U, 16\,GB; run~2: i7-13700H, 32\,GB; run~3: i7-10700K, 47\,GB (DEVIATIONS 11); WSL2 limited to 10\,GB, Docker, SmartBugs 2.2.0, Python 3.10+; each run records its environment in \texttt{env.json}.
 % ---------- END Tram Anh (Sect. 4.1-4.6) ----------
 
 % =====================================================================
@@ -286,6 +220,7 @@ T1-01 runs the three 2024 versions (Slither 0.9.3, Mythril 0.23.15, SmartCheck 2
 
 \begin{table}[tbp]
 \centering
+\small
 \caption{E0: 2024 versions vs.\ Li et al.~\cite{li2024sast}. Coverage: Table~2 basis copies the type sets
 of~\cite{li2024sast}; detector level is our own mapping of the same detectors (Sect.~\ref{sec:rq1}). Success: run~1, 143 files, Wilson 95\% CI.
 Time: successful tasks of runs 1--2, mean \(\pm\) SD, \(n\) = tasks.}
@@ -316,6 +251,7 @@ final after reconciliation with mapper~1 (103 of 112 decisions agree, Cohen's $\
 
 \begin{table}[tbp]
 \centering
+\small
 \caption{Coverage (types of 45). ``Table 2'' = types of~\cite{li2024sast} plus types of detectors added later;
 ``detector level'' = our own mapping of each version's detector list (mapper~2).}
 \label{tab:rq1}
@@ -340,23 +276,19 @@ Slither 0.11.6 has 17 more detectors than 0.9.3, but all fall into types that 0.
 \paragraph{H1b (non-inferiority, $\delta=0.15$): holds.}
 $\Delta$Coverage is 0 for Slither and $+2/45=+0.044$ for Mythril (\emph{TransactionOrderDependence} and \emph{UnexpectedEther}); no type is lost. On the Table~2 basis the gain is only DS5 (17 $\rightarrow$ 18). Mythril 0.24.8 dates from March 2024 and Mythril has had no release since, so this ``2026'' gain is a 2024 change.
 
-\paragraph{H1c (control): holds.}
-SmartCheck is the same version in both years and gives 14 \(\rightarrow\) 14, so the mapping procedure does not
-create spurious differences.
-
 \paragraph{Aderyn.}
-Aderyn 0.6.8 covers 26 types with the same method, fewer than Slither 0.11.6 (34).
+Aderyn 0.6.8 covers 26 types with the same method, fewer than Slither 0.11.6 (34). The control, SmartCheck 14 $\rightarrow$ 14, shows that the mapping creates no spurious differences (H1c).
 
 \subsection{RQ3: Time and Success Rate (H3)}\label{sec:rq3}
 
 \paragraph{Set-up.}
-T1-04 uses all six tool versions on the 143 files in three runs (858 tasks per run). The failure categories are
-timeout, compile failure and other error. Success rate is per run (run~1 in Table~\ref{tab:rq3}); the paired
+T1-04 uses all six tool versions on the 143 files in three runs (858 tasks per run); failures are timeout, compile failure or other error. Success rate is per run (run~1 in Table~\ref{tab:rq3}); the paired
 2026\,$-$\,2024 difference over all 429 tasks (3 runs) has a 95\% \(t\) interval and a Wilcoxon test with Holm
 correction. Time uses successful tasks of runs 1--2, paired by file and run.
 
 \begin{table}[tbp]
 \centering
+\small
 \caption{RQ3, all tool versions. Success: run~1 (143 files) with Wilson 95\% CI and failures by type. Time:
 successful tasks of runs 1--2, mean \(\pm\) SD and median.}
 \label{tab:rq3}
@@ -375,21 +307,22 @@ Aderyn     & 0.6.8   & 125 & 0.874 [0.810, 0.919] & 0 & 18 & 1.6 \(\pm\) 0.8 (25
 \end{table}
 
 \paragraph{H3a (success rate): holds; both 2026 versions lose a few files.}
-No tool fails to compile a file. Slither 0.11.6 crashes on the same 3 files in every run (two Reentrancy files with an \texttt{AssertionError} on the 0.4.x form \texttt{call.value(x)("")}, Sect.~\ref{sec:rq2}), so its success rate is 2.1\,pp lower than 0.9.3 (paired difference $-$0.021 [$-$0.035, $-$0.007], Holm $p=0.005$). Mythril 0.24.8 finishes 4.2\,pp fewer files than 0.23.15 in run~1 (7 instead of 2 timeouts; paired $-$0.033 [$-$0.050, $-$0.016], Holm $p<0.001$) although it receives 90\% of the task timeout instead of 80\% (Sect.~\ref{sec:stats}). Both drops stay inside the Week~4 expectation. Aderyn analyses 125 of 143 files (87.4\%); the 18 failures are 17 ``unsupported AST'' errors on 0.4.x code and one ``solc too old'', as in the Week~4 pilot, so H4 holds.
+No tool fails to compile a file. Slither 0.11.6 crashes on the same 3 files in every run (two Reentrancy files with an \texttt{AssertionError} on the 0.4.x form \texttt{call.value(x)("")}, Sect.~\ref{sec:rq2}), so its success rate is 2.1\,pp lower than 0.9.3 (paired difference $-$0.021 [$-$0.035, $-$0.007], Holm $p=0.005$). Mythril 0.24.8 finishes 4.2\,pp fewer files than 0.23.15 in run~1 (7 instead of 2 timeouts; paired $-$0.033 [$-$0.050, $-$0.016], Holm $p<0.001$) although it receives 90\% of the task timeout instead of 80\% (Sect.~\ref{sec:stats}). Aderyn analyses 125 of 143 files (87.4\%); the 18 failures are 17 ``unsupported AST'' errors on 0.4.x code and one ``solc too old'', as in the Week~4 pilot, so H4 holds.
 
 \paragraph{H3b (time): holds; Mythril 2026 is slower.}
-Slither 0.11.6 is as fast as 0.9.3 (paired $-$0.20\,s per contract, 95\% CI [$-$0.34, $-$0.05], runs 1--2). Mythril 0.24.8 needs on average 214\,s more per contract than 0.23.15 (CI [168, 260]\,s), partly because of the longer execution timeout. The ranking Slither $<$ SmartCheck $<$ Mythril holds in both years, and Mythril is two orders of magnitude slower than Slither (453/3.2 $\approx$ 140$\times$ in 2024, 599/3.0 $\approx$ 200$\times$ in 2026), so H3 is not rejected. Mythril's times are very skewed (median 47\,s vs.\ mean 453\,s): a few files run until the timeout. Aderyn is the fastest tool (1.6\,s).
+Slither 0.11.6 is slightly faster than 0.9.3 (paired $-$0.20\,s per contract, 95\% CI [$-$0.34, $-$0.05], runs 1--2; the interval excludes 0, but the gap is small against a mean of 3\,s). Mythril 0.24.8 needs 214\,s more per contract than 0.23.15 on the files both versions finished (paired, CI [168, 260]\,s); the difference of the means in Table~\ref{tab:rq3} is 145\,s (598.5 vs.\ 453.3), because each mean covers a different set of finished tasks (271 vs.\ 280). The longer execution timeout of 0.24.8 may contribute; we did not separate it. The ranking Slither $<$ SmartCheck $<$ Mythril holds in both years, and Mythril is two orders of magnitude slower than Slither (453/3.2 $\approx$ 140$\times$ in 2024, 599/3.0 $\approx$ 200$\times$ in 2026), so H3 is not rejected. Mythril's times are very skewed (median 47\,s vs.\ mean 453\,s): a few files run until the timeout. Aderyn is the fastest tool (1.6\,s).
 
 \paragraph{Runs and machines.}
-Success rates are identical in all three runs except for Mythril 0.24.8 (93.7\%, 95.8\%, 94.4\%). Times depend on the machine (Slither 0.9.3: 4.6\,s in run~1, 1.8\,s in run~2), so absolute times are compared only on the same machine. Including run~3 would raise the Slither 0.9.3 mean to 38.6\,s, which reflects the per-task overhead of that machine, not the tool.
+Success rates are identical in all three runs except for Mythril 0.24.8 (93.7\%, 95.8\%, 94.4\%). Times depend on the machine, so absolute times are compared only on the same machine.
 
 \subsection{RQ2: Effectiveness on Reentrancy}\label{sec:rq2}
 
 \paragraph{Set-up.}
-Point estimates and intervals use run~1, as registered: one evaluation per tool version on the 31 labelled units (the 32 Reentrancy labels of SmartBugs-Curated fall in 31 functions) in 143 files. A finding counts only if its detector is mapped to Reentrancy and the task finished, so a crash turns every labelled unit of that file into a false negative. Recall and precision carry a Wilson 95\% interval; F1 and every 2026\,$-$\,2024 difference a paired cluster bootstrap 95\% interval over the 143 files ($B=10{,}000$, seed 355). T2-01 re-scores the run-1 findings under three matching rules, and H5 compares the reported sets of runs 1--3.
+Point estimates and intervals use run~1, as registered: one evaluation per tool version on the 31 labelled units (the 32 Reentrancy labels of SmartBugs-Curated fall in 31 functions) in 143 files. A finding counts only if its detector is mapped to Reentrancy and the task finished, so a crash makes the labelled units of that file false negatives. Recall and precision carry a Wilson 95\% interval; F1 and every 2026\,$-$\,2024 difference a paired cluster bootstrap 95\% interval over the 143 files ($B=10{,}000$, seed 355). T2-01 re-scores the run-1 findings under three matching rules, and H5 compares the reported sets of runs 1--3.
 
 \begin{table}[tbp]
 \centering
+\small
 \caption{Reentrancy at function level, run 1 (31 units). R and P with Wilson 95\% CI, F1 with bootstrap 95\% CI.}
 \label{tab:rq2}
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}llrrrlll@{}}
@@ -411,77 +344,131 @@ Aderyn     & 0.6.8   & 18 & 35 & 13 & 0.58 [0.41, 0.74] & 0.34 [0.23, 0.47] & 0.
 
 
 
-\paragraph{H2a (Slither 2024 recall \(\geq 0.70\)) holds:}
-Slither 0.9.3 reports all 31 labelled functions (recall 1.00, 95\% CI [0.89, 1.00]), above the threshold and in
-line with the 85.63\% category-level detection rate reported in~\cite{li2024sast}.
+\paragraph{H2a holds:}
+Slither 0.9.3 reports all 31 labelled functions (recall 1.00, 95\% CI [0.89, 1.00]), above the 0.70 threshold.
 
-\paragraph{H2b, H2c (descriptive) show no clear change, slightly lower in 2026:}
-For Slither, $\Delta$Recall $=-0.065$ (CI [$-$0.16, 0.00]), $\Delta$Precision $=-0.008$ (CI [$-$0.03, 0.02]) and $\Delta$F1 $=-0.016$ (CI [$-$0.06, 0.02]). The whole recall loss comes from two files on which Slither 0.11.6 crashes; on every file it analyses, 0.11.6 finds the same labelled functions as 0.9.3. For Mythril, $\Delta$Recall $=-0.13$ (CI [$-$0.28, 0.00]) and $\Delta$F1 $=-0.02$ (CI [$-$0.08, 0.04]). No interval excludes zero; the direction is a small loss, not an improvement. Over runs 1--3 the picture is the same (Slither F1 0.437 vs.\ 0.420, SD 0; Mythril 0.390 $\pm$ 0.002 vs.\ 0.357 $\pm$ 0.012).
+\paragraph{H2b, H2c (descriptive): no clear change:}
+For Slither, $\Delta$Recall $=-0.065$ (CI [$-$0.16, 0.00]), $\Delta$Precision $=-0.008$ (CI [$-$0.03, 0.02]) and $\Delta$F1 $=-0.016$ (CI [$-$0.06, 0.02]). For Mythril, $\Delta$Recall $=-0.13$ (CI [$-$0.28, 0.00]) and $\Delta$F1 $=-0.02$ (CI [$-$0.08, 0.04]). No interval excludes zero, so we see no clear change on 0.4.x code; the point estimates are lower, not higher, and the Slither difference comes from crashes on old syntax, not from missed detections. Whether 0.11.6 detects more or less on newer syntax is not tested by these files.
 
 \paragraph{H2d (robustness to the matching rule) does not hold:}
-$\Delta$F1 does not keep the same sign under the three rules for either tool (Table~\ref{tab:t201}), so the H2c direction is not robust. Under line-level matching~\cite{durieux2020} Slither scores almost no true positives, because it reports the first line of the function while the labels mark the line of the external call; this measures line attribution, not detection. Counting any finding inside a function divides precision by about eight (0.28 $\rightarrow$ 0.04 for Slither 0.9.3), so small differences change sign.
+$\Delta$F1 does not keep the same sign under the three rules for either tool (function level with Reentrancy detectors, line level, and function level with any detector: Slither $-0.016$, $0.000$, $-0.004$; Mythril $-0.022$, $-0.035$ [$-0.068$, $-0.005$], $+0.013$; the Mythril line-level interval is the only one that excludes 0), so the H2c direction is not robust. Under line-level matching~\cite{durieux2020} Slither scores almost no true positives, because it reports the first line of the function while the labels mark the line of the external call; this measures line attribution, not detection. Counting any finding inside a function divides precision by about eight (0.28 $\rightarrow$ 0.04 for Slither 0.9.3), so small differences change sign.
+
+
+
+
+
+\paragraph{Comparison with~\cite{li2024sast}:}
+The comparison is one of direction only: \cite{li2024sast} uses 788 files with 1{,}434 Reentrancy cases and reports a detection rate per category, not precision. Slither is the strongest Reentrancy detector in both studies (85.63\% there, recall 1.00 here) and false positives dominate (precision below 10\% there; 0.24--0.34 here). Mythril detects 6.8\% there but has recall 0.94 here (short Solidity 0.4 contracts; both SWC-107 findings count), and SmartCheck detects 14\% there. Here SmartCheck depends on the mapping: under the mapping of~\cite{li2024sast} its only Reentrancy type (RE2) never fires (recall 0.00); counting \texttt{SOLIDITY\_CALL\_WITHOUT\_DATA} as Reentrancy as well gives recall 0.90 and precision 0.61 (R-T1-03-9).
+
+\paragraph{Stability across runs (H5, findings):}
+Runs 2 and 3 give the same Reentrancy set as run~1 for Slither, SmartCheck and Aderyn (Jaccard 1.00); Mythril varies (0.99 and 0.94) because a few files switch between finishing and timing out, so H5 fails for Mythril only (R-H5-1).
+
+\paragraph{Error analysis:}
+\emph{False negatives.} All false negatives of Slither are crashes (none for 0.9.3, two for 0.11.6). Mythril 0.24.8 misses 6 units against 2 for 0.23.15: the same timeout on \texttt{spank\_chain\_payment.sol} plus the five \texttt{Collect} functions of Sect.~\ref{sec:x3}, which explain its whole recall loss. Aderyn misses 13 (6 files fail to analyse). SmartCheck misses all 31 under the mapping of~\cite{li2024sast}, although its \texttt{SOLIDITY\_CALL\_WITHOUT\_DATA} rule fires in 28 of the 31 labelled functions (both mappings above).
+\emph{False positives.} 38 of the 80 false positives of Slither 0.9.3 come only from \texttt{reentrancy-unlimited-gas}, which flags 2{,}300-gas \texttt{send}/\texttt{transfer} calls; without it precision is 0.42 and $F_1$ 0.60. Of 20 sampled false positives per version, 19 (0.9.3) and 20 (0.11.6) are true false alarms; one is a missing label (\texttt{keepMyEther.withdraw}). A second reviewer agreed on 9 of 10 items (90\%, Cohen's $\kappa=0.76$).
+
+\subsection{RQ-A: Which Functions Flip, and Why (X3)}\label{sec:x3}
+For each of the 31 labelled Reentrancy functions we compare the older and the newer version of the same tool
+(run~1, function level; a failed task counts as not detected). Table~\ref{tab:x3} gives the flips.
 
 \begin{table}[tbp]
 \centering
-\caption{\(\Delta\)F1 (2026 $-$ 2024) under three matching rules, paired bootstrap 95\% CI.}
-\label{tab:t201}
-\resizebox{\linewidth}{!}{\begin{tabular}{@{}lll@{}}
+\small
+\caption{Function-level flips on 31 Reentrancy units, run 1. Exact McNemar test, Holm-adjusted over the two tools;
+$\Delta$Recall with paired cluster bootstrap 95\% CI.}\label{tab:x3}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrlll@{}}
 \toprule
-Rule & Slither 0.9.3 \(\rightarrow\) 0.11.6 & Mythril 0.23.15 \(\rightarrow\) 0.24.8 \\
+Tool & Both detect & Neither & Lost & Gained & $p$ & Holm $p$ & $\Delta$Recall [95\% CI] \\
 \midrule
-(a) function, Reentrancy detectors & \(-0.016\) [$-$0.055, 0.021] & \(-0.022\) [$-$0.083, 0.037] \\
-(b) line, Reentrancy detectors     & \(+0.000\) [$-$0.000, 0.003] & \(-0.035\) [$-$0.068, $-$0.005] \\
-(c) function, any detector         & \(-0.004\) [$-$0.011, 0.001] & \(+0.013\) [$-$0.020, 0.047] \\
+Slither 0.9.3 \(\rightarrow\) 0.11.6   & 29 & 0 & 2 & 0 & 0.50 & 0.50 & $-0.065$ [$-$0.162, 0.000] \\
+Mythril 0.23.15 \(\rightarrow\) 0.24.8 & 24 & 1 & 5 & 1 & 0.22 & 0.44 & $-0.129$ [$-$0.281, 0.000] \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\paragraph{Mythril detector scope:}
-In the first mapper, both Mythril SWC-107 findings count as Reentrancy; the second mapper kept only \emph{State access after external call}. With that scope recall is unchanged, precision rises to 0.69 (2024) and 0.64 (2026), $F_1$ to 0.79 and 0.71, and $\Delta$Precision becomes clearly negative ($-$0.05, CI [$-$0.11, $-$0.001]) (R-T1-03-4).
+Neither test is significant and both intervals reach 0, so we do not conclude that a newer version is worse. Run~2 gives the same counts; in run~3 Mythril loses one more function because a task crashed on that machine. None of the flips is a change in a Reentrancy detector.
 
-\paragraph{Comparison with~\cite{li2024sast}:}
-The comparison is one of direction only. Like us, \cite{li2024sast} scores at function level: it relabels each vulnerability at function level and maps each tool's identifiers to its taxonomy. It differs in data (788 files, 1{,}434 Reentrancy cases) and reports a detection rate per category rather than precision per category. Slither is the strongest Reentrancy detector in both studies (85.63\% there, recall 1.00 here) and false positives dominate (precision below 10\% there; 0.24--0.34 here). Mythril detects 6.8\% there but has recall 0.94 here (short Solidity 0.4 contracts; both SWC-107 findings count), and SmartCheck detects 14\% there. Here SmartCheck depends on the mapping: under the mapping of~\cite{li2024sast} its only Reentrancy type (RE2) never fires (recall 0.00); counting \texttt{SOLIDITY\_CALL\_WITHOUT\_DATA} as Reentrancy as well gives recall 0.90 and precision 0.61 (R-T1-03-9).
+\textbf{Slither, two lost: a crash.} On \texttt{reentrancy\_bonus.sol} and \texttt{reentrancy\_cross\_function.sol}
+version 0.11.6 stops with an \texttt{AssertionError} at \texttt{(bool success, ) = a.call.value(x)("")}, a form that
+solc 0.4.26 accepts with a warning. Minimal reproductions place the regression in release 0.10.2.
 
-\paragraph{Stability across runs (H5, findings):}
-Runs 2 and 3 give exactly the same Reentrancy set as run~1 for Slither, SmartCheck and Aderyn (Jaccard 1.00). Mythril varies (0.99 for 0.23.15, 0.94 for 0.24.8; TP/FP/FN of 0.24.8 are 25/79/6, 25/86/6 and 24/83/7) because a few files switch between finishing and timing out. By the registered rule H5 fails for Mythril only (R-H5-1).
+\textbf{Mythril, five lost: the solver.} The five functions are \texttt{Collect} in five copies of one wallet
+template. We reproduced the loss on one copy (\texttt{U\_BANK}): Mythril 0.24.8 finds the function again with
+z3-solver 4.12.1, and 0.23.15 loses it with 4.12.5, the version shipped in the 0.24.8 image. The other four copies differ only in the contract name; we attribute them to the same cause without separate runs.
 
-\paragraph{Error analysis:}
-\emph{False negatives.} All false negatives of Slither are crashes (none for 0.9.3, two for 0.11.6). Mythril 0.24.8 misses 6 units against 2 for 0.23.15: the same timeout on \texttt{spank\_chain\_payment.sol} plus five \texttt{Collect} functions in near-identical wallet contracts that it no longer flags, which explains its whole recall loss. Aderyn misses 13 (6 files fail to analyse). SmartCheck misses all 31 under the mapping of~\cite{li2024sast}, although its \texttt{SOLIDITY\_CALL\_WITHOUT\_DATA} rule fires in 28 of the 31 labelled functions (both mappings above).
-\emph{False positives.} 38 of the 80 false positives of Slither 0.9.3 come only from \texttt{reentrancy-unlimited-gas}, which flags 2{,}300-gas \texttt{send}/\texttt{transfer} calls; without it precision is 0.42 and $F_1$ 0.60. Of 20 sampled false positives per version, 19 (0.9.3) and 20 (0.11.6) are true false alarms; one is a missing label (\texttt{keepMyEther.withdraw}). A second reviewer agreed on 9 of 10 items (90\%, Cohen's $\kappa=0.76$).
+\textbf{Mythril, one gained.} Version 0.24.8 gives a new contract a symbolic initial balance, so the external call in \texttt{reentrancy\_bonus.sol} can transfer Ether.
 
-\input{results_x1_x4}  % X4 Slither (RQ-B) and X1 (RQ-C); Vy may move
+\subsection{RQ-B: Old Syntax or Detection? Slither on 0.4/0.8 Twins (X4)}\label{sec:rqb-x4}
 
-\subsection{On-chain Cost and Latency (T5)}\label{sec:res-chain}
-\textbf{Latency (T5-02).} We sent 30 \texttt{register} transactions to \texttt{ResultRegistry} on Sepolia (contract \texttt{0xbf79\dots ADDD}), 15 in a morning window (09--11\,h) and 15 in an evening window (20--22\,h), each timed from send to the first receipt (Table~\ref{tab:latency}). The slowest transaction needed 31.1\,s.
+\paragraph{Set-up:}
+Each of the 31 labelled Reentrancy functions is analysed twice: in the original Solidity~0.4 file
+(SmartBugs-Curated \texttt{230e649}) and in its 0.8 twin, which changes only the syntax that 0.8 rejects and keeps
+names, line numbers and the vulnerability (\texttt{docs/week6/twin\_rules.md}; all 31 twins cross-reviewed). Slither
+0.9.3 and 0.11.6 run on both sides with the T1 settings, \emph{one run}, 124 tasks. Layer~1 asks whether the task
+succeeds; layer~2 asks, among successful tasks, whether a Reentrancy detector reports the labelled function.
+
+Slither 0.9.3 ran on 31 of 31 functions in both syntaxes and detected all 31 each time. Slither 0.11.6 ran on 29 of 31 in 0.4 syntax and detected all 29 (29/31 overall, Wilson 95\% CI [0.79, 0.98]), and ran and detected 31 of 31 in 0.8 syntax (CI [0.89, 1.00]); the two functions it misses in 0.4 syntax are the aborted tasks.
+
+\paragraph{The 2026 misses come from old syntax, not from detection:}
+Slither 0.11.6 misses 2 of 31 functions in 0.4 syntax because both tasks abort, not because it runs and stays silent; the crash is the one described in Sect.~\ref{sec:x3}. In the 0.8 twins the call returns \texttt{(bool, bytes)}, and 0.11.6 analyses and detects both functions. Among tasks that ran, both versions detect every labelled function in both syntaxes, so the drop of Sect.~\ref{sec:rq2} (1.00 to 0.94) is a loss of support for one 0.4 construct, not a weaker detector.
+
+\paragraph{Limits:}
+Two discordant pairs are too few for a statistical claim (exact McNemar $p = 0.50$ for both comparisons), so the result is descriptive and rests on one run and 31 functions.
+
+\subsection{RQ-B, Mythril: Old and New Syntax under One Limit (X4)}\label{sec:x4-mythril}
+We ran both Mythril versions once on the 31 functions in 0.4 syntax and in their 0.8 twins. SmartBugs gives 0.23.15 80\% of the task limit and 0.24.8 90\%; here both received 80\% (2,880\,s of 3,600\,s). All 124 tasks ran. Mythril 0.23.15 ran on 30 of 31 functions in each syntax and detected 29 in each; 0.24.8 ran on 30 (0.4) and 27 (0.8) and detected 25 and 22. Between 2 and 11 finished tasks per setting lasted at least 2,880\,s, so their results may be cut short.
+
+\paragraph{Syntax changes what finishes, not what is detected:}
+Whenever a version finished both forms of a function, it gave the same answer on both. The three functions that 0.24.8 detects in 0.4 but not in 0.8 are tasks that hit the 3,600\,s limit, not missed findings (exact McNemar $p=0.25$). The twins take about 2.5 to 2.8 times longer to analyse.
+
+\paragraph{The loss between versions persists under one limit:}
+In 0.4 syntax 0.24.8 loses the same five \texttt{Collect} functions and gains the same one as in Sect.~\ref{sec:x3}, so the unequal limits of the registered runs did not cause these flips. In 0.8 syntax 0.24.8 reached its limit on all five, so we can only say they were not found within 2,880\,s; the older version detects eight functions the newer one does not and the newer one detects one ($p=0.039$ unadjusted, $0.16$ after Holm over four comparisons), so we claim no significant difference.
+
+\paragraph{A wrapper error that looks like a tool failure:}
+For 19 of the 31 twins SmartBugs stored no Mythril 0.23.15 result although Mythril had finished, because its parser rejects findings in compiler-generated Yul. We read these reports with the 0.24.8 rule (DEVIATIONS 24); otherwise 0.23.15 would appear to detect 10 of 31 twins instead of 29.
+
+\subsection{RQ-C: Do Our 2024 Runs Reproduce the Published Findings? (X1)}\label{sec:rqc-x1}
+
+\paragraph{Set-up:}
+Li et al.\ publish the (detector, line) pairs per tool and file for SmartBugs-Curated. We compare them with our run~1 of the same 2024 versions on the files where both sides succeed (141 for Slither, 140 for Mythril, 143 for SmartCheck), at finding level (file, detector, line) and at function level. The share reproduced is the number of published findings we also report, with a file-level bootstrap 95\% CI ($B = 10{,}000$, seed 355).
 
 \begin{table}[tbp]
 \centering
-\caption{Sepolia confirmation latency of \texttt{register} (seconds, one confirmation).}\label{tab:latency}
-\begin{tabular}{lrrrr}
-\hline
-Window & $n$ & Median & p95 & Max\\
-\hline
-09--11\,h & 15 & 11.65 & 23.29 & 23.65\\
-20--22\,h & 15 & 9.23 & 28.00 & 31.11\\
-Both & 30 & 11.18 & 28.00 & 31.11\\
-\hline
-\end{tabular}
+\small
+\caption{X1, our run~1 vs.\ the findings published by~\cite{li2024sast}, same files.
+Reproduced = published findings we also report / published findings, bootstrap 95\% CI over files.}
+\label{tab:x1}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrll@{}}
+\toprule
+Tool & Files & Published & Ours & Both & Jaccard & Reproduced [95\% CI] & Reentrancy units (pub./ours) \\
+\midrule
+Slither 0.9.3   & 141 & 2{,}213 & 1{,}722 & 1{,}687 & 0.75 & 76.2\% [72.5, 79.7] & 30 / 30 \\
+Mythril 0.23.15 & 140 & 574     & 578     & 571     & 0.98 & 99.5\% [98.5, 100]  & 29 / 29 \\
+SmartCheck 2.0  & 143 & 1{,}469 & 1{,}468 & 1{,}468 & 1.00 & 99.9\% [99.8, 100]  & 0 / 0 \\
+\bottomrule
+\end{tabular}}
 \end{table}
 
-\textbf{Gas.} On Sepolia a \texttt{register} used 1,026,889--1,026,901 gas (first call 1,124,809), against 234,320 gas for the same call in the Anvil pilot (Table~\ref{tab:variants}), a factor of 4.4 whose cause we did not find. On Anvil the typical-size gas is 1.6\% below the pre-measurement estimate for \texttt{ResultRegistry} and 5.0\% below it for \texttt{ResultRegistryLite}. The gas price was 10--27\,wei, so the fee is negligible. The \texttt{MerkleRegistry} (T5-05, own owner, DEVIATIONS 19) accepted one root for all 2,574 task logs: deployment 3,336,886 gas, \texttt{register\_root} 464,612 gas (Sepolia); it commits to the logs but does not store them.
+\paragraph{Mythril and SmartCheck reproduce; Slither does not, for a traceable reason:}
+For Mythril the few differences lie in three files and vary between our own runs (run~2 reproduces 100\%, run~3 99.8\%, and the three runs together contain all 574 published findings), so they reflect the run-to-run variation of symbolic execution. SmartCheck differs in one pragma warning (\texttt{parity\_wallet\_bug\_1.sol}). Slither reproduces only
+76.2\%, a negative result we report as such. Almost all missing findings come from two detectors
+(detector names in \texttt{e0/x1\_by\_detector.csv}): 32 \texttt{arbitrary-send} findings that we report at the same file and line as
+\texttt{arbitrary-send-eth}, a name that Slither~0.8.3 did not yet use, and 481 \texttt{external-function} findings,
+a detector whose false positives Slither~0.9.0 reduced. Counting the rename and leaving out \texttt{external-function},
+we reproduce 99.2\% (1{,}654 of 1{,}667); the remaining 13 are \texttt{naming-convention} findings outside functions.
+The published Slither output is therefore consistent with a release before 0.9.0 rather than the stated 0.9.3.
 
-\subsection{Functional and Security Tests (T3, T4)}\label{sec:res-sec}
-On Anvil, 42 tests of the suites in \texttt{tests/} pass; three are expected failures because the deployed \texttt{ResultRegistry} accepts an empty URI and does not revert on \texttt{get\_record} of an unknown hash (DEVIATIONS rows 8--9).
 
-\subsection{End-to-End and Robustness (T6, T7)}\label{sec:res-e2e}
-T6-01 (three Anvil runs, 3 December) and T6-02 (one Sepolia run, 6 December) repeated Steps~4--10 from the 2,574 task logs at commit 5cc3a3d. In all four runs 11 of 11 files were registered; \texttt{verify} was true for the original and false for a modified copy. T6-02 used a new \texttt{ResultRegistry} (\texttt{0xCb50\dots Ba77}) and registered \texttt{config\_m2.json} before the ten result files, so H9 holds again. The three PNG differ in bytes (font); Step~10 checks local files (DEVIATIONS 20--21). T7 was not done.
+
+\paragraph{Effect on RQ2 and limits:}
+On the labelled Reentrancy units both sides agree exactly (Slither 30/30, Mythril 29/29, SmartCheck 0), in all three of our runs, so the differences above do not change the results of Sect.~\ref{sec:rq2}. Matching relies on line numbers because the published data have no function names, and the Slither version is inferred from detector names.
 
 \section{Discussion}\label{sec:discussion}
 \subsection{Hypotheses: Expected vs.\ Observed}
-Table~\ref{tab:verdict} gives one verdict per hypothesis against the criterion registered in Week~4: Supported, Rejected, or Inconclusive (contradictory results across configurations, or no threshold).
+Table~\ref{tab:verdict} gives one verdict per hypothesis.
 
 \begin{table}[tbp]
-\caption{Verdicts. Criterion as registered; observed values with 95\% CI where the quantity has one (run~1 for RQ2, $n=30$ transactions for latency).}\label{tab:verdict}
+\caption{Verdicts. Criterion as registered; observed values with 95\% CI where the quantity has one (run~1 for RQ2).}\label{tab:verdict}
 \centering\footnotesize
 \begin{tabular}{@{}lp{3.0cm}p{5.6cm}l@{}}
 \toprule
@@ -498,38 +485,42 @@ H3a & $\leq 10$\,pp below 2024 & Slither $-2.1$\,pp, Mythril $-4.2$\,pp (run~1) 
 H3b & ranking; Mythril $\geq 10\times$ Slither & 3.2 $<$ 7.2 $<$ 453\,s (2024); 140$\times$, 200$\times$ & Supported\\
 H4 & $\geq 80\%$ & Aderyn 125/143 = 87.4\% & Supported\\
 H5 & identical metrics; time $\pm$10\% & identical for 3 tools; Mythril Jaccard 0.94--0.99; times differ by machine & Rejected\\
-H6 & 100\% as expected & all registered cases pass; T6-02 verify 11/11; 3 specification items outside H6 fail (DEVIATIONS 8--9) & Supported\\
-H7 & gas $\leq 2\times$ estimate; Lite $\geq 50\%$; $\leq 2$ blocks & Anvil $-1.6\%$ vs.\ estimate, Lite $-65.6\%$ (not used); Sepolia gas $4.4\times$ Anvil; median 11.18\,s & Supported\\
-H8 & $\geq 99\%$ less gas; proofs & 117,847 vs.\ 598M gas; 10/10 proofs valid, altered rejected & Supported\\
-H9 & config before results & block 12248648 before 12270072; repeated in T6-02 & Supported\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Is the Result Good?}
-Against the six benchmarks. \textbf{Baseline:} no 2026 version improves on its 2024 version; every CI of $\Delta$recall and $\Delta F_1$ contains zero or lies on the loss side, so the improvement is not meaningful. \textbf{Published results:} partly reproduced: time order and the success rates of Slither and SmartCheck match, coverage matches only on the Table~2 basis (34/15/14 at detector level), and Mythril's success rate does not; the comparison with~\cite{li2024sast} is one of direction (143 vs.\ 788 files). \textbf{Week~4 expectation:} time and success are in the expected ranges except Mythril 0.23.15 (453\,s against 600--1,000\,s). \textbf{Reference bound:} at least 21,000 gas and about one block (12\,s) per transaction; we measure 1,026,901 gas (49$\times$) and 11.18\,s. \textbf{Stability:} identical findings in three runs except for Mythril. \textbf{Trade-offs:} one Merkle root saves over 99\% of the gas but a reader needs a proof to check one file; Lite saves 65.6\% but keeps label and URI only in the log. No model is trained, so leakage does not apply; all versions use the same files, compilers and limits. \textbf{Self-rating:} Negative for RQ1 and RQ2; Conditional for the registry (H8 holds, H7 is Inconclusive until the 4.4$\times$ gas gap on Sepolia is explained).
-
 \section{Threats to Validity}\label{sec:threats}
-\textbf{Internal.} The 2026 detector mapping and the false-positive review began from an AI-assisted draft (DEVIATIONS 15); agreement is $\kappa=0.84$ and $0.76$. RQ2 uses one run. \textbf{External.} One dataset (142 of 143 files use solc 0.4.x), 143 files instead of 788, four tools. \textbf{Construct.} Function-level matching depends on the annotation; $\Delta F_1$ of Mythril changes sign with the matching rule (T2-01). \textbf{Conclusion.} 31 units give wide intervals, so ``no clear change'' is not ``no change''. \textbf{Chain.} Sepolia gas is 4.4$\times$ Anvil without a known cause; the latency of a test network may not transfer to mainnet; the registry proves integrity and time, not correctness, and the owner key is a single point of trust.
+\textbf{Internal.} The 2026 detector mapping and the false-positive review began from an AI-assisted draft (DEVIATIONS 15); agreement is $\kappa=0.84$ and $0.76$. RQ2 uses one run, and so does X4. A flip can come from a dependency: the five functions lost by Mythril follow its z3-solver version. Only X4 gives both Mythril versions the same internal limit (the registered runs use 80\% and 90\%).
+\textbf{External.} One dataset (142 of 143 files use solc 0.4.x), 143 files instead of 788. The newest Mythril release dates from March 2024, so ``2026'' means the newest version available, not new development.
+\textbf{Construct.} Function-level matching depends on the annotation; $\Delta F_1$ of Mythril changes sign with the matching rule (T2-01). The twins are our own rewrites, each reviewed by a second member; all 31 compile and keep the labelled lines, but syntax and the return type of \texttt{call} change together, so X4 cannot separate them. In \texttt{etherbank.sol} the rewrite had to make one function \texttt{payable}.
+\textbf{Conclusion.} The 31 units give wide intervals and many are near-copies of a few wallet templates, so they are not independent; ``no clear change'' is not ``no change''. \textbf{Chain.} The registry proves integrity and time, not correctness, and the owner key is a single point of trust.
+
+\section{Replication Package}\label{sec:package}
+
+\textbf{Contents and anchoring.} The package holds the pipeline code, the frozen configuration (\texttt{config\_m2.json}, tag \texttt{m2-config-freeze}), the 2,574 task logs, the result files behind every table, \texttt{results/DEVIATIONS.md} and the contracts; it is archived at \textbf{[DOI pending]} and mirrored in the repository~\cite{repo}. The SHA-256 hashes of the eleven files in \texttt{manifest.json} are registered in a Vyper~0.4.3 contract, \texttt{ResultRegistry}, on Sepolia (configuration in block 12248648, ten result files in blocks 12270072--12270156), and one Merkle commitment for all 2,574 logs in a second contract, \texttt{MerkleRegistry} (block 12268880). Both are append-only and owner-only for writing, and \texttt{verify} is a free view call.
+
+\textbf{What the chain does not show.} A registration shows only that a hash existed at its block. It does not show that the configuration was frozen before the runs (its hash reached Sepolia on 1 December 2026, after the runs started; the freeze rests on the Git tag) or that the results are correct, and a leaked owner key would allow any hash to be registered.
+
+\textbf{Verdicts H6--H9.} H6 (registry tests) is Supported: of 45 tests on Anvil, 42 pass and 3 show specification deviations (an empty URI is accepted, and \texttt{get\_record} of an unknown hash returns an empty record, DEVIATIONS 8--9); \texttt{verify} accepted the 11 files in four end-to-end runs. H7 (gas against the estimate) is Inconclusive: the registered design rule was not followed and Sepolia gas, about four times the Anvil value, is unexplained (DEVIATIONS 16--17). H8 is a cost description: one Merkle commitment costs 117,847 gas against about 598 million for one registration per log (extrapolated from 30). H9 holds for the order of the two registrations only.
 
 \section{Conclusion and Future Work}\label{sec:conclusion}
-\textbf{RQ1.} Slither 2026 covers the same types as 2024, Mythril two more (detector-level), Aderyn 27 (26 at detector level).
-\textbf{RQ2.} Reentrancy recall is lower in the 2026 versions (Slither 1.00 to 0.94, Mythril 0.94 to 0.81); precision is low in all tools.
-\textbf{RQ3.} Slither is the fastest and most stable; Mythril needs 453--599\,s per file.
-\textbf{Chain.} Registering a hash on Sepolia took a median of 11\,s, and the result set was anchored after the configuration hash. Future work: a larger recent-Solidity set, \texttt{ResultRegistryLite} on Sepolia, an explanation of the gas gap, and a Step~10 that downloads the files from the release instead of checking local copies.
+\textbf{RQ1.} Slither 2026 covers the same types as 2024, Mythril two more (detector-level), Aderyn 26.
+\textbf{RQ2.} On these mostly Solidity 0.4.x files we see no clear change in reentrancy recall (Slither 1.00 to 0.94, Mythril 0.94 to 0.81; no interval excludes 0). Slither's drop is two crashes on one 0.4 construct (X3), and on the 0.8 twins 0.11.6 detects both functions (X4, one run); Mythril's five lost functions follow its z3-solver version, not a detector change, and under one internal limit its 0.4 and 0.8 results agree on every function that finished (X4). Precision is low in all tools. \textbf{RQ-C.} Our 2024 runs reproduce 99.5\% of the findings published for Mythril, 99.9\% for SmartCheck and 76.2\% for Slither, the gap coming from renamed or removed detectors.
+\textbf{RQ3.} Aderyn (1.6\,s) and Slither (about 3\,s) are the fastest, Slither 0.11.6 slightly faster than 0.9.3; Mythril needs 453--599\,s per file.
+\textbf{Future work.} Twin sets beyond the 31 reentrancy units and a larger recent-Solidity benchmark.
 
 \begin{credits}
 \subsubsection{Code and Data Availability.} Source code, smart contracts, configurations and raw
-results: \url{\repourl}, release \texttt{\repotag}. Dataset: SmartBugs-Curated~\cite{curated}.
+results: \url{\repourl}, release \texttt{\repotag}; archive DOI: [pending]. Dataset: SmartBugs-Curated~\cite{curated}.
 
-\subsubsection{Author Contributions.} Vy (leader): configuration freeze, pipeline, Sepolia measurements (T5-02), registration of the hashes (Steps~8--9), integration of the report. Nhi: run~1, RQ2 analysis. Tr\^am Anh: run~2, method text. Nguy\^en: run~3, RQ1/RQ3 text. \'Y: contract design, T3/T4 tests, gas (T5-01, T5-04), Merkle root (T5-05).
+\subsubsection{Author Contributions.} Vy (leader): configuration freeze, pipeline, hash registration (Steps~8--9), X3, integration of the report. Nhi: run~1, RQ2, X1, X4 for Slither. Tr\^am Anh: run~2, twins 17--31, X4 for Mythril. Nguy\^en: run~3, RQ1/RQ3, related work, causes of the flips. \'Y: contract design and tests, twins 1--16, replication package.
 
-\subsubsection{Use of AI Tools.} An AI assistant (Claude) helped draft scripts, tests, the first mapping of 2026 detectors and parts of the text. Every number in the report was read from the files of the repository, and the scripts have unit tests; the mapping and the false-positive review were checked by a second human rater (DEVIATIONS 15).
+\subsubsection{Use of AI Tools.} Declaration of generative AI and AI-assisted technologies. While preparing this work the authors used Claude (Anthropic), an AI assistant, to draft and revise analysis scripts and unit tests, a first mapping of the 2026 detectors to the 45-type taxonomy, parts of the text and its wording revisions, and a cross-check of the rewritten twin contracts against the rewrite rules. The AI did not choose the research questions or the pre-registered criteria, and it did not run the registered experiments. Every number in the paper was read from the result files of the repository (\texttt{results/RESULTS\_MANIFEST.csv}), the scripts have tests, and the mapping and the false-positive review were checked by a second human rater who worked without AI (DEVIATIONS 15). The authors reviewed and edited all AI-assisted material and take full responsibility for the content of the publication.
 
 \subsubsection{\discintname} The authors have no competing interests to declare.
 \end{credits}
 
 \bibliographystyle{splncs04}
-\bibliography{references}
+{\footnotesize\bibliography{references}}
 
 \end{document}
