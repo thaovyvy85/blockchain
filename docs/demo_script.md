@@ -11,7 +11,7 @@ Chỉ phần demo dashboard; phần bài toán, kiến trúc, hợp đồng và 
 | Dự phòng không mạng | Ảnh chụp trang Results và trang On-chain verification sau khi **Check all** |
 | Tệp kéo thả | Bản `comparison.csv` lấy từ GitHub Release (không dùng bản Git đã đổi CRLF) và một bản đã sửa một byte |
 | Mở sẵn | Một tab Etherscan địa chỉ `0xbf79Fba7fF16159246cD0E541CC5fF0AC1e9ADDD` |
-| Anvil cho bước ghi | Trong một **bản sao repo riêng** (vì `register_results.py` ghi đè `results/final/registry_log.csv`): chạy `anvil`, rồi `ape run deploy --network ethereum:local:foundry`; địa chỉ contract nằm trong `deployment.json` của bản sao đó. Tập trước một lần: chưa ai chạy luồng này với Anvil thật. |
+| Anvil cho bước ghi | Bật Docker Desktop, rồi: `docker run -d --name sast-anvil -p 127.0.0.1:8545:8545 ghcr.io/foundry-rs/foundry:latest "anvil --host 0.0.0.0"` và `python scripts/deploy_local.py` (cần `pip install "vyper==0.4.3" web3`). Địa chỉ in ra luôn là `0x5FbDB2315678afecb367f032d93F642f64180aa3` trên Anvil mới. Sau buổi demo: `docker rm -f sast-anvil`. Luồng này đã được kiểm với Anvil thật; vẫn nên tập một lần trên máy demo. |
 
 Không mở `.env`, keystore hay URL RPC có khóa API trên màn hình chiếu.
 
@@ -25,7 +25,7 @@ Không mở `.env`, keystore hay URL RPC có khóa API trên màn hình chiếu.
 | 1:50–2:30 | **Results**, mục 2024 → 2026 | Biểu đồ dumbbell: chấm rỗng là bản 2024, chấm đặc là bản 2026; nhãn "obs." nghĩa là chưa có ý nghĩa thống kê. Mở khung **Which functions flip**: Holm p = 0,50 (Slither) và 0,44 (Mythril), nên nhóm không kết luận hướng thay đổi. Hai hàm Slither mất phát hiện là do quét thất bại, không phải do detector kém đi, và cả hai được phát hiện lại khi viết lại sang Solidity 0.8 (khung **RQ-B**). |
 | 2:30–3:00 | **Results**, mục Performance | Tỷ lệ thành công kèm khoảng Wilson: Aderyn thấp nhất (87,4%), Mythril 0.24.8 là 93,7%. Thời gian: Slither khoảng 3 giây, Aderyn 1,6 giây, Mythril hàng trăm giây (453 giây bản cũ, 599 giây bản mới). Nói rõ hai bản Mythril bị SmartBugs đặt giới hạn nội bộ khác nhau (80% và 90%), nên chênh thời gian có thể bị thổi phồng. Các khung gập (Detailed results, Exact values, Stability) chỉ mở khi bị hỏi số cụ thể. |
 | 3:00–4:00 | **On-chain verification**, đọc | Bấm **Check all**: 11 trên 11 tệp hiện "Registered" kèm thời điểm ghi. Mở khung **Tamper test**, bấm **Flip one bit**: bản gốc "Registered", bản đã sửa "Not on chain", và số chữ số hex của SHA-256 khác nhau. Nhấn mạnh hash tính ngay trong trình duyệt, không ký, không cần khóa riêng. Bấm liên kết địa chỉ hợp đồng để mở Etherscan đối chiếu độc lập. |
-| 4:00–5:00 (tùy chọn) | **On-chain verification**, ghi | Chọn "Local registry (Anvil)", dán địa chỉ contract đã deploy trên máy (xem phần chuẩn bị). Ở khung **Register a new hash**, chọn một tệp, nhập label, bấm **Review transaction**, đọc bản tóm tắt rồi **Send transaction**. Trang báo khối, gas và bản ghi đọc lại từ chuỗi. Sau đó đổi sang Sepolia và kiểm tra tệp vừa ghi: "Not on chain" (vì chỉ ghi trên Anvil). Nói rõ: trên Sepolia, giao dịch phải do ví chủ sở hữu ký và bản ghi là vĩnh viễn. **Chỉ làm bước này nếu đã tập thành công trên Anvil thật**; nếu chưa, kết thúc sau phần đọc (4:00) và nói luồng ghi tồn tại, đã kiểm với nút RPC giả. |
+| 4:00–5:00 (tùy chọn) | **On-chain verification**, ghi | Chọn "Local registry (Anvil)", dán địa chỉ contract đã deploy trên máy (xem phần chuẩn bị). Ở khung **Register a new hash**, chọn một tệp, nhập label, bấm **Review transaction**, đọc bản tóm tắt rồi **Send transaction**. Trang báo khối, gas và bản ghi đọc lại từ chuỗi. Sau đó đổi sang Sepolia và kiểm tra tệp vừa ghi: "Not on chain" (vì chỉ ghi trên Anvil). Nói rõ: trên Sepolia, giao dịch phải do ví chủ sở hữu ký và bản ghi là vĩnh viễn. **Chỉ làm bước này nếu đã tập trên máy demo** (Docker và Anvil chạy sẵn); nếu không, kết thúc sau phần đọc (4:00) và nói luồng ghi đã được kiểm với Anvil. |
 
 ## Nếu có sự cố
 
@@ -35,7 +35,7 @@ Không mở `.env`, keystore hay URL RPC có khóa API trên màn hình chiếu.
 | Một tệp hiện "Not on chain" | Kiểm tra ô **Contract** đang chọn đúng hợp đồng; xem hash có khớp manifest không; bản Git trên Windows có thể đã đổi CRLF. |
 | Trang trắng hoặc báo không đọc được dữ liệu | Không mở bằng `file://`; chạy lại `python app/serve.py`. |
 | Hết giờ | Bỏ mục Performance trong Results và bước ghi trên Anvil; giữ phần đọc trên On-chain verification. |
-| Bước ghi lỗi (Anvil chưa chạy, sai địa chỉ) | Trang báo lỗi rõ ("Cannot reach the RPC", "Enter the local contract address first"); bỏ bước ghi và nói luồng này đã được kiểm với một nút RPC giả, chưa chạy trên Anvil thật. |
+| Bước ghi lỗi (Anvil chưa chạy, sai địa chỉ) | Trang báo lỗi rõ ("Cannot reach the RPC", "Enter the local contract address first"); bỏ bước ghi. |
 
 ## Câu hỏi có thể gặp
 
@@ -51,4 +51,4 @@ Không mở `.env`, keystore hay URL RPC có khóa API trên màn hình chiếu.
 
 - Chưa thử trên Firefox hoặc Safari, và chưa thử kéo thả bằng tệp thật trên màn hình chiếu: hãy tập dượt một lần.
 - Thời lượng từng phần là ước tính; hãy bấm giờ khi tập.
-- Phần ghi (Register a new hash) mới chỉ được thử với một nút RPC giả mô phỏng `owner`, `verify`, `get_record` và `register`; chưa thử với Anvil hoặc MetaMask thật. Tập trước, và không ghi bản thử lên Sepolia.
+- Phần ghi (Register a new hash) đã được thử với Anvil thật nhưng chưa thử với MetaMask hay Sepolia. Không ghi bản thử lên Sepolia: bản ghi là vĩnh viễn.

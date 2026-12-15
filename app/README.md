@@ -44,7 +44,7 @@ Giao diện được giữ gọn: không có ghi chú, chú thích dưới bản
 
 ## Giới hạn
 
-- Phần ghi (Register a new hash) mới được thử với một nút RPC giả, chưa thử với Anvil hay MetaMask thật. Đăng ký hàng loạt vẫn làm qua `scripts/register_results.py` (Ape).
+- Phần ghi (Register a new hash) đã được thử với Anvil thật (ghi `comparison.csv`, đọc lại bằng web3, hash trùng bị chặn); chưa thử với MetaMask hay Sepolia. Đăng ký hàng loạt vẫn làm qua `scripts/register_results.py` (Ape).
 - Chưa có biểu đồ cho từng loại lỗi trong 45 loại; độ phủ hiển thị dưới dạng bảng.
 - Mới thử bằng trình duyệt tích hợp của ứng dụng Claude (cỡ máy tính và 375 px, không tràn ngang); chưa thử Safari và Firefox.
 
@@ -59,5 +59,5 @@ Giao diện được giữ gọn: không có ghi chú, chú thích dưới bản
 Trang On-chain verification có thêm phần ghi: chọn tệp (hoặc dán SHA-256), nhập label (≤ 64 byte) và URI (≤ 128 byte), bấm **Review transaction**, kiểm lại bản tóm tắt rồi bấm **Send transaction**. Dashboard không bao giờ cầm khóa riêng; giao dịch do ví ký.
 
 - **Sepolia:** cần MetaMask trong cùng trình duyệt, ví phải là tài khoản `owner` của contract và đang ở mạng Sepolia. Trang tự kiểm owner, hash trùng và độ dài trước khi gửi, và cảnh báo rằng bản ghi trên Sepolia là vĩnh viễn.
-- **Local (Anvil):** chọn "Local registry (Anvil)", dán địa chỉ contract đã deploy (`ape run deploy --network ethereum:local:foundry`, địa chỉ nằm trong `results/final/deployment.json`), RPC tự đổi thành `http://127.0.0.1:8545`. Anvil có sẵn tài khoản mở khóa nên không cần ví. Đây là cách demo "Thực hiện Transaction" mà không đụng bản ghi thật.
+- **Local (Anvil):** chạy Anvil (ví dụ `docker run -d --name sast-anvil -p 127.0.0.1:8545:8545 ghcr.io/foundry-rs/foundry:latest "anvil --host 0.0.0.0"`), deploy bằng `python scripts/deploy_local.py` (cần `pip install "vyper==0.4.3" web3`; không cần Ape; script từ chối mọi RPC không phải localhost và không ghi gì vào `results/final/`). Chọn "Local registry (Anvil)", dán địa chỉ script in ra (trên Anvil mới luôn là `0x5FbDB2315678afecb367f032d93F642f64180aa3`); RPC tự đổi thành `http://127.0.0.1:8545`. Anvil khởi động lại là mất chuỗi, phải deploy lại. Anvil có sẵn tài khoản mở khóa nên không cần ví. Đây là cách demo "Thực hiện Transaction" mà không đụng bản ghi thật.
 - Lưu ý: `register_results.py` ghi đè `results/final/registry_log.csv`; đừng chạy nó trên máy demo nếu không muốn đổi tệp đã băm.
