@@ -12,7 +12,7 @@ The study is complete and released as tag **`v1.0-report`**:
 - The full tool × file matrix was executed three times (858 tasks per run), once on each of three machines.
 - Final result files are in `results/final/` (11 files plus `manifest.json` and `registry_log.csv`). Their hashes are registered on Sepolia after the configuration hash.
 - Every difference from the pre-registered test plan is listed in [`results/DEVIATIONS.md`](results/DEVIATIONS.md). Every table and figure of the report has one row in [`results/RESULTS_MANIFEST.csv`](results/RESULTS_MANIFEST.csv) (source data, command, commit).
-- The report (LaTeX source) is in [`docs/week5/paper/`](docs/week5/paper/).
+- The report (LaTeX source) is in [`docs/week5/paper/`](docs/week5/paper/). The Week 6 work (below, RQ-A to RQ-C) is in [`e0/`](e0/), [`twins/`](twins/) and [`docs/week6/`](docs/week6/); the paper text there is the version prepared for a conference submission (15 pages including references).
 - Numbers labelled "original paper" come from Li et al. (2024), not from our runs.
 
 ### Main results
@@ -30,6 +30,9 @@ RQ2 values use run 1 as registered; time values use runs 1–2 (run 3 had a star
 | Registry tests (Anvil) | 45 tests: 42 pass, 3 expected failures (strict xfail, DEVIATIONS rows 8–9) |
 | End-to-end re-run of steps 4–10 | 3 of 3 runs pass on Anvil; 1 run passes on Sepolia (`verify` correct for 11 of 11 files) |
 | Order of registrations | the configuration hash (`0x0a2bad0e…4051`) was registered before every result hash |
+| RQ-A: functions that flip, 2024 → 2026 (31 Reentrancy units, run 1) | Slither 2 detections lost, 0 gained (exact McNemar p = 0.50, Holm 0.50); Mythril 5 lost, 1 gained (p = 0.22, Holm 0.44). No direction can be concluded. |
+| RQ-B: old syntax or detection power (31 units written for Solidity 0.4 and rewritten for 0.8, one run) | Slither 0.11.6 detects 29/31 in 0.4 syntax and 31/31 in 0.8; the two misses are crashes on the old syntax, not missing detectors. Mythril: 0.23.15 detects 29/31 in both syntaxes; 0.24.8 detects 25/31 (0.4) and 22/31 (0.8), and the 3 extra misses are 3,600 s timeouts. |
+| RQ-C: per-finding reproduction of Li et al. (run 1) | Mythril 0.23.15 reproduces 99.5% and SmartCheck 99.9% of the published findings; Slither 0.9.3 76.2% (most of the rest are two detectors that were renamed or removed); on Reentrancy both Slither and Mythril reproduce 100%. |
 
 ## 1. Background
 
@@ -43,6 +46,16 @@ Smart contracts are almost impossible to patch after deployment, so vulnerabilit
 | RQ2 – Effectiveness | How do function-level recall, precision and F1 on the Reentrancy set (31 files) change between the 2024 and 2026 versions? | RQ2 (reduced to Reentrancy) |
 | RQ3 – Efficiency | What are the average time per contract and the rates of success, timeout and compile failure, compared with the original paper? | RQ4 |
 
+Week 6 adds three questions to the study (full text: [`docs/week6/research_questions.md`](docs/week6/research_questions.md)):
+
+| ID | Question | Output |
+|---|---|---|
+| RQ-A | When a tool is upgraded, which labelled functions flip from detected to missed (and back), and why? | `e0/x3_flip*.csv`, `e0/x3_causes.csv` |
+| RQ-B | Is Slither's (and Mythril's) lower recall due to dropped support for old syntax or to a change in detection power? Tested on 31 twin pairs, the same vulnerable function in Solidity 0.4 and 0.8. | `e0/x4_*.csv`, `twins/` |
+| RQ-C | Do our 2024-version findings reproduce the per-finding results published by Li et al. on the same files? | `e0/x1_*.csv` |
+
+No "worse" conclusion is drawn when a confidence interval contains 0. The full original benchmark is future work.
+
 Reference values from the original paper: coverage Slither 43/45, Mythril 17/45, SmartCheck 14/45; success rate Slither 97.34%, Mythril 74.87%; time per contract Slither 16.6 s, Mythril 579.0 s.
 
 ## 3. Four contributions beyond the original study
@@ -52,7 +65,7 @@ Reference values from the original paper: coverage Slither 43/45, Mythril 17/45,
 | I1 | Run the **2024 version (as in the paper) and the 2026 version** of each tool on the same data, machine type and timeout, and report Δ = 2026 − 2024. SmartCheck has no new version and serves as a control. |
 | I2 | Add **Aderyn** (a recent Rust-based analyser) and map its detectors to the 45-type taxonomy. |
 | I3 | A fully scripted pipeline using only open-source tools and a labelled dataset; hypotheses and criteria are registered before the runs ([`docs/test-plan.md`](docs/test-plan.md)). |
-| I4 | An **on-chain result registry** (Vyper): the SHA-256 of every final result file is stored so later modification can be detected. Three designs are compared (full records, event-only records, one Merkle root per run). |
+| I4 | A **replication package with an on-chain registry** (Vyper): the SHA-256 of every final result file is stored on Sepolia so later modification can be detected. It is a tool for reproducibility, not a research question: the chain shows that a hash existed at a time, not that the results are correct. Three designs were measured (full records, event-only records, one Merkle root per run); the report keeps only the cost description. |
 
 ## 4. The 10-step pipeline
 
@@ -168,6 +181,21 @@ Anyone can check a result file without any key:
 
 Steps that write to Sepolia (latency measurement, registering the configuration and result hashes) used the owner's wallet and can only be repeated with your own key and contract.
 
+### 7.5 Dashboard
+
+A static page (HTML, CSS and JavaScript, no install and no build) reads `results/final/` and `e0/` and checks the hashes on Sepolia. From the repository root:
+
+```bash
+python app/serve.py
+```
+
+Open http://127.0.0.1:8355/ (do not open `index.html` by double-click: the browser blocks reading the CSV files). Two pages:
+
+- **Results**: Reentrancy recall, precision and F1 per tool version, the 2024 → 2026 changes with confidence intervals, the function flip table (RQ-A), the twin-set results (RQ-B), and success rate and time. Long tables are in collapsed sections.
+- **On-chain verification**: **Check all** calls `verify` for the 11 files in `manifest.json` on Sepolia through a public RPC (no key). A tamper test flips one bit of a file and asks the chain about both versions. **Register a new hash** builds a `register` transaction that your wallet signs: MetaMask on Sepolia, or the unlocked account of a local Anvil node. The dashboard never holds a private key.
+
+To try registration without touching our records, start Anvil, deploy `ResultRegistry` in a separate copy of the repository (`ape run deploy --network ethereum:local:foundry`), choose "Local registry (Anvil)" on the page and paste the contract address. Do not register test hashes on our Sepolia contract: records cannot be removed. The registration flow has so far been tested only against a mock RPC node, not against Anvil or MetaMask. Details: [`app/README.md`](app/README.md).
+
 ## 8. Data source and hashes
 
 - **Source:** SmartBugs-Curated at commit `230e649` (see section 5). The git commit id fixes the content; the MD5 of every file is in `data/contracts.csv`.
@@ -197,8 +225,10 @@ tests/       registry functional (T3) and security (T4) tests, pipeline unit tes
 results/     final/ (11 result files + manifest.json + registry_log.csv), tables/ (Tab_*), figures/, logs/, pilot/,
              raw/ (git-ignored except long-format CSVs and T3_T4_tests.xml; task folders go to the release),
              DEVIATIONS.md, RESULTS_MANIFEST.csv
-app/         optional dashboard
-docs/        test-plan.md (pre-registered plan), figures/, paper/ (report source), and working notes of the team
+app/         dashboard (static HTML/JS): results and on-chain verification and registration, see section 7.5
+e0/          Week 6 experiments: x1_* (reproduction of Li et al.), x3_* (flip matrix), x4_* (twin sets, Slither and Mythril)
+twins/       31 Reentrancy units rewritten from Solidity 0.4 to 0.8 (twins/sol08/reentrancy/) and units.csv (rules, reviewer, agreement)
+docs/        test-plan.md (pre-registered plan), figures/, week5/paper/ (report source), week6/ (research questions, twin rules and reviews, drafts), demo_script.md
 ```
 
 Table files in `results/tables/` follow the pattern `Tab_<ScenarioID>_<content>.csv` (with a matching `.tex` for report tables).
